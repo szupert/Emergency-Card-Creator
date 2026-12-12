@@ -1,40 +1,79 @@
 'use strict';
 (() => {
-const fields=['name','dob','taj','blood','allergy','country','style'];
-const t=()=>window.ECC_I18N?.messages||null;
-const qroot=document.getElementById('qr-engine');
-const preview=document.getElementById('card-preview');
-const payloadNode=document.getElementById('payload');
-const status=document.getElementById('status');
-let lastSVG='',lastMatrix=null,lastText='';
-const byId=id=>document.getElementById(id);
-const val=id=>byId(id).value.trim();
+const $=id=>document.getElementById(id);
+const preview=$('card-preview'), status=$('status'), payloadNode=$('payload'), qroot=$('qr-engine');
+const fields=['name','dob','taj','blood','allergy','country','style','format'];
+const buttons=['svgBtn','pngBtn','qrBtn','txtBtn','printBtn'];
+const font='Arial, Helvetica, "Noto Sans CJK SC", "Microsoft YaHei", "PingFang SC", sans-serif';
+const measure=document.createElement('canvas').getContext('2d');
+const enc=new TextEncoder();
+const themes=[
+['classic','Fekete–arany','Black gold','Schwarz-Gold','黑金','#15191b','#fff7db','#ffd000','double',0],
+['mono','Minimalista','Minimal','Minimalistisch','极简','#ffffff','#171717','#171717','minimal',1],
+['medical','Orvosi piros','Medical red','Medizinrot','医疗红','#ffffff','#181818','#ad2027','band',0],
+['navy','Tengerészkék–ezüst','Navy silver','Marineblau-Silber','海军蓝银','#10243c','#f3f7ff','#b8d5ef','corners',1],
+['carbon','Karbon','Carbon','Carbon','碳纤维','#17191d','#f3f4f6','#b9bec8','carbon',0],
+['titanium','Titán','Titanium','Titan','钛金属','#e4e6e8','#151c26','#425369','metal',1],
+['aluminium','Szálcsiszolt alumínium','Brushed aluminium','Gebürstetes Aluminium','拉丝铝','#f3f1ea','#242a2c','#536268','lines',0],
+['adventure','Adventure','Adventure','Adventure','探险','#24352e','#fff4d3','#e8bd6b','mountain',1],
+['sport','Sportmotor','Sport rider','Sportmotorrad','运动摩托','#20212b','#ffffff','#ff6b54','speed',0],
+['cruiser','Chopper','Cruiser','Chopper','巡航摩托','#302019','#fff0d9','#eab785','arch',1],
+['retro','Retro','Retro','Retro','复古','#f3e7d0','#29231b','#9c492c','retro',0],
+['enduro','Terepmotor','Enduro','Enduro','越野摩托','#2b2621','#fff7e2','#f4ac52','trail',1],
+['cycle','Kerékpáros','Cyclist','Radfahrer','骑行','#eaf7f2','#143931','#146c55','wheel',0],
+['alpine','Hegymászó','Alpine','Alpin','登山','#193d52','#ffffff','#91deec','peaks',1],
+['hike','Túrázó','Hiker','Wandern','徒步','#f1f0df','#26382b','#476f43','topo',0],
+['olive','Taktikai olíva','Tactical olive','Taktik-Oliv','橄榄绿','#343d2d','#f7f5e9','#d5d9a0','grid',1],
+['visibility','Neonsárga','High visibility','Warn-Gelb','高可见黄','#f4ef38','#141414','#141414','hazard',0],
+['orange','Biztonsági narancs','Safety orange','Warn-Orange','安全橙','#ffdfb8','#221b16','#aa3c00','stripe',1],
+['ocean','Óceánkék','Ocean blue','Ozeanblau','海洋蓝','#e6f4fb','#173849','#206a90','wave',0],
+['sos','Nemzetközi SOS','International SOS','International SOS','国际SOS','#7e1828','#ffffff','#ffffff','sos',1]
+];
+const locales={
+ hu:{format:'Kivitel',card:'Bankkártya',sticker:'Matrica',scan:'OLVASD BE!',see:'Lásd a QR-kódot',ready:'Kész',max:'A QR szövege legfeljebb 300 byte lehet. Rövidítsd az adatokat.',failure:'Nem sikerült elkészíteni a kódot.',short:['Név','Születés','TAJ','Vércsoport','Allergia','Ország'],local:'helyben generálva'},
+ en:{format:'Product',card:'Wallet card',sticker:'Sticker',scan:'SCAN ME!',see:'See QR code',ready:'Ready',max:'QR text may contain at most 300 bytes. Shorten the details.',failure:'Could not create the code.',short:['Name','Date of birth','TAJ','Blood type','Allergy','Country'],local:'generated locally'},
+ de:{format:'Format',card:'Scheckkarte',sticker:'Aufkleber',scan:'JETZT SCANNEN!',see:'Siehe QR-Code',ready:'Fertig',max:'Der QR-Text darf höchstens 300 Byte umfassen. Bitte kürzen.',failure:'Code konnte nicht erstellt werden.',short:['Name','Geburtsdatum','TAJ','Blutgruppe','Allergien','Land'],local:'lokal erstellt'},
+ 'zh-CN':{format:'类型',card:'银行卡尺寸',sticker:'贴纸',scan:'请扫描',see:'请查看二维码',ready:'已生成',max:'二维码文字最多 300 字节，请缩短内容。',failure:'无法生成二维码。',short:['姓名','出生日期','TAJ','血型','过敏','国家'],local:'本地生成'}
+};
+const lang=()=>window.ECC_I18N?.language||'hu', t=()=>window.ECC_I18N?.messages||{}, loc=()=>locales[lang()]||locales.hu;
 const xml=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&apos;');
-const scrub=s=>String(s).replace(/[\r\n]/g,' ').replace(/\s+/g,' ').trim();
-const sub=s=>scrub(s).normalize('NFC');
-const humanDate=s=>/^\d{4}-\d{2}-\d{2}$/.test(s)?s.slice(0,4)+'.'+s.slice(5,7)+'.'+s.slice(8,10)+'.':s;
-const truncate=(s,max)=>Array.from(s).slice(0,max).join('');
-function getData(){return {name:sub(val('name')),dob:val('dob'),taj:val('taj').replace(/\s/g,''),blood:val('blood'),allergy:sub(val('allergy')),country:val('country').toUpperCase(),style:val('style')};}
-function validate(d){if(!d.name)return (t()?.required||'A név kötelező.');if(!/^\d{4}-\d{2}-\d{2}$/.test(d.dob)||isNaN(Date.parse(d.dob))||new Date(d.dob+'T00:00:00Z')>new Date())return (t()?.badDate||'Érvényes születési dátum szükséges.');if(d.taj&&!/^\d{9}$/.test(d.taj))return (t()?.badTaj||'A TAJ 9 számjegy legyen, vagy hagyd üresen.');if(!/^[A-Z]{2}$/.test(d.country))return (t()?.badCountry||'Az országkód két betű legyen.');return ''}
-function payload(d){const l=t()?.payloadLabels||['Név','Születés','TAJ','Vércsoport','Allergia','Ország'];const parts=['EMERGENCY CARD',l[0]+': '+d.name,l[1]+': '+humanDate(d.dob)];if(d.taj)parts.push(l[2]+': '+d.taj);if(d.blood)parts.push(l[3]+': '+d.blood);if(d.allergy)parts.push(l[4]+': '+d.allergy);parts.push(l[5]+': '+d.country);return parts.join('\n')}
-function getQR(text){qroot.innerHTML='';const maker=new QRCode(qroot,{text,width:400,height:400,correctLevel:QRCode.CorrectLevel.M});const q=maker._oQRCode;return {n:q.getModuleCount(),isDark:(r,c)=>q.isDark(r,c)};}
-function qrSvg(q,x,y,size){const cell=size/(q.n+8);let rects=`<rect x="${x}" y="${y}" width="${size}" height="${size}" fill="#fff"/>`;for(let r=0;r<q.n;r++)for(let c=0;c<q.n;c++)if(q.isDark(r,c))rects+=`<rect x="${(x+(c+4)*cell).toFixed(3)}" y="${(y+(r+4)*cell).toFixed(3)}" width="${(cell+.012).toFixed(3)}" height="${(cell+.012).toFixed(3)}" fill="#000"/>`;return rects}
-function fitted(s,maxChars,opts={}){const t=truncate(s,maxChars);return {text:xml(t),length:Array.from(s).length>maxChars}}
-function svg(d,q){const dark=d.style==='dark',bg=dark?'#15191B':'#fff',fg=dark?'#fff':'#111',accent=dark?'#FFD000':'#111',muted=dark?'#ffde57':'#555';const name=fitted(d.name,32);const ql=t()?.qrLabels||['NÉV / NAME','SZÜLETÉS / DOB','TAJ','VÉRCSOPORT / BLOOD','ALLERGIA / ALLERGY','ORSZÁG / COUNTRY'];const labels=[[ql[0],name.text],[ql[1],xml(humanDate(d.dob))],[ql[2],xml(d.taj?d.taj.replace(/(\d{3})(?=\d)/g,'$1 '):'—')],[ql[3],xml(d.blood||'—')],[ql[4],xml(truncate(d.allergy||'—',34))],[ql[5],xml(d.country)]];let s=`<svg xmlns="http://www.w3.org/2000/svg" width="85.60mm" height="53.98mm" viewBox="0 0 856 540" role="img" aria-label="Offline Emergency Card"><rect width="856" height="540" rx="33" fill="${bg}"/><rect x="18" y="18" width="820" height="504" rx="23" fill="none" stroke="${accent}" stroke-width="8"/><rect x="34" y="34" width="788" height="472" rx="17" fill="none" stroke="${accent}" stroke-width="2"/><g font-family="Arial,Helvetica,sans-serif"><text x="57" y="83" fill="${accent}" font-size="38" font-weight="800" letter-spacing="1.1">✚ EMERGENCY CARD</text><text x="58" y="110" fill="${muted}" font-size="15" font-weight="700" letter-spacing="1.7">${xml(t()?.qrNote||"OFFLINE • SCAN ME • NO INTERNET REQUIRED")}</text>`;
-s+=qrSvg(q,53,151,321);
-s+=`<text x="214" y="495" fill="${accent}" font-size="23" text-anchor="middle" font-weight="800">SCAN ME!</text>`;
-for(let i=0;i<labels.length;i++){const y=165+i*56;s+=`<text x="412" y="${y}" font-size="15" font-weight="700" fill="${muted}" letter-spacing=".5">${labels[i][0]}</text><text x="412" y="${y+28}" font-size="${i===0?(Array.from(d.name).length>22?17:26):23}" font-weight="700" fill="${fg}">${labels[i][1]}</text>`;if(i<5)s+=`<line x1="412" y1="${y+34}" x2="792" y2="${y+34}" stroke="${accent}" opacity=".28"/>`}
-s+=`</g></svg>`;return s}
-function render(){const d=getData(),error=validate(d);if(error){lastSVG='';lastText='';lastMatrix=null;preview.innerHTML='';payloadNode.textContent='';status.textContent='⚠ '+error;status.style.color='#aa2929';return}try{const text=payload(d),q=getQR(text);lastMatrix=q;lastText=text;lastSVG=svg(d,q);preview.innerHTML=lastSVG;payloadNode.textContent=text;status.textContent=`${q.n>65?'⚠ Sűrű QR – nyomtatás után különösen fontos a fizikai próba.':'Kész'} • ${new TextEncoder().encode(text).length} byte szöveg • QR ${q.n}×${q.n} modul • helyben generálva`;status.style.color=q.n>65?'#9b6811':'#466054'}catch(err){console.error(err);lastSVG='';status.textContent='QR-generálási hiba: '+err.message;status.style.color='#aa2929'}}
-function download(name,blob){const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1200)}
-function exportSVG(){if(lastSVG)download('EmergencyCard_85.60x53.98mm.svg',new Blob([lastSVG],{type:'image/svg+xml;charset=utf-8'}))}
-async function pngFromSVG(str,width,height=null){const b=new Blob([str],{type:'image/svg+xml;charset=utf-8'}),url=URL.createObjectURL(b);try{const img=new Image();await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=reject;img.src=url});const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height||Math.round(width*540/856);const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);return await new Promise(resolve=>canvas.toBlob(resolve,'image/png'))}finally{URL.revokeObjectURL(url)}}
-byId('svgBtn').onclick=exportSVG;
-byId('pngBtn').onclick=async()=>{if(lastSVG)download('EmergencyCard_600dpi.png',await pngFromSVG(lastSVG,2022))};
-byId('qrBtn').onclick=async()=>{if(!lastMatrix)return;const s=`<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 600 600">${qrSvg(lastMatrix,0,0,600)}</svg>`;const b=await pngFromSVG(s,1200,1200);download('EmergencyCard_offline_QR.png',b)};
-byId('txtBtn').onclick=()=>download('EmergencyCard_offline_adatok.txt',new Blob([lastText+'\n'],{type:'text/plain;charset=utf-8'}));
-byId('printBtn').onclick=()=>window.print();
-let scheduled=false;for(const id of fields)for(const e of ['input','change'])byId(id).addEventListener(e,()=>{if(!scheduled){scheduled=true;requestAnimationFrame(()=>{scheduled=false;render()})}});
-window.addEventListener('ecc:languagechange',render);
-render();
+const clean=s=>String(s).normalize('NFC').replace(/[\x00-\x1f\x7f-\x9f]/g,' ').replace(/\s+/g,' ').trim();
+const val=id=>$(id).value.trim();
+let last=null;
+function localize(){const l=loc(),idx={hu:1,en:2,de:3,'zh-CN':4}[lang()]||1,selected=$('style').value||'classic';$('style').replaceChildren(...themes.map(a=>new Option(a[idx],a[0])));$('style').value=themes.some(a=>a[0]===selected)?selected:'classic';$('format-label').firstChild.textContent=l.format+' ';$('format').options[0].textContent=l.card;$('format').options[1].textContent=l.sticker;}
+function getData(){return {name:clean(val('name')),dob:val('dob'),taj:val('taj').replace(/\s/g,''),blood:val('blood'),allergy:clean(val('allergy')),country:val('country').toUpperCase(),style:val('style'),format:val('format')};}
+function validate(d){const m=t();if(!d.name)return m.required||'A név kötelező.';const date=new Date(d.dob+'T00:00:00Z');if(!/^\d{4}-\d{2}-\d{2}$/.test(d.dob)||!Number.isFinite(date.getTime())||date.toISOString().slice(0,10)!==d.dob||date>new Date())return m.badDate||'Érvénytelen dátum.';if(d.taj&&!/^\d{9}$/.test(d.taj))return m.badTaj||'A TAJ 9 számjegy.';if(!/^[A-Z]{2}$/.test(d.country))return m.badCountry||'Kétbetűs országkód szükséges.';return '';}
+function payload(d){const l=t().payloadLabels||loc().short;const values=[d.name,d.dob,d.taj,d.blood,d.allergy,d.country];return ['EMERGENCY CARD',...values.flatMap((v,i)=>v?[l[i]+': '+v]:[])].join('\n');}
+function matrix(text){qroot.innerHTML='';const q=new QRCode(qroot,{text,width:400,height:400,correctLevel:QRCode.CorrectLevel.M})._oQRCode;return {n:q.getModuleCount(),isDark:(r,c)=>q.isDark(r,c)};}
+function qrSvg(q,x,y,size){let path='';for(let r=0;r<q.n;r++)for(let c=0;c<q.n;c++)if(q.isDark(r,c))path+=`M${c+4} ${r+4}h1v1h-1z`;const n=q.n+8;return `<svg x="${x}" y="${y}" width="${size}" height="${size}" viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges"><rect width="${n}" height="${n}" fill="#fff"/><path fill="#000" d="${path}"/></svg>`;}
+function sizeFor(text,maxWidth,initial,min=18){for(let z=initial;z>=min;z--){measure.font=`700 ${z}px ${font}`;if(measure.measureText(text).width<=maxWidth)return z;}return 0;}
+function textLine(text,x,y,maxWidth,initial,color,min=18,anchor='start'){let s=sizeFor(text,maxWidth,initial,min);if(!s){text=loc().see;s=sizeFor(text,maxWidth,initial,min)||min;}return `<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="${s}" font-weight="700" fill="${color}">${xml(text)}</text>`;}
+function theme(d){return themes.find(a=>a[0]===d.style)||themes[0];}
+function decorate(w,h,a,shape){const bg=a[5],fg=a[6],c=a[7],m=a[8],circle=shape==='circle';let s=circle?`<circle cx="${w/2}" cy="${h/2}" r="${w/2-2}" fill="${bg}" stroke="${c}" stroke-width="4"/>`:`<rect x="2" y="2" width="${w-4}" height="${h-4}" rx="${shape==='card'?32:26}" fill="${bg}" stroke="${c}" stroke-width="4"/>`;
+if(circle){s+=`<circle cx="${w/2}" cy="${h/2}" r="${w/2-13}" fill="none" stroke="${c}" stroke-width="${m==='double'?5:2}"/>`;return s;}
+const line=(x1,y1,x2,y2,sw=3)=>`<path d="M${x1} ${y1}L${x2} ${y2}" stroke="${c}" stroke-width="${sw}" fill="none"/>`;
+if(['double','arch','retro','metal'].includes(m))s+=`<rect x="12" y="12" width="${w-24}" height="${h-24}" rx="24" fill="none" stroke="${c}" stroke-width="2" ${m==='retro'?'stroke-dasharray="9 6"':''}/>`;
+if(['band','sos','hazard','stripe','speed'].includes(m)){s+=`<path d="M27 8H${w-27}L${w-40} 15H40Z" fill="${c}"/>`;for(let i=0;i<5;i++)s+=line(28+i*14,h-8,38+i*14,h-17,4);}
+if(['corners','minimal','grid','carbon','lines'].includes(m)){for(const [x,y,sx,sy] of [[15,15,1,1],[w-15,15,-1,1],[15,h-15,1,-1],[w-15,h-15,-1,-1]])s+=`<path d="M${x+sx*29} ${y}H${x}V${y+sy*29}" stroke="${c}" stroke-width="5" fill="none"/>`;}
+if(['mountain','peaks','trail','topo','wave','wheel'].includes(m)){s+=`<path d="M25 14l22 -7 18 7 20 -7 21 7 25 -7 18 7" stroke="${c}" stroke-width="3" fill="none"/>`;s+=`<path d="M${w-145} ${h-11}q32 -8 60 0t60 0" stroke="${c}" stroke-width="3" fill="none"/>`;}
+return s;}
+function makeCard(d,q,a){const w=856,h=539.8,qrX=a[9]?430:25,tx=a[9]?26:451,tw=a[9]?374:378,fg=a[6],accent=a[7];let s=decorate(w,h,a,'card');s+=textLine('EMERGENCY CARD',28,54,800,37,fg,26);s+=textLine(t().qrNote||'OFFLINE • SCAN ME • NO INTERNET REQUIRED',29,80,797,18,accent,14);s+=qrSvg(q,qrX,96,400);s+=textLine(loc().scan,qrX+200,521,390,24,fg,17,'middle');const values=[d.name,d.dob,d.taj?d.taj.replace(/(\d{3})(?=\d)/g,'$1 '):'—',d.blood||'—',d.allergy||'—',d.country];for(let i=0;i<values.length;i++){const y=119+i*63;s+=textLine(loc().short[i],tx,y,tw,19,accent,16);s+=textLine(values[i],tx,y+30,tw,i===3?31:28,fg,20);if(i<5)s+=`<path d="M${tx} ${y+39}h${tw}" stroke="${accent}" stroke-opacity=".35" fill="none"/>`;}s+=textLine('Powered by Kisstontour',tx,521,tw,16,fg,14);return {w,h,mmw:85.6,mmh:53.98,s};}
+function makeSticker(d,q,a){const idx=themes.indexOf(a),shape=idx%3===0?'circle':idx%3===1?'square':'rectangle',fg=a[6],accent=a[7];const w=shape==='circle'?650:shape==='square'?600:700,h=shape==='rectangle'?450:w;let s=decorate(w,h,a,shape);if(shape==='rectangle'){s+=qrSvg(q,24,25,400);s+=textLine('EMERGENCY',552,99,235,34,fg,21,'middle');s+=textLine('CARD',552,137,235,34,fg,21,'middle');s+=textLine('OFFLINE',552,195,235,24,accent,17,'middle');s+=textLine(loc().scan,552,255,235,28,fg,17,'middle');s+=textLine('Powered by',552,366,235,17,fg,14,'middle');s+=textLine('Kisstontour',552,391,235,20,fg,15,'middle');}else{const y=shape==='circle'?125:100;s+=textLine('EMERGENCY CARD',w/2,shape==='circle'?88:58,shape==='circle'?430:550,32,fg,21,'middle');s+=qrSvg(q,(w-400)/2,y,400);s+=textLine(loc().scan,w/2,y+436,shape==='circle'?375:550,27,fg,17,'middle');s+=textLine('Powered by Kisstontour',w/2,y+465,shape==='circle'?330:540,16,accent,14,'middle');}return {w,h,mmw:w/10,mmh:h/10,s};}
+function makeSvg(d,q){const a=theme(d),o=d.format==='sticker'?makeSticker(d,q,a):makeCard(d,q,a);return {...o,svg:`<svg xmlns="http://www.w3.org/2000/svg" width="${o.mmw}mm" height="${o.mmh}mm" viewBox="0 0 ${o.w} ${o.h}" role="img" aria-label="Emergency Card"><g font-family="${xml(font)}">${o.s}</g></svg>`};}
+function enable(ok){buttons.forEach(id=>$(id).disabled=!ok);}
+function render(){last=null;enable(false);preview.replaceChildren();payloadNode.textContent='';const d=getData(),error=validate(d);if(error){status.textContent='⚠ '+error;status.style.color='#aa2929';return false;}try{const text=payload(d),bytes=enc.encode(text).length;if(bytes>300)throw new Error(loc().max);const q=matrix(text),o=makeSvg(d,q);last={...o,q,text,d};preview.innerHTML=o.svg;preview.style.setProperty('--print-width',o.mmw+'mm');preview.style.setProperty('--print-height',o.mmh+'mm');document.querySelector('.preview-panel .hint').textContent=`${o.mmw} × ${o.mmh} mm • QR 40 × 40 mm`;payloadNode.textContent=text;status.textContent=`${loc().ready} • ${bytes}/300 byte • QR ${q.n}×${q.n} • ${loc().local}`;status.style.color='#466054';enable(true);return true;}catch(err){status.textContent='⚠ '+(err.message===loc().max?err.message:loc().failure);status.style.color='#aa2929';return false;}}
+function download(name,blob){if(!blob)throw new Error(loc().failure);const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);}
+function crc32(data){let crc=0xffffffff;for(const b of data){crc^=b;for(let i=0;i<8;i++)crc=(crc>>>1)^((crc&1)?0xedb88320:0);}return (crc^0xffffffff)>>>0;}
+async function dpi600(blob){const src=new Uint8Array(await blob.arrayBuffer()),view=new DataView(src.buffer),chunk=new Uint8Array(21),cv=new DataView(chunk.buffer);cv.setUint32(0,9);chunk.set([112,72,89,115],4);cv.setUint32(8,23622);cv.setUint32(12,23622);chunk[16]=1;cv.setUint32(17,crc32(chunk.subarray(4,17)));const parts=[src.subarray(0,8)];let p=8;while(p<src.length){const end=p+12+view.getUint32(p);const tag=String.fromCharCode(...src.subarray(p+4,p+8));if(tag!=='pHYs')parts.push(src.subarray(p,end));if(tag==='IHDR')parts.push(chunk);p=end;}return new Blob(parts,{type:'image/png'});}
+async function pngFromSVG(str,width,height){const url=URL.createObjectURL(new Blob([str],{type:'image/svg+xml;charset=utf-8'}));try{const img=new Image();await new Promise((ok,fail)=>{img.onload=ok;img.onerror=fail;img.src=url});const c=document.createElement('canvas');c.width=width;c.height=height;const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,width,height);ctx.drawImage(img,0,0,width,height);return await new Promise(ok=>c.toBlob(ok,'image/png'));}finally{URL.revokeObjectURL(url);}}
+function exportAction(id,fn){$(id).onclick=async()=>{if(!render())return;const snapshot=last;try{await fn(snapshot);}catch(e){status.textContent='⚠ '+loc().failure;status.style.color='#aa2929';}};}
+exportAction('svgBtn',s=>download('EmergencyCard_'+s.d.format+'_'+s.d.style+'.svg',new Blob([s.svg],{type:'image/svg+xml;charset=utf-8'})));
+exportAction('pngBtn',async s=>download('EmergencyCard_'+s.d.format+'_'+s.d.style+'_600dpi.png',await dpi600(await pngFromSVG(s.svg,Math.round(s.mmw*600/25.4),Math.round(s.mmh*600/25.4)))));
+exportAction('qrBtn',s=>{const n=s.q.n+8,scale=Math.max(8,Math.floor(1200/n)),c=document.createElement('canvas');c.width=c.height=n*scale;const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);ctx.fillStyle='#000';for(let r=0;r<s.q.n;r++)for(let col=0;col<s.q.n;col++)if(s.q.isDark(r,col))ctx.fillRect((col+4)*scale,(r+4)*scale,scale,scale);c.toBlob(b=>download('EmergencyCard_offline_QR.png',b),'image/png');});
+exportAction('txtBtn',s=>download('EmergencyCard_offline_adatok.txt',new Blob([s.text+'\n'],{type:'text/plain;charset=utf-8'})));
+exportAction('printBtn',()=>window.print());
+$('form').addEventListener('submit',e=>e.preventDefault());
+let scheduled=false;for(const id of fields)for(const e of ['input','change'])$(id).addEventListener(e,()=>{if(!scheduled){scheduled=true;requestAnimationFrame(()=>{scheduled=false;render();});}});
+window.addEventListener('ecc:languagechange',()=>{localize();render();});
+localize();render();
 })();

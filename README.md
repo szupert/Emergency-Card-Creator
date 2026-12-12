@@ -14,7 +14,7 @@
 - Bankkártyaméretű (**85,60 × 53,98 mm**) vészhelyzeti kártyák készítése.
 - A QR-kód **több soros, olvasható szöveget** tartalmaz, **nem webcímet**.
 - Helyben futó, külön szerver és regisztráció nélküli generátor.
-- Két kártyastílus: fekete–sárga és fekete–fehér.
+- 20 bankkártya- és 20 matricaváltozat, 40 × 40 mm-es QR-kóddal.
 - SVG, PNG, csak QR PNG, TXT export és 1:1 méretű nyomtatás.
 - A generálás közben a beírt személyes adatokat nem küldjük szerverre.
 
@@ -38,6 +38,8 @@ A GitHubon csak a tulajdonos **Kisstontour** motoros mintakártyája szerepel: `
 
 ## Fejlesztői dokumentáció
 
+- [v1.1 tesztjegyzőkönyv](docs/TEST_RESULTS.md)
+
 - [AI-átadás / START_HERE_AI](docs/START_HERE_AI.md)
 - [Fejlesztési terv](docs/ROADMAP.md)
 - [Architektúra](docs/ARCHITECTURE.md)
@@ -52,6 +54,6 @@ node --check assets/app.js
 node --check assets/i18n.js
 ```
 
-**Projektállapot:** a forráskód szinkronizálva; a teljes böngészős, nyomtatási és fizikai QR-beolvasási tesztelés még nem zárult le. Az NFC-író és az online profilkezelő későbbi modul.
+**Projektállapot:** v1.1 — digitális QR- és böngészős ellenőrzések PASS; részletek a [tesztjegyzőkönyvben](docs/TEST_RESULTS.md). Fizikai nyomtatás, készülékes beolvasás, NFC és élő Pages telepítés még ellenőrizendő.
 
 **Licenc:** a QRCode.js MIT-licencű; a saját projekt forráskódjához még nincs kiválasztott nyílt forrású licenc.

@@ -29,3 +29,7 @@ __pycache__/
 .pytest_cache/
 .DS_Store
 Thumbs.db
+
+# Browser QA artifacts
+/preview.png
+/print-test.pdf
