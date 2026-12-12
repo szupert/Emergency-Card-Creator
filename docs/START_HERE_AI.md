@@ -1,29 +1,25 @@
-# START HERE — AI development handoff
+# START HERE — Emergency Card Creator
 
-Project: **Emergency Card Creator** · GitHub: `szupert/Emergency-Card-Creator`.
+Repository: `szupert/Emergency-Card-Creator`.
 
-## Current state
-- Existing separate offline QR web generator handoff: `EmergencyCard_FREE_OFFLINE_Arculat_v1.zip`.
-- Existing separate server-side prototype: `emergency-profile-mvp-v3-qr-generator.zip`.
-- Previous complete handoff archive: `EmergencyCard_AI_HANDOFF_2026-09-10.zip`.
-- **This repository is the new canonical version-control home, but is not yet a full verified import.** Never infer features from prose without reviewing code.
-- Repo was observed as **public**. Keep secrets and personal data out, including test personas resembling real people.
+## Current verified state (2026-12-12)
+- Offline standalone source imported: `index.html`, `assets/app.js`, `assets/i18n.js`, `assets/style.css`, `assets/qrcode.min.js`.
+- Language selector present and translations embedded for file:// operation: **HU default, EN, DE, zh-CN**.
+- Previous offline QR generator reported machine decoder PASS for an accented sample, prior to current i18n changes.
+- Local `node --check` PASSED for current `app.js` and `i18n.js`; GitHub files were read back.
+- **Not yet independently verified:** current multilingual browser UI, export, Chinese glyph support on printed SVG, native camera behavior.
+- Public example `examples/Kisstontour_own_card.svg` contains only the owner's motorcycle visual with plate UPM-831; the QR in it is illustrative.
 
-## Closed decisions
-1. Product: Emergency Card Creator; discrete Kisstontour branding.
-2. Free offline QR creation is the guaranteed base functionality.
-3. QR stores multiline human-readable emergency data, not a URL.
-4. Two card themes: black/yellow, black/white. ISO ID-1 card size.
-5. Planned hardware: NTAG216 (888 bytes user memory) + ACR122U-compatible USB PC/SC reader.
-6. NFC text + URL in NDEF is an experiment; **app-free offline text display is NOT uniform on iPhone/Android**.
-7. The QR should only contain data consented to be public; TAJ is optional.
-8. Online server and SMITH integration must be separate, optional and secured.
+## Important boundaries
+- **No other person's card** should be uploaded; specifically none from the earlier MAJRÉCSÍK demonstrations.
+- No real TAJ, health data, credentials, or user-generated cards in public git history.
+- An offline text QR is not a guaranteed automatically formatted native offline page. Scan app/platform decides display.
+- No network calls, data uploads, subscriptions or login required for the offline creator.
+- Planned hardware: NTAG216, ACR122U-compatible reader (needs physical test).
+- Separate future PHP v3 online system and SMITH integration.
 
-## Verified earlier vs not verified here
-The archived standalone generator had a reported machine QR decode PASS for Hungarian UTF-8 data; physical printing, iOS/Android native-camera UX and NFC batch writing remain **unverified**. This GitHub repo import is not yet verified.
-
-## Next single task
-Import the complete standalone offline generator (HTML/CSS/JS plus locally bundled QR library) from the offline v1 ZIP **without bringing in generated personal cards or real IDs**. Run JS syntax check, QR decode smoke test and visually verify SVG/PNG export. Commit a working checkpoint before integrating the online app.
+## Next smallest task
+Create an automated **four-language** browser test that exercises real QR rendering and compares decoded content to the selected language. Then test physical 85.60 × 53.98 mm card print on Android/iPhone; create release checkpoint only after PASS.
 
 ## Anti-loop
-Make one scoped change at a time; don't repeat a failed operation without new evidence. Maintain CHANGELOG and tested checkpoints. Do not re-research fixed hardware without new evidence.
+One scoped failure at a time; don't repeat fixes without new evidence. Maintain verified checkpoints.
