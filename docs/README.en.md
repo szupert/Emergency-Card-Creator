@@ -38,3 +38,7 @@ node --check assets/i18n.js
 
 ## v1.3 production tools
 Local editable `.ecc` project import/export (unencrypted; keep private), QR text comparison/import, optional native QR image decoding where supported, a separate card back with up to three HTTPS social QR codes and a visible warning, SVG/600 DPI PNG, A4 repeated front/back printing with cut marks, and a printable QR data sheet. Physical printing/NFC writing and universal image decoding remain unverified. [Test report](TEST_RESULTS_V1.3.md).
+
+## v1.4: pet and luggage tags
+
+Open [tags.html](../tags.html) from the header. Seven nominal blank sizes, owner's name/phone plus pet name (pet only), separate QR, 1:1 print, SVG and 600 DPI PNG. 48 NFC/HF RFID **export profiles**, not hardware drivers; measured capacity for non-default tags. Type 4 NLEN and logical NDEF; old NTAG output remains compatible. LF/UHF/implanted animal chips are not supported. [Technical details](NFC_EXPORT.md) · [QA](TEST_RESULTS_V1.4.md).

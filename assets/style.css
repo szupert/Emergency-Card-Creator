@@ -14,3 +14,5 @@
 @media print{.local-tools{display:none!important}body.ecc-custom-print>header,body.ecc-custom-print>main{display:none!important}body.ecc-custom-print #ecc-print-root{display:block!important;position:fixed;top:0;left:0;width:210mm;height:296.5mm;overflow:hidden;background:white;color:#111;print-color-adjust:exact;-webkit-print-color-adjust:exact}body.ecc-custom-print #ecc-print-root .ecc-sheet-text{margin:12mm;width:186mm;white-space:pre-wrap;overflow-wrap:anywhere;font:13pt/1.5 Arial,sans-serif}body.ecc-custom-print #ecc-print-root .ecc-sheet-text h1{font-size:21pt}body.ecc-custom-print #ecc-print-root .ecc-sheet-text pre{font:13pt/1.5 Arial,sans-serif;border:0;background:white;white-space:pre-wrap;overflow-wrap:anywhere;padding:0}}
 
 @media print{body.ecc-custom-print{margin:0;padding:0}body.ecc-custom-print #ecc-print-root>svg{display:block}}
+
+#tag-link{color:#ffd42f;font-weight:700;font-size:13px;text-decoration:underline;}

@@ -37,3 +37,7 @@ node --check assets/i18n.js
 
 ## v1.3 Druck- und Projektfunktionen
 Lokaler Import/Export bearbeitbarer `.ecc`-Dateien (unverschlüsselt; privat aufbewahren), QR-Textvergleich und -import, optionaler nativer QR-Bilddecoder, separate Rückseite mit bis zu drei HTTPS-QR-Codes und sichtbarem Hinweis, SVG/600-DPI-PNG, A4-Mehrfachdruck mit Schnittmarken und QR-Datenblatt. Physischer Druck, NFC-Schreiben und universelle Bilddekodierung sind noch nicht verifiziert. [Testbericht](TEST_RESULTS_V1.3.md).
+
+## v1.4: Tier- und Gepäckanhänger
+
+Öffne [tags.html](../tags.html). Sieben Nennmaße, Haltername/Telefon und Tiername (nur Tiermarke), separater QR, SVG/PNG mit 600 DPI, Druck 1:1. 48 NFC/HF-RFID-Exportprofile, keine Hardwaretreiber; tatsächliche Kapazität bei anderen Tags angeben. Type-4-NLEN/logisches NDEF. LF/UHF/Tierimplantate werden nicht unterstützt. [NFC](NFC_EXPORT.md) · [QA](TEST_RESULTS_V1.4.md).

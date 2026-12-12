@@ -24,6 +24,13 @@
 - Opcionális hátoldali figyelmeztetés, külön Facebook/YouTube/Instagram HTTPS QR-kódok, SVG/600 DPI PNG.
 - A4-es többpéldányos nyomtatás vágásjelekkel, külön elő-/hátlap és nagybetűs QR-adatlap.
 
+
+## Új v1.4 — kisállat- és csomagbiléta, NFC/HF RFID
+
+A fejléc **Bilétakészítő** linkje a [tags.html](tags.html) oldalra visz. Kisállatbilétára csak gazda neve, telefonszáma, kisállat neve kerül; csomagbilétára név és telefonszám. Hét kereskedelmi névleges méret (Ø30/38, 38×25 és 50×36, 75×30/80×40/90×50 mm), méretpontos SVG/600 DPI PNG és nyomtatás, külön QR. A furat és a kontúr csak előnézeti segédvonal.
+
+A két generátor 48 választható NFC/HF RFID **exportprofilt** kezel (NTAG, Ultralight, DESFire, ICODE, ST25, Classic, FeliCa, generic). A régi NTAG213/215/216 v1 TLV-job változatlan; a többi chipnél logikai NDEF vagy Type4 NLEN + NDEF, ellenőrzött kapacitással. Nem közvetlen írás, nincs UID/EPC export. ISO15693-hoz megfelelő NFC-V olvasó szükséges; LF/UHF/állati implantátum nem támogatott NDEF-ként. [Biléták és méretek](docs/TAGS.md) · [NFC](docs/NFC_EXPORT.md) · [v1.4 tesztjegyzőkönyv](docs/TEST_RESULTS_V1.4.md).
+
 ## Gyors indítás
 
 1. Töltsd le a GitHub-projektet.
@@ -64,9 +71,11 @@ JavaScript-szintaktikai ellenőrzés:
 node --check assets/app.js
 node --check assets/i18n.js
 node tests/nfc.test.js
+node tests/nfc-profiles.test.js
 python test_browser.py
+python tests/test_tags.py
 ```
 
-**Projektállapot:** v1.3 — digitális regresszió, projektmentés, QR-szövegimport, hátlap és A4 nyomtatási teszt PASS. A natív képdekóder támogatása böngészőfüggő; az .ecc fájl nincs titkosítva. Fizikai NFC-írás, nyomtatás, több böngésző és Pages még nem igazolt.
+**Projektállapot:** v1.4 — 48 NFC exportprofil, 7 bilétaméret, 40 korábbi sablon és digitális regresszió PASS. Fizikai NFC-írás, gravír, nyomtatás, készülékes QR és Pages még nem igazolt.
 
 **Licenc:** a QRCode.js MIT-licencű; a saját projekt forráskódjához még nincs kiválasztott nyílt forrású licenc.

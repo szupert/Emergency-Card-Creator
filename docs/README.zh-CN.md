@@ -37,3 +37,7 @@ node --check assets/i18n.js
 
 ## v1.3 项目及印刷工具
 支持本地可编辑 `.ecc` 文件导入导出（未加密，请妥善保管）、二维码文本比较与导入、浏览器支持时的原生图片解码、最多三个 HTTPS 社交链接二维码及重要提示的独立背面、SVG／600 DPI PNG、带裁切标记的 A4 多张印刷及二维码信息表。实体印刷、NFC 写卡及通用图像解码尚未验证。[测试报告](TEST_RESULTS_V1.3.md)。
+
+## v1.4：宠物牌及行李牌
+
+打开 [tags.html](../tags.html)。七种标称尺寸，仅包含主人姓名、电话及宠物姓名（仅宠物牌）；独立二维码、实际尺寸打印、SVG 和 600 DPI PNG。48 种 NFC/HF RFID 导出配置，并非硬件驱动；其他标签需要确认实际容量。支持 Type 4 NLEN 或逻辑 NDEF 导出。暂不支持 LF、UHF 或动物植入芯片。[NFC](NFC_EXPORT.md) · [测试](TEST_RESULTS_V1.4.md)。

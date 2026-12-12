@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.4 — 2026-12-13
+- Separate pet/luggage tag creator: seven nominal sizes, engraving/print/QR/NDEF, four languages.
+- 48 NFC/HF RFID export profiles; Type 4 NLEN and logical NDEF, explicit capacity; unchanged legacy NTAG output.
+- Old .ecc project import retained, new optional capacity field.
+- Digital regressions PASS. Physical verification pending; no new hardware driver.
+
 ## v1.3 — 2026-12-12
 - Explicit local editable `.ecc` project file, QR text compare/import, conditional native image decoder.
 - Separate card back: optional visible warning and 3 HTTPS social QR codes; SVG and 600 DPI PNG.
