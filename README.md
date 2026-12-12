@@ -1,46 +1,57 @@
 # Emergency Card Creator
 
-Free, **offline-first** emergency card creator.
+**Ingyenes, offline működő vészkártya-készítő.**
 
-**Primary language:** Hungarian (hu). Other selectable languages: English (en), German (de), Simplified Chinese (zh-CN). The chosen language affects both the editor labels and the generated multiline QR text / card labels.
+**Dokumentáció nyelve / README language:**
+🇭🇺 **Magyar (alapértelmezett)** · 🇬🇧 [English](docs/README.en.md) · 🇩🇪 [Deutsch](docs/README.de.md) · 🇨🇳 [简体中文](docs/README.zh-CN.md)
 
-**Brand credit:** Powered by Kisstontour.
+**A weboldal alapnyelve magyar.** A jobb felső nyelvválasztóval angol, német vagy egyszerűsített kínai felületre lehet váltani. Az így készülő QR szövege és a kártyafeliratok is a kiválasztott nyelvet használják.
 
-## Try it locally
+**Készítői jelzés:** Powered by Kisstontour.
 
-1. Download this repository.
-2. Open `index.html` in a browser (no server required).
-3. Choose a language, replace the **fictional** sample fields, generate your card, export as SVG or PNG.
-4. Scan the printed QR with a second phone while offline.
+## Mire használható?
 
-Everything used by the static generator is bundled locally: `index.html`, `assets/app.js`, `assets/i18n.js`, `assets/style.css`, `assets/qrcode.min.js`.
+- Bankkártyaméretű (**85,60 × 53,98 mm**) vészhelyzeti kártyák készítése.
+- A QR-kód **több soros, olvasható szöveget** tartalmaz, **nem webcímet**.
+- Helyben futó, külön szerver és regisztráció nélküli generátor.
+- Két kártyastílus: fekete–sárga és fekete–fehér.
+- SVG, PNG, csak QR PNG, TXT export és 1:1 méretű nyomtatás.
+- A generálás közben a beírt személyes adatokat nem küldjük szerverre.
 
-It is **not** a hosted medical profile, and neither GitHub nor GitHub Pages stores an end-user profile. The QR contains *plain text*, not a web link.
+## Gyors indítás
 
-## Privacy and accuracy
+1. Töltsd le a GitHub-projektet.
+2. Nyisd meg az `index.html` fájlt böngészőben.
+3. Válassz nyelvet, és elsőként **kitalált tesztadatokkal** próbáld ki.
+4. Generáld le, majd töltsd le SVG/PNG formátumban vagy nyomtasd ki 100%-os méretben.
+5. A QR-kódot ellenőrizd egy másik telefonnal, kikapcsolt internetkapcsolat mellett.
 
-Any QR scanner can read all included information, including optional TAJ. The card does not provide verified medical records or a medical diagnosis. Native camera handling of text-only QR codes differs across phones. Test the physical print before emergency use.
+Az összes szükséges statikus összetevő helyben található: `index.html`, `assets/app.js`, `assets/i18n.js`, `assets/style.css`, `assets/qrcode.min.js`.
 
-## Demonstration card
+## Adatvédelem és biztonság
 
-Only the owner's **Kisstontour** motorcycle example is included in `examples/Kisstontour_own_card.svg` (contains publicly displayed plate UPM-831). The embedded QR design is an **illustration**, not a verified production emergency QR. Do not copy someone else's medical identifiers into this public repo.
+A QR-kódban található adatok **bárki számára kiolvashatók**, így a TAJ és az egészségügyi információk megadása opcionális. A saját megadású vércsoport nem helyettesíti az orvosi ellenőrzést. A natív telefonos QR-olvasók eltérően jeleníthetik meg a szöveges tartalmat, ezért minden kész kártyát fizikailag is tesztelni kell.
 
-## Development
+## Minta
 
-- [AI handoff](docs/START_HERE_AI.md)
-- [Roadmap](docs/ROADMAP.md)
-- [Architecture](docs/ARCHITECTURE.md)
-- [Security](docs/SECURITY.md)
-- [Languages](docs/I18N.md)
-- [Third-party notices](THIRD_PARTY_NOTICES.md)
+A GitHubon csak a tulajdonos **Kisstontour** motoros mintakártyája szerepel: `examples/Kisstontour_own_card.svg` (a korábban nyilvánosan megadott UPM-831 rendszámmal). A látványterven lévő QR nem ellenőrzött, éles vészhelyzeti QR-kód. Valódi más személy egészségügyi adatait nem tároljuk a nyilvános repositoryban.
 
-JavaScript syntax checks:
+## Fejlesztői dokumentáció
+
+- [AI-átadás / START_HERE_AI](docs/START_HERE_AI.md)
+- [Fejlesztési terv](docs/ROADMAP.md)
+- [Architektúra](docs/ARCHITECTURE.md)
+- [Biztonság és adatvédelem](docs/SECURITY.md)
+- [Nyelvek / i18n](docs/I18N.md)
+- [Külső könyvtárak](THIRD_PARTY_NOTICES.md)
+
+JavaScript-szintaktikai ellenőrzés:
 
 ```bash
 node --check assets/app.js
 node --check assets/i18n.js
 ```
 
-**Status:** source synchronized; syntax checks pass locally. End-to-end browser export, device QR read-back, and printed-card tests are not yet certified for this repository revision. NFC reader-writer and online PHP MVP remain separate upcoming modules.
+**Projektállapot:** a forráskód szinkronizálva; a teljes böngészős, nyomtatási és fizikai QR-beolvasási tesztelés még nem zárult le. Az NFC-író és az online profilkezelő későbbi modul.
 
-**Licensing:** QRCode.js is MIT-licensed. The project itself has not yet been assigned an open-source license.
+**Licenc:** a QRCode.js MIT-licencű; a saját projekt forráskódjához még nincs kiválasztott nyílt forrású licenc.
