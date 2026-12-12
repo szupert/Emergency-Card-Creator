@@ -1,28 +1,46 @@
 # Emergency Card Creator
 
-**Free, offline-first emergency card generator.** A printable QR card must remain usable without an internet connection, account, subscription, or dedicated scanning app.
+Free, **offline-first** emergency card creator.
 
-**Project status:** initial GitHub bootstrap. The tested offline generator and historical online MVP are preserved in earlier handoff archives; this repository is being populated incrementally. Do not treat the repository as a production medical service yet.
+**Primary language:** Hungarian (hu). Other selectable languages: English (en), German (de), Simplified Chinese (zh-CN). The chosen language affects both the editor labels and the generated multiline QR text / card labels.
 
-## Product principles
-- Offline QR encodes **plain readable multiline text, not an URL**.
-- A scanning phone's built-in UI is device-dependent; no universal styled offline landing page can be guaranteed without an app or internet.
-- Cards: ISO/IEC 7810 ID-1 size **85.60 × 53.98 mm**.
-- Two baseline designs: black/yellow and black/white; customizable branding.
-- Brand: **Emergency Card Creator**. Small credit: **Powered by Kisstontour**.
-- Creation is free. No tracking, analytics or data uploads in the offline editor.
-- Optional online profiles and NFC writer are separate modules, not requirements for scanning the QR.
-- A public repository must contain **no actual medical data, TAJ, access tokens or user files**.
+**Brand credit:** Powered by Kisstontour.
 
-## Project map
-See [docs/START_HERE_AI.md](docs/START_HERE_AI.md), [docs/ROADMAP.md](docs/ROADMAP.md), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), and [docs/SECURITY.md](docs/SECURITY.md).
+## Try it locally
 
-## Current tested source checkpoint
-EmergencyCard_FREE_OFFLINE_Arculat_v1.zip (previous ChatGPT handoff archive).
-The original archive has: index.html, assets/app.js, assets/style.css, assets/qrcode.min.js and testing notes. Before calling the GitHub-hosted web app working, verify those files are all present and pass the documented QR scan regression test.
+1. Download this repository.
+2. Open `index.html` in a browser (no server required).
+3. Choose a language, replace the **fictional** sample fields, generate your card, export as SVG or PNG.
+4. Scan the printed QR with a second phone while offline.
 
-## Local development (once frontend files are synchronized)
-Open `index.html` in a browser, or start a local static server with `python -m http.server 8080`.
+Everything used by the static generator is bundled locally: `index.html`, `assets/app.js`, `assets/i18n.js`, `assets/style.css`, `assets/qrcode.min.js`.
 
-## License
-No open-source license has been assigned yet. Public visibility alone **does not grant permission to reuse**. Choose a license before announcing an open-source release.
+It is **not** a hosted medical profile, and neither GitHub nor GitHub Pages stores an end-user profile. The QR contains *plain text*, not a web link.
+
+## Privacy and accuracy
+
+Any QR scanner can read all included information, including optional TAJ. The card does not provide verified medical records or a medical diagnosis. Native camera handling of text-only QR codes differs across phones. Test the physical print before emergency use.
+
+## Demonstration card
+
+Only the owner's **Kisstontour** motorcycle example is included in `examples/Kisstontour_own_card.svg` (contains publicly displayed plate UPM-831). The embedded QR design is an **illustration**, not a verified production emergency QR. Do not copy someone else's medical identifiers into this public repo.
+
+## Development
+
+- [AI handoff](docs/START_HERE_AI.md)
+- [Roadmap](docs/ROADMAP.md)
+- [Architecture](docs/ARCHITECTURE.md)
+- [Security](docs/SECURITY.md)
+- [Languages](docs/I18N.md)
+- [Third-party notices](THIRD_PARTY_NOTICES.md)
+
+JavaScript syntax checks:
+
+```bash
+node --check assets/app.js
+node --check assets/i18n.js
+```
+
+**Status:** source synchronized; syntax checks pass locally. End-to-end browser export, device QR read-back, and printed-card tests are not yet certified for this repository revision. NFC reader-writer and online PHP MVP remain separate upcoming modules.
+
+**Licensing:** QRCode.js is MIT-licensed. The project itself has not yet been assigned an open-source license.
