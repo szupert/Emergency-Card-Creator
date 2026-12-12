@@ -1,0 +1,31 @@
+# Secrets and local state
+.env
+.env.*
+!.env.example
+*.sqlite
+*.sqlite3
+data/
+uploads/
+storage/
+logs/
+private/
+secrets/
+*.key
+*.pem
+*.p12
+*.pfx
+
+# Generated user records and exports
+*_personal.*
+*medical-record*
+*patient-data*
+*.vcf
+*.vcard
+*_offline_adatok.txt
+
+# Tool output
+node_modules/
+__pycache__/
+.pytest_cache/
+.DS_Store
+Thumbs.db
