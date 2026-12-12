@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light"><title>Emergency Card — ingyenes offline kártyakészítő</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header><div class="wrap top"><div class="mark"><span class="mark-icon">✚</span><div><strong>EMERGENCY CARD</strong><small>SCAN • READ • HELP</small></div></div><div class="header-controls"><label class="lang-label" for="locale">Nyelv / Language</label><select id="locale" aria-label="Nyelv / Language"><option value="hu">Magyar</option><option value="en">English</option><option value="de">Deutsch</option><option value="zh-CN">简体中文</option></select><div class="free">INGYENES · OFFLINE</div></div></div></header>
+<main class="wrap">
+<section class="intro"><p class="eyebrow">VÉSZHELYZETI AZONOSÍTÓ</p><h1>A legfontosabb adataid.<br><span>Internet nélkül is.</span></h1><p>A QR-kódba közvetlenül szöveget írunk, nem internetcímet. Készíts bankkártyaméretű, nyomtatható vészkártyát — regisztráció és előfizetés nélkül.</p></section>
+<div class="layout"><section class="panel"><h2>1. Adataid</h2><p class="hint">Csak a kitöltött mezők szerepelnek a kódban. Mintaadatokat használj az első próbához.</p>
+<form id="form" autocomplete="off">
+<div class="fields">
+<label>Teljes név <input id="name" maxlength="65" value="Minta Elek Péter" required></label>
+<label>Születési dátum <input id="dob" type="date" value="1990-01-01" required></label>
+<label>TAJ (opcionális) <input id="taj" inputmode="numeric" maxlength="11" placeholder="123 456 789"></label>
+<label>Vércsoport (ha ismert) <select id="blood"><option value="">Nem megadott</option><option>0+</option><option>0-</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option></select></label>
+<label>Allergiák <input id="allergy" maxlength="90" placeholder="pl. penicillin; vagy nem ismert" value="nem ismert"></label>
+<label>Országkód <input id="country" maxlength="2" pattern="[A-Za-z]{2}" value="HU" required></label>
+</div>
+<div class="notice"><strong>Adatvédelmi figyelmeztetés:</strong> a QR tartalmát bárki elolvashatja. A TAJ-t és egészségügyi adatokat csak saját döntés alapján add meg. A vércsoport nem helyettesíti a laboratóriumi ellenőrzést.</div>
+<h2>2. Megjelenés</h2><label>Válassz arculatot <select id="style"><option value="dark">Emergency Card – fekete/sárga</option><option value="light">Emergency Card – fehér/fekete</option></select></label>
+</form></section>
+<section class="panel preview-panel"><h2>3. Kártya előnézet</h2><p class="hint">Szabványos méret: 85,60 × 53,98 mm, vízszintes</p><div id="card-preview" role="img" aria-label="Kártya élő előnézete"></div>
+<div id="status" class="status" role="status">Kész</div>
+<div class="buttons"><button id="svgBtn">SVG letöltése</button><button id="pngBtn">PNG letöltése</button><button id="qrBtn" class="outline">Csak QR (PNG)</button><button id="txtBtn" class="outline">Szöveg (.txt)</button><button id="printBtn" class="outline">Nyomtatás 1:1</button></div>
+<h3>Telefonon ez a szöveg olvasható ki</h3><pre id="payload"></pre><p class="hint">A gyári kamerák megjelenítése telefononként eltérhet. Egyesek a szöveget közvetlenül mutatják, mások külön megnyitást vagy másolást ajánlanak fel.</p></section></div>
+<footer><strong>EMERGENCY CARD</strong><span>Az offline alapfunkció ingyenes. Nincs adatküldés, szerver vagy felhasználói fiók.</span><span>v1.0 – önálló helyi kártyakészítő</span></footer>
+</main><div id="qr-engine" hidden></div><script src="assets/qrcode.min.js"></script><script src="assets/i18n.js"></script><script src="assets/app.js"></script>
+</body></html>
