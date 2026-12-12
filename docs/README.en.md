@@ -1,0 +1,31 @@
+# Emergency Card Creator
+
+**Free, offline-first emergency card generator.**
+
+**Languages:** [Magyar (default)](../README.md) · **English** · [Deutsch](README.de.md) · [简体中文](README.zh-CN.md)
+
+## What it does
+Creates printable wallet-size emergency cards (85.60 × 53.98 mm). The QR code encodes **readable multiline text**, not a link. The static card generator uses locally bundled JavaScript and does not send entered data to a server. Select one language from the editor's language switcher: Hungarian, English, German, or Simplified Chinese.
+
+## Quick start
+1. Download the repository.
+2. Open `index.html` in your browser.
+3. Choose a language and enter **fictional data for your first test**.
+4. Export SVG, PNG, QR-only PNG, or text; or print at 100% scale.
+5. Scan the result using a second phone with mobile data disabled.
+
+## Important limits
+Phone camera support for text-only QR codes varies. Public QR and NFC data is not secret; a Hungarian TAJ / medical ID should be entered only with informed consent. Self-reported blood type is not a verified medical record.
+
+Only the owner's **Kisstontour** motorcycle example is included in `examples/Kisstontour_own_card.svg`; its graphic QR has not been validated as a live emergency code.
+
+## Development
+[AI handoff](START_HERE_AI.md) · [Roadmap](ROADMAP.md) · [Architecture](ARCHITECTURE.md) · [Security](SECURITY.md) · [Translations](I18N.md)
+
+JavaScript syntax checks:
+```bash
+node --check assets/app.js
+node --check assets/i18n.js
+```
+
+**Status:** source synchronized; full device/print verification is pending. NFC writer and online profile server are future modules. No license has yet been assigned to the project code.
