@@ -77,5 +77,6 @@ exportAction('wallpaperBtn',async s=>{const a=theme(s.d),art=ext?ext.wallpaperAr
 $('form').addEventListener('submit',e=>e.preventDefault());
 let scheduled=false;for(const id of fields)for(const e of ['input','change'])$(id).addEventListener(e,()=>{if(!scheduled){scheduled=true;requestAnimationFrame(()=>{scheduled=false;render();});}});
 window.addEventListener('ecc:languagechange',()=>{localize();if(ext)ext.localize();render();});
+window.ECC_APP=Object.freeze({render,pngFromSVG,dpi600});
 if(ext)ext.init(render);localize();render();
 })();

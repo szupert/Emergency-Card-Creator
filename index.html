@@ -30,6 +30,29 @@
 <div class="buttons"><button id="svgBtn">SVG letöltése</button><button id="pngBtn">PNG letöltése</button><button id="qrBtn" class="outline">Csak QR (PNG)</button><button id="txtBtn" class="outline">Szöveg (.txt)</button><button id="printBtn" class="outline">Nyomtatás 1:1</button><button id="wallpaperBtn" class="outline">Telefonháttér (PNG)</button></div>
 <p id="wallpaper-hint" class="extension-hint"></p><h3>Telefonon ez a szöveg olvasható ki</h3><pre id="payload"></pre><p class="hint">A gyári kamerák megjelenítése telefononként eltérhet. Egyesek a szöveget közvetlenül mutatják, mások külön megnyitást vagy másolást ajánlanak fel.</p></section></div>
 <section class="panel nfc-panel" id="nfc-panel"><h2 id="nfc-title">4. NFC programozási kimenet</h2><p id="nfc-hint" class="extension-hint"></p><div class="fields nfc-fields"><label><span id="chip-label">Kártya</span><select id="nfc-chip"><option>NTAG216</option><option>NTAG215</option><option>NTAG213</option></select></label><label><span id="mode-label">NDEF rekordok</span><select id="nfc-mode"><option value="text-first">Szöveg, majd opcionális URL</option><option value="url-first">URL, majd szöveg</option><option value="text-only">Csak offline szöveg</option></select></label><label><span id="url-label">Online profil HTTPS-címe (opcionális)</span><input type="url" id="nfc-url" maxlength="350" placeholder="https://example.com/profile"></label></div><p id="nfc-capacity" role="status" class="status"></p><progress id="nfc-progress" max="872" value="0"></progress><pre id="nfc-preview"></pre><div class="buttons"><button id="ndefBtn" disabled>NDEF (.bin)</button><button id="tlvBtn" disabled>Type 2 TLV (.bin)</button><button id="hexBtn" class="outline" disabled>HEX</button><button id="jobBtn" class="outline" disabled>Íróprogram JSON</button></div><p id="nfc-limit" class="extension-hint"></p></section>
-<footer><strong>EMERGENCY CARD</strong><span>Az offline alapfunkció ingyenes. Nincs adatküldés, szerver vagy felhasználói fiók.</span><span>v1.2 · Powered by Kisstontour</span></footer>
-</main><div id="qr-engine" hidden></div><script src="assets/qrcode.min.js"></script><script src="assets/i18n.js"></script><script src="assets/nfc.js"></script><script src="assets/extensions.js"></script><script src="assets/app.js"></script>
+<section class="panel local-tools" id="local-tools">
+<h2 data-l10n="projectTitle">5. Projektmentés és QR-ellenőrzés</h2>
+<p class="extension-hint" data-l10n="privacy">Az .ecc fájl személyes adatokat tartalmazhat. Nem titkosított, csak saját eszközön tárold. Nincs automatikus mentés vagy adatküldés.</p>
+<div class="buttons"><button id="projectSave" type="button" data-l10n="save">Projekt mentése (.ecc)</button><label class="file-label"><span data-l10n="load">Projekt betöltése</span><input id="projectFile" type="file" accept=".ecc,.json,application/json"></label></div>
+<div id="projectStatus" class="status" role="status" aria-live="polite"></div>
+<h3 data-l10n="readTitle">QR beolvasása / importálása</h3>
+<p class="extension-hint" data-l10n="readHint">A képolvasás a böngésző támogatásától függ. Másik QR-olvasóból a szöveg ide bemásolható. Importálás előtt ellenőrizd az adatokat.</p>
+<label class="file-label"><span data-l10n="scanFile">QR-kép megnyitása</span><input id="scanFile" type="file" accept="image/png,image/jpeg,image/webp"></label>
+<p id="scanSupport" class="extension-hint"></p>
+<label><span data-l10n="readText">Beolvasott szöveg</span><textarea id="scanText" rows="7" maxlength="12000" spellcheck="false" autocomplete="off"></textarea></label>
+<div class="buttons"><button id="scanCompare" type="button" data-l10n="compare">Összevetés az aktuális QR-ral</button><button id="scanImport" type="button" class="outline" data-l10n="import">ECC-adatok betöltése</button></div><div id="scanStatus" class="status" role="status" aria-live="polite"></div>
+</section>
+<section class="panel local-tools" id="print-tools">
+<h2 data-l10n="printTitle">6. Nyomdai előkészítés</h2>
+<p class="extension-hint" data-l10n="printHint">Az aktuális előlap sokszorosítása A4-re, vágásjelölésekkel. 100%-os méret, méretezés és fejlécek nélkül.</p>
+<label><span data-l10n="copies">Példányszám (egy A4-es íven)</span><input id="printCopies" type="number" min="1" max="10" value="1"></label>
+<div class="buttons"><button id="batchPrint" type="button" data-l10n="batch">A4 nyomtatás / PDF</button><button id="sheetPrint" type="button" class="outline" data-l10n="sheet">A4 vészadatlap</button></div>
+<h3 data-l10n="backTitle">Kártya hátoldala – opcionális</h3>
+<p class="extension-hint" data-l10n="backHint">A hátoldali QR-ok külön webcímeket tartalmaznak, internet kell hozzájuk. A vészhelyzeti előlap QR-ja változatlan. Külön nyomtatható; a két oldal illesztését ellenőrizd.</p>
+<label><span data-l10n="critical">Szemmel olvasható fontos figyelmeztetés (opcionális)</span><input id="backWarning" maxlength="100" autocomplete="off"></label>
+<div class="fields back-links"><label>Facebook <input id="backFacebook" type="url" maxlength="120"></label><label>YouTube <input id="backYouTube" type="url" maxlength="120"></label><label>Instagram <input id="backInstagram" type="url" maxlength="120"></label></div>
+<div class="buttons"><button id="backSvg" type="button" data-l10n="backSvg">Hátlap SVG</button><button id="backPng" type="button" class="outline" data-l10n="backPng">Hátlap PNG</button><button id="backPrint" type="button" class="outline" data-l10n="backPrint">Hátlap A4 nyomtatás</button></div><p id="backStatus" class="status" role="status"></p><div id="backPreview"></div>
+</section>
+<footer><strong>EMERGENCY CARD</strong><span>Az offline alapfunkció ingyenes. Nincs adatküldés, szerver vagy felhasználói fiók.</span><span>v1.3 · Powered by Kisstontour</span></footer>
+</main><div id="ecc-print-root" hidden></div><div id="qr-engine" hidden></div><script src="assets/qrcode.min.js"></script><script src="assets/i18n.js"></script><script src="assets/nfc.js"></script><script src="assets/extensions.js"></script><script src="assets/app.js"></script><script src="assets/project-tools.js"></script>
 </body></html>

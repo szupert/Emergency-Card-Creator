@@ -41,3 +41,9 @@ ECC_NTAG*_NDEF_HEX.txt
 EmergencyCard_*.png
 EmergencyCard_*.svg
 /browser-test.log
+
+# Private saved card projects and local QA prints
+*.ecc
+/batch-print-test.pdf
+/batch-preview.png
+/browser-test-v1.3.log

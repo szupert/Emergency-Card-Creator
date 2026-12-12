@@ -14,7 +14,7 @@ with sync_playwright() as p:
  page.on('pageerror',lambda e: errors.append(str(e)));page.on('request',lambda r: requests.append(r.url))
  html=(root/'index.html').read_text()
  html=html.replace('<link rel="stylesheet" href="assets/style.css">','<style>'+(root/'assets/style.css').read_text()+'</style>')
- for name in ['qrcode.min.js','i18n.js','nfc.js','extensions.js','app.js']:
+ for name in ['qrcode.min.js','i18n.js','nfc.js','extensions.js','app.js','project-tools.js']:
   html=html.replace('<script src="assets/'+name+'"></script>','<script>'+(root/'assets'/name).read_text()+'</script>')
  page.set_content(html);assert page.locator('#pngBtn').is_disabled();page.locator('#demoBtn').click();page.wait_for_selector('#card-preview svg')
  assert page.locator('#locale').input_value()=='hu'
@@ -121,6 +121,61 @@ with sync_playwright() as p:
  page.locator('#clearBtn').click();assert page.locator('#ndefBtn').is_disabled() and page.locator('#svgBtn').is_disabled()
  page.locator('#demoBtn').click();page.locator('#format').select_option('card');page.locator('#style').select_option('classic');page.locator('#nfc-mode').select_option('text-first');page.wait_for_timeout(100)
  print('Clear resets personal data and export state PASS')
+ # v1.3: save/load full local project and independent print tools.
+ page.locator('#name').fill('Minta Őri Árpád');page.locator('#allergy').fill('Unknown');page.locator('#locale').select_option('en')
+ page.locator('#format').select_option('sticker');page.locator('#sticker-shape').select_option('large');page.locator('#style').select_option('navy')
+ page.locator('#extra-panel').evaluate('(e)=>e.open=true');page.locator('#ext-conditions').fill('TEST ONLY');page.locator('#qr-conditions').check();page.locator('#nfc-conditions').uncheck()
+ page.locator('#nfc-url').fill('https://example.com/p/demo');page.locator('#backWarning').fill('DEMO ONLY');page.locator('#backFacebook').fill('https://example.com/f');page.locator('#backYouTube').fill('https://example.com/y');page.locator('#backInstagram').fill('https://example.com/i')
+ page.locator('#bg-file').set_input_files({'name':'test-background.png','mimeType':'image/png','buffer':buf.getvalue()});page.wait_for_selector('#card-preview image');page.wait_for_timeout(100)
+ before=page.locator('#payload').inner_text();before_nfc=page.locator('#nfc-preview').inner_text()
+ with page.expect_download() as di:page.locator('#projectSave').click()
+ project=di.value.path().read_bytes();saved=json.loads(project);assert saved['schema']=='ecc-project/v1' and saved['artwork'].startswith('data:image/jpeg;base64,')
+ assert saved['values']['qr-conditions'] is True and saved['values']['nfc-conditions'] is False
+ page.locator('#clearBtn').click();page.locator('#locale').select_option('hu');page.locator('#style').select_option('classic');page.locator('#projectFile').set_input_files({'name':'demo.ecc','mimeType':'application/json','buffer':project})
+ page.wait_for_function("document.getElementById('projectStatus').textContent==='Project restored.'")
+ page.wait_for_selector('#card-preview image');assert page.locator('#locale').input_value()=='en';assert page.locator('#style').input_value()=='navy';assert page.locator('#sticker-shape').input_value()=='large'
+ assert page.locator('#payload').inner_text()==before and page.locator('#nfc-preview').inner_text()==before_nfc
+ assert page.locator('#backFacebook').input_value()=='https://example.com/f';assert page.locator('#qr-conditions').is_checked() and not page.locator('#nfc-conditions').is_checked()
+ assert scan_png(page.locator('#card-preview > svg svg').screenshot())==before
+ print('ECC project full roundtrip including artwork, fields, locale, design, channel flags, URL/back fields PASS')
+ saved['values']['style']='unrecognized';page.locator('#projectFile').set_input_files({'name':'invalid.ecc','mimeType':'application/json','buffer':json.dumps(saved).encode()});page.wait_for_function("document.getElementById('projectStatus').textContent.includes('Invalid')")
+ assert page.locator('#style').input_value()=='navy' and page.locator('#name').input_value()=='Minta Őri Árpád'
+ saved['values']['style']='navy';saved['artwork']='data:image/svg+xml;base64,PHN2Zz4=';page.locator('#projectFile').set_input_files({'name':'invalid-image.ecc','mimeType':'application/json','buffer':json.dumps(saved).encode()});page.wait_for_timeout(150);assert 'Invalid' in page.locator('#projectStatus').inner_text();assert page.locator('#card-preview image').count()==1
+ print('Invalid project and non-JPEG artwork rejected without changing existing card PASS')
+ # QR reading/compare supports pasted QR output independently of optional native decoder.
+ page.locator('#scanText').fill(before);page.locator('#scanCompare').click();assert 'PASS' in page.locator('#scanStatus').inner_text()
+ page.locator('#scanText').fill(before+'x');page.locator('#scanCompare').click();assert 'FAIL' in page.locator('#scanStatus').inner_text()
+ page.locator('#scanText').fill('EMERGENCY CARD\nName: Changed\nDOB: 1990-01-01\nCountry: HU\nUnknown field: TEST');page.locator('#scanImport').click();assert 'Unsupported' in page.locator('#scanStatus').inner_text();assert page.locator('#name').input_value()=='Minta Őri Árpád'
+ # True scan from the generated code via independent OpenCV decoder, then re-import.
+ for lang in ['hu','en','de','zh-CN']:
+  page.locator('#locale').select_option(lang);page.locator('#name').fill('示例姓名' if lang=='zh-CN' else 'Minta Őri Árpád');page.locator('#allergy').fill('未知' if lang=='zh-CN' else 'Unknown');page.wait_for_timeout(75)
+  with page.expect_download() as di:page.locator('#qrBtn').click()
+  decoded=scan_png(di.value.path().read_bytes());assert decoded==page.locator('#payload').inner_text()
+  page.locator('#name').fill('Other');page.locator('#scanText').fill(decoded);page.locator('#scanImport').click();page.wait_for_timeout(70);assert page.locator('#payload').inner_text()==decoded,lang
+ page.locator('#locale').select_option('en');page.locator('#scanText').fill('ICE1|N=Demo Example|D=1990-01-01|T=000000000|B=O+|A=Unknown|C=HU');page.locator('#scanImport').click();page.wait_for_timeout(75);assert page.locator('#blood').input_value()=='0+' and page.locator('#taj').input_value()=='000000000'
+ if not page.evaluate("typeof BarcodeDetector==='function'"): assert page.locator('#scanFile').is_disabled()
+ print('QR text comparison, reject unknown field, 4-language decoded reimport, legacy ICE1 PASS; native decoder conditional')
+ # Back-side independent actual link QR decoding.
+ page.locator('#format').select_option('card');page.locator('#style').select_option('classic');page.locator('#backWarning').fill('DEMO WARNING');front=page.locator('#payload').inner_text()
+ for name,value in [('Facebook','https://example.com/f'),('YouTube','https://example.com/y'),('Instagram','https://example.com/i')]:page.locator('#back'+name).fill(value)
+ codes=page.locator('#backPreview > svg svg');assert codes.count()==3
+ assert [scan_png(codes.nth(i).screenshot()) for i in range(3)]==['https://example.com/f','https://example.com/y','https://example.com/i'];assert page.locator('#payload').inner_text()==front
+ with page.expect_download() as di:page.locator('#backSvg').click()
+ assert 'width="85.6mm"' in di.value.path().read_text()
+ with page.expect_download() as di:page.locator('#backPng').click()
+ back_img=Image.open(di.value.path());assert back_img.size==(2022,1275) and abs(back_img.info['dpi'][0]-600)<.1
+ page.locator('#backFacebook').fill('javascript:alert(1)');assert page.locator('#backSvg').is_disabled();assert codes.count()==0;page.locator('#backFacebook').fill('https://example.com/f')
+ print('Back-side QR links roundtrip, independent offline front, unsafe URL rejected, SVG/PNG PASS')
+ # A4 print geometry and validation; real PDF rendering uses headless Chromium after print layout is built.
+ page.evaluate("()=>{window.__printed=0;window.print=()=>{window.__printed++}}");page.locator('#printCopies').fill('8');page.locator('#batchPrint').click();page.wait_for_function('window.__printed===1');assert page.locator('#ecc-print-root > svg > svg').count()==8
+ assert page.locator('#ecc-print-root > svg').get_attribute('width')=='210mm';assert page.locator('#ecc-print-root > svg > svg').first.get_attribute('width')=='85.6'
+ page.emulate_media(media='print');page.pdf(path=str(root/'batch-print-test.pdf'),prefer_css_page_size=True,print_background=True);page.emulate_media(media='screen');page.evaluate("window.dispatchEvent(new Event('afterprint'))")
+ page.locator('#printCopies').fill('10');page.locator('#batchPrint').click();page.wait_for_timeout(100);assert page.evaluate('window.__printed')==1
+ page.locator('#printCopies').fill('2');page.locator('#backPrint').click();assert page.locator('#ecc-print-root > svg > svg').count()==2;page.evaluate("window.dispatchEvent(new Event('afterprint'))")
+ page.locator('#sheetPrint').click();page.wait_for_function('window.__printed===3');assert page.locator('#ecc-print-root pre').inner_text()==page.locator('#payload').inner_text();page.evaluate("window.dispatchEvent(new Event('afterprint'))")
+ print('A4 front/back sheet geometry, copy overflow, plain emergency data sheet PASS')
+ page.locator('#clearBtn').click();assert not page.locator('#scanText').input_value();assert not page.locator('#backWarning').input_value();assert page.locator('#backSvg').is_disabled()
+ page.locator('#demoBtn').click();page.locator('#locale').select_option('hu');page.wait_for_timeout(100)
  page.screenshot(path=str(root/'preview.png'),full_page=True)
  page.emulate_media(media='print');page.pdf(path=str(root/'print-test.pdf'),prefer_css_page_size=True,print_background=True)
  assert not errors,errors

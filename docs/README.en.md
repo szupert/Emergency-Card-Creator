@@ -35,3 +35,6 @@ node --check assets/i18n.js
 ```
 
 **Status:** source synchronized; full device/print verification is pending. NFC writer and online profile server are future modules. No license has yet been assigned to the project code.
+
+## v1.3 production tools
+Local editable `.ecc` project import/export (unencrypted; keep private), QR text comparison/import, optional native QR image decoding where supported, a separate card back with up to three HTTPS social QR codes and a visible warning, SVG/600 DPI PNG, A4 repeated front/back printing with cut marks, and a printable QR data sheet. Physical printing/NFC writing and universal image decoding remain unverified. [Test report](TEST_RESULTS_V1.3.md).

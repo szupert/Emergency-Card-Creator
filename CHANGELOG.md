@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.3 — 2026-12-12
+- Explicit local editable `.ecc` project file, QR text compare/import, conditional native image decoder.
+- Separate card back: optional visible warning and 3 HTTPS social QR codes; SVG and 600 DPI PNG.
+- A4 multi-copy front/back print with cut marks, and separate printable QR-data sheet.
+- Full v1.2/v1.3 local Chromium regression PASS; 8-card A4 output one page and QR decoded from rendered PDF.
+- Browser-native QR image decoder unavailable in QA Chromium, `.ecc` not encrypted, physical printing and NFC writer still pending.
+
 ## v1.2 — 2026-12-12
 - Nemzetközi funkciókutatás, 10 opcionális kiegészítő adatmező és külön QR/NFC választás.
 - Egyedi helyi háttérkép, független matricaforma, 1080×1920 telefonháttér.

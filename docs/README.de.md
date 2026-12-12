@@ -34,3 +34,6 @@ node --check assets/i18n.js
 ```
 
 **Status:** Quellcode synchronisiert; praktische Geräte- und Drucktests stehen noch aus. NFC-Schreiber und Online-Profile sind spätere Module. Für den Projektcode wurde noch keine Open-Source-Lizenz festgelegt.
+
+## v1.3 Druck- und Projektfunktionen
+Lokaler Import/Export bearbeitbarer `.ecc`-Dateien (unverschlüsselt; privat aufbewahren), QR-Textvergleich und -import, optionaler nativer QR-Bilddecoder, separate Rückseite mit bis zu drei HTTPS-QR-Codes und sichtbarem Hinweis, SVG/600-DPI-PNG, A4-Mehrfachdruck mit Schnittmarken und QR-Datenblatt. Physischer Druck, NFC-Schreiben und universelle Bilddekodierung sind noch nicht verifiziert. [Testbericht](TEST_RESULTS_V1.3.md).

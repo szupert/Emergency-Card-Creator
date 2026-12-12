@@ -20,6 +20,10 @@
 - NFC-programozási export: NDEF, Type 2 TLV, HEX és íróprogram JSON; NTAG213/215/216 pontos kapacitásfigyeléssel. Az USB-s fizikai írás külön fejlesztés.
 - A generálás közben a beírt személyes adatokat nem küldjük szerverre.
 
+- Szerkeszthető helyi `.ecc` projektfájl, beolvasott QR-szöveg ellenőrzése és visszaimportálása.
+- Opcionális hátoldali figyelmeztetés, külön Facebook/YouTube/Instagram HTTPS QR-kódok, SVG/600 DPI PNG.
+- A4-es többpéldányos nyomtatás vágásjelekkel, külön elő-/hátlap és nagybetűs QR-adatlap.
+
 ## Gyors indítás
 
 1. Töltsd le a GitHub-projektet.
@@ -28,7 +32,7 @@
 4. Generáld le, majd töltsd le SVG/PNG formátumban vagy nyomtasd ki 100%-os méretben.
 5. A QR-kódot ellenőrizd egy másik telefonnal, kikapcsolt internetkapcsolat mellett.
 
-Az összes szükséges statikus összetevő helyben található: `index.html`, `assets/app.js`, `assets/i18n.js`, `assets/style.css`, `assets/qrcode.min.js`, `assets/nfc.js`, `assets/extensions.js`.
+Az összes szükséges statikus összetevő helyben található: `index.html`, `assets/app.js`, `assets/i18n.js`, `assets/style.css`, `assets/qrcode.min.js`, `assets/nfc.js`, `assets/extensions.js`, `assets/project-tools.js`.
 
 ## Adatvédelem és biztonság
 
@@ -39,6 +43,8 @@ A QR-kódban található adatok **bárki számára kiolvashatók**, így a TAJ �
 A GitHubon csak a tulajdonos **Kisstontour** motoros mintakártyája szerepel: `examples/Kisstontour_own_card.svg` (a korábban nyilvánosan megadott UPM-831 rendszámmal). A látványterven lévő QR nem ellenőrzött, éles vészhelyzeti QR-kód. Valódi más személy egészségügyi adatait nem tároljuk a nyilvános repositoryban.
 
 ## Fejlesztői dokumentáció
+
+- [v1.3 tesztjegyzőkönyv](docs/TEST_RESULTS_V1.3.md)
 
 - [v1.2 tesztjegyzőkönyv](docs/TEST_RESULTS_V1.2.md)
 - [Nemzetközi funkciókutatás](docs/RESEARCH.md)
@@ -61,6 +67,6 @@ node tests/nfc.test.js
 python test_browser.py
 ```
 
-**Projektállapot:** v1.2 — digitális QR-, sablon-, kép- és NDEF-exporttesztek PASS. Fizikai kártyaírás, telefonos beolvasás, nyomtatás és GitHub Pages telepítés még nem igazolt.
+**Projektállapot:** v1.3 — digitális regresszió, projektmentés, QR-szövegimport, hátlap és A4 nyomtatási teszt PASS. A natív képdekóder támogatása böngészőfüggő; az .ecc fájl nincs titkosítva. Fizikai NFC-írás, nyomtatás, több böngésző és Pages még nem igazolt.
 
 **Licenc:** a QRCode.js MIT-licencű; a saját projekt forráskódjához még nincs kiválasztott nyílt forrású licenc.
