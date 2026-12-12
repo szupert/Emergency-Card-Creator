@@ -7,6 +7,12 @@
 ## What it does
 Creates printable wallet-size emergency cards (85.60 × 53.98 mm). The QR code encodes **readable multiline text**, not a link. The static card generator uses locally bundled JavaScript and does not send entered data to a server. Select one language from the editor's language switcher: Hungarian, English, German, or Simplified Chinese.
 
+
+### v1.2 features
+20 wallet-card and 20 sticker themes; independent sticker shape, custom locally processed background image, field-level QR/NFC selection, 10 additional emergency fields, 1080 × 1920 phone wallpaper. NFC export: NDEF, Type 2 TLV, HEX, writer JSON with NTAG213/215/216 capacity validation. The printed QR contains plain text without a URL; the NFC URI is optional.
+
+[Research](RESEARCH.md) · [NFC export](NFC_EXPORT.md) · [v1.2 QA](TEST_RESULTS_V1.2.md)
+
 ## Quick start
 1. Download the repository.
 2. Open `index.html` in your browser.

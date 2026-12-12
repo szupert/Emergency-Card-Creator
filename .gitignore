@@ -33,3 +33,11 @@ Thumbs.db
 # Browser QA artifacts
 /preview.png
 /print-test.pdf
+
+# NFC jobs and local personal card exports
+ECC_NTAG*_*.bin
+ECC_NTAG*_writer.json
+ECC_NTAG*_NDEF_HEX.txt
+EmergencyCard_*.png
+EmergencyCard_*.svg
+/browser-test.log

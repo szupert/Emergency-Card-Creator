@@ -7,6 +7,12 @@
 ## Funktionen
 Erstellt Notfallkarten im Scheckkartenformat (85,60 × 53,98 mm). Der QR-Code speichert **lesbaren mehrzeiligen Text** und keinen Weblink. Die lokal enthaltene JavaScript-Anwendung überträgt keine eingegebenen Daten an einen Server. Im Editor stehen Ungarisch, Englisch, Deutsch und vereinfachtes Chinesisch zur Auswahl.
 
+
+### Funktionen in v1.2
+20 Karten- und 20 Aufkleberdesigns; unabhängige Aufkleberform, lokal verarbeitetes eigenes Hintergrundbild, getrennte QR-/NFC-Feldauswahl, 10 zusätzliche Notfallfelder und Handy-Hintergrund (1080 × 1920). NFC-Export: NDEF, Type-2-TLV, HEX und Schreiber-JSON mit Kapazitätsprüfung für NTAG213/215/216. Der gedruckte QR enthält Text ohne URL; NFC-URI optional.
+
+[Recherche](RESEARCH.md) · [NFC-Export](NFC_EXPORT.md) · [v1.2 QA](TEST_RESULTS_V1.2.md)
+
 ## Erste Schritte
 1. Repository herunterladen.
 2. `index.html` im Browser öffnen.

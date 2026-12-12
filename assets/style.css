@@ -3,3 +3,8 @@
 /* HU-first locale switch; offline, no network requests. */
 .header-controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.lang-label{font-size:12px;color:#fff}.header-controls select{max-width:170px;padding:7px;border-radius:6px;border:1px solid #ccc}.preview-panel svg{max-width:100%;height:auto}
 #format-label{margin-bottom:13px}
+
+/* v1.2: local artwork and NDEF exports */
+.extension{margin-top:16px;border:1px solid #dfe4e5;border-radius:8px;padding:12px}.extension summary{cursor:pointer;font-size:14px;font-weight:700}.extension-hint{font-size:12px;line-height:1.55;color:#596368;margin:10px 0}.extension>label{margin-bottom:12px}.extra-row{display:grid;grid-template-columns:minmax(0,1fr) 49px 49px;gap:6px;align-items:end;margin:10px 0}.extra-row label.check{font-size:10px;text-align:center;padding:0 0 7px}.extra-row input[type=checkbox]{width:19px;height:19px;min-height:0;margin:6px auto}.extension input[type=range]{padding:0;min-height:28px}.nfc-panel{margin-top:20px}.nfc-fields label:nth-child(3){grid-column:span 2}#nfc-progress{width:100%;height:14px;accent-color:#e4b400}#nfc-preview{min-height:75px}.nfc-panel .status{font-weight:700}#bg-status{overflow-wrap:anywhere}button:disabled{opacity:.42;pointer-events:none}
+@media(max-width:520px){.nfc-fields label:nth-child(3){grid-column:auto}}@media print{.nfc-panel{display:none!important}}
+.core-caption{font-size:13px;font-weight:700;align-self:center}#core-fields{border-bottom:1px solid #dfe4e5;margin-bottom:12px;padding-bottom:8px}#wallpaper-hint{margin-bottom:0}@media print{#wallpaper-hint{display:none!important}}

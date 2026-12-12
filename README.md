@@ -15,7 +15,9 @@
 - A QR-kód **több soros, olvasható szöveget** tartalmaz, **nem webcímet**.
 - Helyben futó, külön szerver és regisztráció nélküli generátor.
 - 20 bankkártya- és 20 matricaváltozat, 40 × 40 mm-es QR-kóddal.
-- SVG, PNG, csak QR PNG, TXT export és 1:1 méretű nyomtatás.
+- SVG, 600 DPI PNG, csak QR PNG, TXT export és 1:1 méretű nyomtatás.
+- 10 további vészadatmező, külön QR/NFC kapcsolók, saját helyi háttérkép, négy matricaforma és 1080 × 1920 telefonháttér.
+- NFC-programozási export: NDEF, Type 2 TLV, HEX és íróprogram JSON; NTAG213/215/216 pontos kapacitásfigyeléssel. Az USB-s fizikai írás külön fejlesztés.
 - A generálás közben a beírt személyes adatokat nem küldjük szerverre.
 
 ## Gyors indítás
@@ -26,7 +28,7 @@
 4. Generáld le, majd töltsd le SVG/PNG formátumban vagy nyomtasd ki 100%-os méretben.
 5. A QR-kódot ellenőrizd egy másik telefonnal, kikapcsolt internetkapcsolat mellett.
 
-Az összes szükséges statikus összetevő helyben található: `index.html`, `assets/app.js`, `assets/i18n.js`, `assets/style.css`, `assets/qrcode.min.js`.
+Az összes szükséges statikus összetevő helyben található: `index.html`, `assets/app.js`, `assets/i18n.js`, `assets/style.css`, `assets/qrcode.min.js`, `assets/nfc.js`, `assets/extensions.js`.
 
 ## Adatvédelem és biztonság
 
@@ -38,6 +40,9 @@ A GitHubon csak a tulajdonos **Kisstontour** motoros mintakártyája szerepel: `
 
 ## Fejlesztői dokumentáció
 
+- [v1.2 tesztjegyzőkönyv](docs/TEST_RESULTS_V1.2.md)
+- [Nemzetközi funkciókutatás](docs/RESEARCH.md)
+- [NFC-export és writer interfész](docs/NFC_EXPORT.md)
 - [v1.1 tesztjegyzőkönyv](docs/TEST_RESULTS.md)
 
 - [AI-átadás / START_HERE_AI](docs/START_HERE_AI.md)
@@ -52,8 +57,10 @@ JavaScript-szintaktikai ellenőrzés:
 ```bash
 node --check assets/app.js
 node --check assets/i18n.js
+node tests/nfc.test.js
+python test_browser.py
 ```
 
-**Projektállapot:** v1.1 — digitális QR- és böngészős ellenőrzések PASS; részletek a [tesztjegyzőkönyvben](docs/TEST_RESULTS.md). Fizikai nyomtatás, készülékes beolvasás, NFC és élő Pages telepítés még ellenőrizendő.
+**Projektállapot:** v1.2 — digitális QR-, sablon-, kép- és NDEF-exporttesztek PASS. Fizikai kártyaírás, telefonos beolvasás, nyomtatás és GitHub Pages telepítés még nem igazolt.
 
 **Licenc:** a QRCode.js MIT-licencű; a saját projekt forráskódjához még nincs kiválasztott nyílt forrású licenc.
