@@ -88,16 +88,24 @@ function buildBack(){const links=['Facebook','YouTube','Instagram'].flatMap(k=>{
  }
  if(row)lines.push([row,sz,fill])
  }
- if(title){
+ const mark=n('backTitle')===1?ECCTitles[n('titleDesign')-1]:null;
+ if(title&&!mark){
  let z=n('backHeadingSize');
  while(z>18){ctx.font='700 '+z+'px '+face;if(ctx.measureText(title).width+(n('backTitle')===1?title.length*3:0)<765)break;z--}
  lines.push([title,z,'#fff5dc'])
  }
  if(warning)wrap(warning,n('backTextSize'),'#ffda78');
  if(info)wrap(info,n('backTextSize'),'#fff');
- const height=lines.reduce((h,[,z])=>h+z*1.22,0);
- if(height>end-start)throw Error('fit');
+ const textHeight=lines.reduce((h,[,z])=>h+z*1.22,0);
+ const markHeight=mark?Math.min(n('backHeadingSize')*8.6/mark[1],end-start-textHeight-10):0;
+ const height=textHeight+(mark?markHeight+10:0);
+ if(height>end-start||(mark&&markHeight<18))throw Error('fit');
  let baseline=start+(end-start-height)*n('backOffset')/100;
+ if(mark){
+  const width=markHeight*mark[1],x=tx-align*width/2;
+  s+='<image aria-label="S.T.A.L.K.E.R. 2" x="'+x+'" y="'+baseline+'" width="'+width+'" height="'+markHeight+'" href="'+mark[2]+'"/>';
+  baseline+=markHeight+10;
+ }
  s+='<g paint-order="stroke" stroke="#071117" stroke-width="3.2" stroke-linejoin="round">';
  for(const [row,z,c] of lines){s+=line(row,tx,baseline+z*.94,z,c,anchor).replace('<text ',row===title&&n('backTitle')===1?'<text letter-spacing="3" ':row!==title&&n('backFont')===4?'<text font-family="Arial,sans-serif" ':'<text ');baseline+=z*1.22}
  return s+'</g></g></svg>';

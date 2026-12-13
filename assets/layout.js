@@ -37,6 +37,19 @@ add(front,'p','A csúszkák a kártya szélén megállítják az elemeket. Ellen
 const g=grid(rear);
 control(g,'backScene','Háttér|Background|Hintergrund|背景',['Grafit|Graphite|Graphit|石墨','Pripjaty · Alkonyat|Prypiat · Dusk|Prypjat · Abend|普里皮亚季 · 黄昏','Saját kép|Custom image|Eigenes Bild|自定义图片'],0);
 control(g,'backTitle','Felirat|Heading|Überschrift|标题',['Automatikus|Automatic|Automatisch|自动','S.T.A.L.K.E.R. 2','Felirat nélkül|No heading|Ohne Titel|无标题'],0);
+
+const titlePanel=add(rear,'div');titlePanel.id='title-panel';
+const titleSelect=control(titlePanel,'titleDesign','S.T.A.L.K.E.R. 2 · Feliratstílus|S.T.A.L.K.E.R. 2 · Title style|S.T.A.L.K.E.R. 2 · Titelstil|S.T.A.L.K.E.R. 2 · 标题样式',
+  ['A hátlap betűtípusa|Use back font|Schrift der Rückseite|背面字体',...ECCTitles.map(row=>row[0])],1);
+const samples=add(titlePanel,'details');
+add(samples,'summary','Mind a 15 felirat megtekintése|Preview all 15 styles|Alle 15 Titel anzeigen|预览全部 15 种样式');
+const list=add(samples,'div');list.id='title-tiles';
+ECCTitles.forEach(([name,,src],i)=>{
+ const btn=add(list,'button');btn.type='button';
+ const img=add(btn,'img');img.src=src;img.alt='';
+ add(btn,'span').textContent=name;
+ btn.onclick=()=>{titleSelect.value=String(i+1);titleSelect.dispatchEvent(new Event('input',{bubbles:true}))};
+});
 const file=control(g,'backFile','Saját kép · JPG, PNG, WebP|Upload JPG, PNG, WebP|Bild hochladen|上传图片','file');file.accept='image/jpeg,image/png,image/webp';
 const discard=add(g,'button','Saját kép törlése|Remove image|Bild löschen|删除图片');discard.type='button';discard.className='outline';
 const status=add(rear,'p');status.setAttribute('role','status');
@@ -54,6 +67,8 @@ control(b,'backQrSize','QR mérete|QR size|QR-Größe|二维码尺寸',{min:160,
 control(b,'backOffset','Szöveg ↕|Text ↕|Text ↕|文字 ↕',{min:0,max:100},0);
 const info=add(rear,'p','A plusz szöveg csak a hátlapon jelenik meg. A gyorslinkekhez tölts ki 1–3 HTTPS-címet, vagy hagyd üresen mindet.|Extra text is printed only. Use zero to three HTTPS links.|Zusatztext nur im Druck. Bis zu drei HTTPS-Adressen.|补充文字仅显示在背面。可填写最多三个 HTTPS 链接。');info.className='extension-hint';
 function sync(){
+ titlePanel.hidden=num('backTitle')!==1;
+ Array.from(list.children).forEach((btn,i)=>btn.setAttribute('aria-pressed',String(i+1===num('titleDesign'))));
  for(const [e,a] of labels)e.textContent=t(a);
  for(const o of document.querySelectorAll('.edit-grid output'))o.textContent=o.dataset.unit.includes('mm')?(num(o.htmlFor)/10).toFixed(1)+' mm':v(o.htmlFor)+o.dataset.unit;
  discard.disabled=!photo;front.hidden=v('format')!=='card';
@@ -91,6 +106,7 @@ function data(){return {values:Object.fromEntries(Object.keys(defaults).map(k=>[
 async function check(d){
  if(d===undefined)return;
  if(!d||!d.values||typeof d.photo!=='string')throw Error();
+ if(!Object.hasOwn(d.values,'titleDesign'))d.values.titleDesign='0';
  for(const k of Object.keys(defaults)){
  const e=$(k),s=d.values[k];
  if(typeof s!=='string'||s.length>130||/[\x00-\x1f]/.test(s))throw Error();
