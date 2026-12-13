@@ -1,0 +1,26 @@
+.paint-panel{min-width:0}
+#paint-panel{position:sticky;top:10px;max-height:calc(100vh - 24px);overflow:auto;padding:6px}
+#back-editor #backPreview,#front-paint.editing #card-preview{width:100%;margin:0;max-width:none;padding:0;position:relative;display:block;aspect-ratio:856/539.8;border-radius:0;background:transparent}
+#backPreview>svg{border-radius:0}
+.paint-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0}
+.paint-tools select{flex:1 1 124px;width:30%;min-width:0;max-width:100%;margin:0}
+.paint-tools input{flex:1 1 75px;width:25%;margin:0;min-height:22px;padding:0;accent-color:#886300}
+.paint-tools button{padding:10px}
+.paint-scale{font-size:13px;font-weight:700}
+.paint-host{position:relative}
+#paint-host,.editing .paint-host{background:#e5eaed;touch-action:none;user-select:none;outline:1px solid #bec6ca}
+#paint-host.alpha{background:repeating-conic-gradient(#bbc4ca 0% 25%,#edf1f3 0% 50%) 0 0/24px 24px}
+.paint-box{position:absolute;pointer-events:none;outline:2px solid #00bbff;outline-offset:-1px;z-index:2}
+.paint-resize{pointer-events:auto;position:absolute;right:-3px;bottom:-3px;display:grid;place-items:center;width:25px;height:25px;padding:0;border-radius:5px;border:2px solid white;background:#006397;color:white;font-size:19px;cursor:nwse-resize;touch-action:none}
+.paint-box[hidden],.paint-panel:not(.editing)#front-paint>:not(.paint-host),#back-editor [hidden],#canvas-toggle[hidden],#front-paint:not(.editing) .paint-box{display:none!important}
+.paint-hint,.paint-note{font-size:14px;line-height:1.45}
+.paint-note{color:#993e12}
+#canvas-toggle{display:flex;align-items:center;gap:8px;padding:9px 0}
+#canvas-toggle input{width:19px;min-height:19px;height:19px;margin:0;accent-color:#936900}
+[data-piece]{cursor:move;pointer-events:bounding-box}
+.link-row{display:grid;grid-template-columns:1fr 2fr;gap:8px;margin:5px 0}
+.back-links .link-row label{grid-column:auto}
+.custom-text label{margin:10px 0}
+@media(max-width:850px){#paint-panel{position:static;max-height:none;overflow:visible}#back-editor{display:block}}
+@media print{.paint-panel>:not(.paint-host),.paint-box,#canvas-toggle,.paint-resize{display:none!important}.paint-host{outline:none!important;background:none!important;position:static!important}#front-paint.editing #card-preview{position:absolute;width:var(--print-width);height:var(--print-height)}}
+

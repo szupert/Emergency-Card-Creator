@@ -1,0 +1,150 @@
+'use strict';
+function createCardCanvas(front){
+let toggle;
+const $=id=>document.getElementById(id),stage=$(front?'card-preview':'backPreview'),panel=document.createElement('div');
+panel.id=front?'front-paint':'paint-panel';panel.className='paint-panel';stage.before(panel);
+const tr=(s)=>s.split('|')[['hu','en','de','zh-CN','ru','uk'].indexOf(ECC_I18N.language)]||s.split('|')[0];
+const names={photo2:'Kép 2|Image 2|Bild 2|图片 2|Фото 2|Фото 2',photo:'Kép|Image|Bild|图片|Фото|Фото',title:'Felirat|Title|Titel|标题|Заголовок|Заголовок',warning:'Figyelmeztetés|Warning|Hinweis|警告|Предупреждение|Попередження',info:'Szöveg 1|Text 1|Text 1|文字 1|Текст 1|Текст 1',extra:'Szöveg 2|Text 2|Text 2|文字 2|Текст 2|Текст 2',third:'Szöveg 3|Text 3|Text 3|文字 3|Текст 3|Текст 3',qr0:'QR 1',qr1:'QR 2',qr2:'QR 3'};
+function el(parent,tag,id){const e=document.createElement(tag);e.id=front?'front-'+id:id;e.className=id;if(tag==='button')e.type='button';parent.append(e);return e}
+const hint=el(panel,'p','paint-hint'),tools=el(panel,'div','paint-tools'),choose=el(tools,'select','paint-layer'),zoom=el(tools,'input','paint-zoom'),out=el(tools,'output','paint-scale'),reset=el(tools,'button','paint-reset');
+zoom.type='range';zoom.step='.01';
+const host=el(panel,'div','paint-host');host.append(stage);
+const box=el(host,'div','paint-box'),handle=el(box,'button','paint-resize');
+handle.textContent='⤡';stage.tabIndex=0;
+const note=el(panel,'p','paint-note');note.setAttribute('role','status');
+if(!front){const buttons=$('backSvg').parentElement;panel.append(buttons,$('backStatus'));}
+const W=856,H=539.8,limit=(s,a,b)=>Math.max(a,Math.min(s,b));
+let poses={},active='',drag=null,items=[],undoStack=[];
+const current=()=>items.find(a=>a.key===active);
+function localize(){
+ hint.textContent=tr('Kattints egy elemre, majd húzd a helyére. A sarkával méretezheted. A nyílbillentyűkkel finomíthatsz.|Select and drag an item. Resize with its corner. Use arrow keys for small moves.|Element ziehen, an der Ecke skalieren. Pfeiltasten zur Feinabstimmung.|拖动元素，拉动角点缩放，用方向键微调。|Выберите элемент и перетащите. Тяните за угол для изменения размера. Стрелки для точной настройки.|Виберіть елемент і перетягніть. Тягніть за кут для зміни розміру. Стрілки для точного налаштування.');
+ reset.textContent=tr('Visszaállítás|Reset item|Zurücksetzen|重置元素|Сбросить|Скинути');
+ choose.setAttribute('aria-label',tr('Kijelölt elem|Selection|Auswahl|选择元素|Выбранный элемент|Вибраний елемент'));zoom.setAttribute('aria-label',tr('Méret|Scale|Größe|大小|Размер|Розмір'));handle.setAttribute('aria-label',zoom.getAttribute('aria-label'));
+ stage.setAttribute('aria-label',hint.textContent);
+}
+function range(a){
+ if(a.key.startsWith('photo'))return [.1,5];
+ const max=Math.min((W-12)/a.w,(H-12)/a.h,6);
+ return [a.key.startsWith('qr')?Math.min(max,a.min):Math.min(max,.25),max]
+}
+function apply(a,p){
+ const photo=a.key.startsWith('photo'),[lo,hi]=range(a),s=limit(p.s,lo,hi),w=s*a.w,h=s*a.h;
+ const x=limit(p.x,photo?20-w:5,photo?W-20:W-w-5),y=limit(p.y,photo?20-h:5,photo?H-20:H-h-5);
+ a.pos={x,y,s};a.node.setAttribute('transform','translate('+x+' '+y+') scale('+s+') translate('+(-a.x)+' '+(-a.y)+')')
+}
+function warn(){
+ const overlap=items.some(a=>a.key.startsWith('qr')&&items.some(b=>{
+ if(a===b||b.key.startsWith('photo'))return false;
+ const A=a.pos,B=b.pos;return A.x<B.x+b.w*B.s&&B.x<A.x+a.w*A.s&&A.y<B.y+b.h*B.s&&B.y<A.y+a.h*A.s
+ }));
+ note.textContent=overlap?tr('Egy QR-kód másik elemet takarhat. Húzd távolabb, és próbáld beolvasni.|Possible QR overlap. Move it and test scanning.|QR-Überlappung prüfen.|检查二维码重叠。|QR может перекрывать другой элемент. Переместите и проверьте сканирование.|QR може перекривати інший елемент. Перемістіть і перевірте сканування.'):'';
+}
+function update(){
+ const a=current();box.hidden=!a;reset.disabled=zoom.disabled=!a;choose.value=active;warn();
+ if(!a){out.textContent='';return}
+ const {x,y,s}=a.pos,w=a.w*s,h=a.h*s;
+ const left=Math.max(x,0),top=Math.max(y,0);
+ Object.assign(box.style,{left:left/W*100+'%',top:top/H*100+'%',width:(Math.min(W,x+w)-left)/W*100+'%',height:(Math.min(H,y+h)-top)/H*100+'%'});
+ const [lo,hi]=range(a);zoom.min=lo;zoom.max=hi;zoom.value=s;out.textContent=Math.round(100*s)+'%';
+}
+function prepFront(){
+ if(!front)return;
+ const on=toggle.checked&&$('format').value==='card';
+ toggle.parentNode.hidden=$('format').value!=='card';
+ panel.classList.toggle('editing',on);
+ if(!on)return;
+ const main=stage.querySelector(':scope > svg > g');if(!main||main.querySelector('[data-piece]'))return;
+ let ti=0,pi=0;
+ const kind=$('style').value.startsWith('zone-');
+ for(const e of [...main.children]){
+  let id;
+  if(e.localName==='text'){
+   id='text'+ti++;
+   names[id]=(e.textContent||'').slice(0,32).replaceAll('|','·')
+  }else if(e.localName==='image'){
+   id=pi++?'photo2':'photo';
+  }else if(e.localName==='svg')id='qr0';
+  else if(kind&&['g','rect','path'].includes(e.localName)){
+   if(e.getAttribute('fill')==='url(#shade)')e.setAttribute('pointer-events','none');
+   else if(e.localName==='g'||e.getAttribute('fill')==='none'||e.localName==='path')e.remove();
+   continue;
+  }else continue;
+  const g=document.createElementNS('http://www.w3.org/2000/svg','g');
+  g.setAttribute('data-piece',id);
+  if(id==='qr0')g.setAttribute('data-min',Math.min(1,160/Number(e.getAttribute('width'))));
+  e.before(g);g.append(e)
+ }
+}
+function frontRefresh(){
+ if(!front)return;
+ ECC_APP.render()
+}
+if(front){
+ const label=document.createElement('label');label.id='canvas-toggle';panel.before(label);
+ toggle=document.createElement('input');toggle.type='checkbox';toggle.id='frontCanvas';
+ label.append(toggle,document.createElement('span'));toggle.onchange=frontRefresh;
+ $('style').addEventListener('change',()=>resetAll());
+ $('format').addEventListener('change',()=>resetAll());
+}
+
+
+function mount(){
+ prepFront();if(front)toggle.nextElementSibling.textContent=tr("Előlap · Vászon bekapcsolása|Front · Enable canvas|Vorderseite · Leinwand aktivieren|正面 · 启用画布|Лицевая сторона · Включить холст|Лицьовий бік · Увімкнути полотно");
+ drag=null;localize();items=[];choose.replaceChildren(new Option(tr('Elem kiválasztása|Select item|Element wählen|选择元素|Выбрать элемент|Вибрати елемент'),''));
+ const svg=stage.querySelector(':scope > svg');
+ host.classList.toggle('alpha',!front&&$('backBase').value==='1');
+ if(svg)for(const node of svg.querySelectorAll('[data-piece]')){
+ const key=node.dataset.piece,b=node.getBBox();
+ if(!(b.width>0&&b.height>0))continue;
+ const a={key,node,x:b.x,y:b.y,w:b.width,h:b.height,min:Number(node.dataset.min)||.25};
+ items.push(a);apply(a,poses[key]||{x:a.x,y:a.y,s:1});
+ choose.add(new Option(tr(names[key]),key))
+ }
+ if(!current())active='';
+ update();
+}
+function snapshot(){return JSON.parse(JSON.stringify(poses))}
+function remember(){undoStack.push(snapshot());if(undoStack.length>40)undoStack.shift()}
+function change(a,p){apply(a,p);poses[a.key]=a.pos;update()}
+function scale(a,s){
+ const p=a.pos;change(a,{x:p.x+(p.s-s)*a.w/2,y:p.y+(p.s-s)*a.h/2,s})
+}
+choose.onchange=()=>{active=choose.value;update()};
+zoom.onpointerdown=remember;
+zoom.oninput=()=>{if(current())scale(current(),Number(zoom.value))};
+reset.onclick=()=>{const a=current();if(!a)return;remember();delete poses[a.key];apply(a,{x:a.x,y:a.y,s:1});update()};
+host.onpointerdown=e=>{
+ if(drag||e.button!==0)return;
+ const resize=handle.contains(e.target);
+ if(!resize)active=e.target.closest('[data-piece]')?.dataset.piece||'';
+ update();const a=current();if(!a)return;
+ e.preventDefault();stage.focus({preventScroll:true});host.setPointerCapture(e.pointerId);
+ remember();drag={a,id:e.pointerId,x:e.clientX,y:e.clientY,p:a.pos,resize}
+};
+host.onpointermove=e=>{
+ if(!drag||drag.id!==e.pointerId)return;
+ const {a,p,x,y,resize}=drag,rect=stage.getBoundingClientRect(),dx=(e.clientX-x)*W/rect.width,dy=(e.clientY-y)*H/rect.height;
+ if(resize)change(a,{...p,s:p.s+(dx*a.w+dy*a.h)/(a.w*a.w+a.h*a.h)});
+ else change(a,{x:p.x+dx,y:p.y+dy,s:p.s})
+};
+host.onlostpointercapture=host.onpointercancel=host.onpointerup=e=>{if(e.pointerId===drag?.id)drag=null};
+stage.onkeydown=e=>{
+ if(e.key==='Escape'){active='';update();return}
+ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&undoStack.length){e.preventDefault();poses=undoStack.pop();mount();return}
+ const a=current(),offset={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(!a||!offset)return;
+ e.preventDefault();remember();const step=e.shiftKey?10:1;change(a,{x:a.pos.x+step*offset[0],y:a.pos.y+step*offset[1],s:a.pos.s})
+};
+function check(data){
+ if(data===undefined)return;
+ if(!data||typeof data!=='object'||Array.isArray(data))throw Error('pose');
+ for(const [key,p] of Object.entries(data))if((!Object.hasOwn(names,key)&&!(front&&/^text[0-9]{1,3}$/.test(key)))||!p||!Number.isFinite(p.x)||!Number.isFinite(p.y)||!Number.isFinite(p.s)||p.s<=0||p.s>10||Math.abs(p.x)>100000||Math.abs(p.y)>100000)throw Error('pose');
+}
+function resetAll(saved={}){check(saved);poses=saved;active='';undoStack=[]}
+function forget(id){
+ if(['backFit','backFocus','backScene','backFile'].includes(id))delete poses.photo;
+ if(['backOrder','backQrAlign','backCount'].includes(id))for(let i=0;i<3;i++)delete poses['qr'+i];
+ if(['backAlign','backOffset'].includes(id))for(const k of ['info','title','extra','third','warning'])delete poses[k];
+}
+return {mount,snapshot,resetAll,check,forget};
+}
+window.ECCCanvas=createCardCanvas(false);window.ECCFront=createCardCanvas(true);

@@ -41,18 +41,18 @@ window.ECCGallery = (() => {
     const index=()=>studio?Number(select.value):rows.findIndex(r=>'zone-'+r[0]===select.value);
     const hu=()=>studio||window.ECC_I18N.language==='hu';
     function localize(){
-      title.textContent=hu()?'Képes választó · 20 × 20':'Photo gallery · 20 × 20';
-      menu.setAttribute('aria-label',hu()?'Téma':'Theme');
+      title.textContent=W('Képes választó|Photo gallery|Galerie|图库|Галерея|Галерея')+' · 20 × 20';
+      menu.setAttribute('aria-label',W('Téma|Theme|Thema|主题|Тема|Тема'));
       const old=menu.value;
-      menu.replaceChildren(new Option('Zónaőr · 6','-1'),...topics.map((t,i)=>new Option(t[hu()?0:1],i)));
+      menu.replaceChildren(new Option(W('Zónaőr|Zone|Zone|区域|Зона|Зона')+' · 6','-1'),...topics.map((t,i)=>new Option(W.topic(i),i)));
       menu.value=old||'0';
     }
     let epoch=0;
     async function draw(){
       if(!box.open||box.hidden)return;
       const ticket=++epoch, i=Number(menu.value);
-      grid.textContent=hu()?'Betöltés…':'Loading…';
-      try{await load(i)}catch{if(ticket===epoch)grid.textContent=hu()?'A képek nem tölthetők be. Nyisd meg újra a választót.':'Reopen to retry.';return}
+      grid.textContent=W('Betöltés|Loading|Laden|加载中|Загрузка|Завантаження')+'…';
+      try{await load(i)}catch{if(ticket===epoch)grid.textContent=W('Nyisd meg újra.|Reopen to retry.|Erneut öffnen.|请重新打开。|Откройте снова.|Відкрийте знову.');return}
       if(ticket!==epoch)return;
       grid.replaceChildren();
       const first=i<0?0:start+i*20;
@@ -60,7 +60,7 @@ window.ECCGallery = (() => {
         const button=document.createElement('button'),img=document.createElement('img');
         button.type='button';
         button.style.cssText='position:relative;display:block;padding:0;border:0;border-radius:6px;overflow:hidden;margin:0;width:100%;cursor:pointer;min-height:0';
-        button.title=img.alt=row[hu()?1:2];
+        button.title=img.alt=W.scene(row);
         button.dataset.scene=first+n;
         img.src=row[9];img.style.cssText='width:100%;display:block;aspect-ratio:1.586;object-fit:cover';
         const tag=document.createElement('span');

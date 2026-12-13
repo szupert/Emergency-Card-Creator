@@ -2,7 +2,7 @@
 window.ECC_CODES=(()=>{
 const kinds=['square','round','disk','diamond','hex','oct','shield','heart','star','flower','micro','rmqr','rim','bullseye'];
 const labels={
- hu:'Négyzet|Lekerekített|Kör|Rombusz|Hatszög|Nyolcszög|Pajzs|Szív|Csillag|Virág|Micro QR|rMQR · téglalap|Kör · fekete perem|Kör · kerek szemek',
+ ru:'Квадрат|Скруглённый|Круг|Ромб|Шестиугольник|Восьмиугольник|Щит|Сердце|Звезда|Цветок|Micro QR|rMQR · прямоугольник|Круг · ободок|Круг · круглые метки',uk:'Квадрат|Заокруглений|Коло|Ромб|Шестикутник|Восьмикутник|Щит|Серце|Зірка|Квітка|Micro QR|rMQR · прямокутник|Коло · обідок|Коло · круглі мітки',hu:'Négyzet|Lekerekített|Kör|Rombusz|Hatszög|Nyolcszög|Pajzs|Szív|Csillag|Virág|Micro QR|rMQR · téglalap|Kör · fekete perem|Kör · kerek szemek',
  en:'Square|Rounded|Circle|Diamond|Hexagon|Octagon|Shield|Heart|Star|Flower|Micro QR|rMQR · rectangle|Circle · rim|Circle · round eyes',
  de:'Quadrat|Abgerundet|Kreis|Raute|Sechseck|Achteck|Schild|Herz|Stern|Blume|Micro QR|rMQR · Rechteck|Kreis · Rand|Kreis · runde Augen',
  'zh-CN':'方形|圆角|圆形|菱形|六边形|八边形|盾形|心形|星形|花形|微型 QR|矩形 rMQR|圆形边框|圆形定位'};

@@ -1,11 +1,11 @@
 'use strict';
 window.ECCLayout=(()=>{
 const $=id=>document.getElementById(id),v=id=>$(id).value,num=id=>Number(v(id));
-const lang=()=>['hu','en','de','zh-CN'].indexOf(ECC_I18N.language);
+const lang=()=>['hu','en','de','zh-CN','ru','uk'].indexOf(ECC_I18N.language);
 const t=a=>a[lang()]||a[0];
 const fonts=['Arial, sans-serif','Georgia, serif','Trebuchet MS, sans-serif','Courier New, monospace','Impact, Arial Black, sans-serif','Verdana, sans-serif'];
-const labels=[],defaults={},align=['Bal|Left|Links|左','Közép|Center|Mitte|中','Jobb|Right|Rechts|右'];
-let photo='',ticket=0,refresh=()=>{};
+const labels=[],defaults={},align=['Bal|Left|Links|左|Слева|Ліворуч','Közép|Center|Mitte|中|По центру|По центру','Jobb|Right|Rechts|右|Справа|Праворуч'];
+let ratio=1,photo='',ticket=0,refresh=()=>{};
 function add(parent,tag,words){
  const e=document.createElement(tag);parent.append(e);
  if(words)labels.push([e,words.split('|')]);return e;
@@ -13,7 +13,7 @@ function add(parent,tag,words){
 const front=document.createElement('details'),rear=document.createElement('div');
 front.className='extension';front.id='front-layout';rear.id='back-layout';
 $('design-options').before(front);$('backWarning').closest('label').before(rear);
-add(front,'summary','Előlap · Betűk és elrendezés|Front · Type and layout|Vorderseite · Schrift und Layout|正面 · 字体和布局');
+add(front,'summary','Előlap · Betűk és elrendezés|Front · Type and layout|Vorderseite · Schrift und Layout|正面 · 字体和布局|Лицевая сторона · Оформление|Лицьовий бік · Оформлення');
 function control(parent,id,name,options,initial){
  const label=add(parent,'label');add(label,'span',name);
  const e=add(label,Array.isArray(options)?'select':'input');e.id=id;
@@ -23,26 +23,26 @@ function control(parent,id,name,options,initial){
  if(initial!==undefined)defaults[id]=e.value=String(initial);
  return e;
 }
-const face='Betűtípus|Font|Schrift|字体',size='Betűméret|Type size|Schriftgröße|字号',pos='Szöveg helye|Text alignment|Textposition|文字位置';
+const face='Betűtípus|Font|Schrift|字体|Шрифт|Шрифт',size='Betűméret|Type size|Schriftgröße|字号|Размер шрифта|Розмір шрифту',pos='Szöveg helye|Text alignment|Textposition|文字位置|Положение текста|Положення тексту';
 const fontLabels=fonts.map(f=>f.split(',')[0]);
 function grid(parent){const g=add(parent,'div');g.className='edit-grid';return g}
 const f=grid(front);
 control(f,'frontFont',face,fontLabels,0);
 control(f,'frontSize',size,{min:75,max:125},100);
-control(f,'frontX','Szöveg ↔|Text ↔|Text ↔|文字 ↔',{min:-100,max:100,unit:' mm × 0,1'},0);
-control(f,'frontY','Szöveg ↕|Text ↕|Text ↕|文字 ↕',{min:-55,max:55,unit:' mm × 0,1'},0);
-control(f,'frontQr','QR mérete|QR size|QR-Größe|二维码尺寸',{min:80,max:135},100);
+control(f,'frontX','Szöveg ↔|Text ↔|Text ↔|文字 ↔|Текст ↔|Текст ↔',{min:-100,max:100,unit:' mm × 0,1'},0);
+control(f,'frontY','Szöveg ↕|Text ↕|Text ↕|文字 ↕|Текст ↕|Текст ↕',{min:-55,max:55,unit:' mm × 0,1'},0);
+control(f,'frontQr','QR mérete|QR size|QR-Größe|二维码尺寸|Размер QR|Розмір QR',{min:80,max:135},100);
 for(const axis of ['X','Y'])control(f,'frontQ'+axis,'QR '+(axis==='X'?'↔':'↕'),{min:-400,max:400,unit:' mm × 0,1'},0);
-add(front,'p','A csúszkák a kártya szélén megállítják az elemeket. Ellenőrizd, hogy a kód ne takarjon szöveget.|Elements stay inside the card. Check that the code does not cover text.|Auf überdeckten Text achten.|请检查二维码是否遮挡文字。').className='extension-hint';
+add(front,'p','A csúszkák a kártya szélén megállítják az elemeket. Ellenőrizd, hogy a kód ne takarjon szöveget.|Elements stay inside the card. Check that the code does not cover text.|Auf überdeckten Text achten.|请检查二维码是否遮挡文字。|Ползунки удерживают элементы в пределах карты. Проверьте, не перекрывает ли QR текст.|Повзунки утримують елементи в межах картки. Перевірте, чи QR не закриває текст.').className='extension-hint';
 const g=grid(rear);
-control(g,'backScene','Háttér|Background|Hintergrund|背景',['Grafit|Graphite|Graphit|石墨','Pripjaty · Alkonyat|Prypiat · Dusk|Prypjat · Abend|普里皮亚季 · 黄昏','Saját kép|Custom image|Eigenes Bild|自定义图片'],0);
-control(g,'backTitle','Felirat|Heading|Überschrift|标题',['Automatikus|Automatic|Automatisch|自动','S.T.A.L.K.E.R. 2','Felirat nélkül|No heading|Ohne Titel|无标题'],0);
+control(g,'backScene','Háttér|Background|Hintergrund|背景|Фон|Тло',['Kép nélkül|No image|Ohne Bild|无图片|Без фото|Без фото','Beépített · Pripjaty · Alkonyat|Prypiat · Dusk|Prypjat · Abend|普里皮亚季 · 黄昏|Встроенное · Припять · Сумерки|Вбудоване · Прип’ять · Сутінки','Saját kép|Custom image|Eigenes Bild|自定义图片|Своё фото|Власне фото',...window.ECC_ZONES.slice(0,6).map(r=>'Beépített · '+r[1]+'|Built-in · '+r[2]+'|Integriert · '+r[3]+'|内置 · '+r[4]+'|Встроенное · '+W.scene(r,4)+'|Вбудоване · '+W.scene(r,5))],0);
+control(g,'backTitle','Felirat|Heading|Überschrift|标题|Заголовок|Заголовок',['Automatikus|Automatic|Automatisch|自动|Автоматически|Автоматично','S.T.A.L.K.E.R. 2','Felirat nélkül|No heading|Ohne Titel|无标题|Без заголовка|Без заголовка'],0);
 
 const titlePanel=add(rear,'div');titlePanel.id='title-panel';
-const titleSelect=control(titlePanel,'titleDesign','S.T.A.L.K.E.R. 2 · Feliratstílus|S.T.A.L.K.E.R. 2 · Title style|S.T.A.L.K.E.R. 2 · Titelstil|S.T.A.L.K.E.R. 2 · 标题样式',
-  ['A hátlap betűtípusa|Use back font|Schrift der Rückseite|背面字体',...ECCTitles.map(row=>row[0])],1);
+const titleSelect=control(titlePanel,'titleDesign','S.T.A.L.K.E.R. 2 · Feliratstílus|S.T.A.L.K.E.R. 2 · Title style|S.T.A.L.K.E.R. 2 · Titelstil|S.T.A.L.K.E.R. 2 · 标题样式|S.T.A.L.K.E.R. 2 · Стиль заголовка|S.T.A.L.K.E.R. 2 · Стиль заголовка',
+  ['A hátlap betűtípusa|Use back font|Schrift der Rückseite|背面字体|Шрифт оборота|Шрифт звороту',...ECCTitles.map(row=>row[0])],1);
 const samples=add(titlePanel,'details');
-add(samples,'summary','Mind a 15 felirat megtekintése|Preview all 15 styles|Alle 15 Titel anzeigen|预览全部 15 种样式');
+add(samples,'summary','Mind a 15 felirat megtekintése|Preview all 15 styles|Alle 15 Titel anzeigen|预览全部 15 种样式|Все 15 заголовков|Усі 15 заголовків');
 const list=add(samples,'div');list.id='title-tiles';
 ECCTitles.forEach(([name,,src],i)=>{
  const btn=add(list,'button');btn.type='button';
@@ -50,23 +50,52 @@ ECCTitles.forEach(([name,,src],i)=>{
  add(btn,'span').textContent=name;
  btn.onclick=()=>{titleSelect.value=String(i+1);titleSelect.dispatchEvent(new Event('input',{bubbles:true}))};
 });
-const file=control(g,'backFile','Saját kép · JPG, PNG, WebP|Upload JPG, PNG, WebP|Bild hochladen|上传图片','file');file.accept='image/jpeg,image/png,image/webp';
-const discard=add(g,'button','Saját kép törlése|Remove image|Bild löschen|删除图片');discard.type='button';discard.className='outline';
+const file=control(g,'backFile','Saját kép · JPG, PNG, WebP|Upload JPG, PNG, WebP|Bild hochladen|上传图片|Своё фото · JPG, PNG, WebP|Власне фото · JPG, PNG, WebP','file');file.accept='image/jpeg,image/png,image/webp';
+const discard=add(g,'button','Saját kép törlése|Remove image|Bild löschen|删除图片|Удалить фото|Видалити фото');discard.type='button';discard.className='outline';
 const status=add(rear,'p');status.setAttribute('role','status');
-control(g,'backFit','Kép illesztése|Image fit|Bildanpassung|图片适配',['Kitöltés|Cover|Füllen|填充','Teljes kép|Contain|Einpassen|完整图片'],0);
-control(g,'backFocus','Kép pozíciója|Image position|Bildposition|图片位置',['Közép|Center|Mitte|中','Bal felső|Top left|Oben links|左上','Jobb felső|Top right|Oben rechts|右上','Bal alsó|Bottom left|Unten links|左下','Jobb alsó|Bottom right|Unten rechts|右下'],0);
-control(rear,'backDetail','Plusz információk · 130 karakter|Extra information · 130 characters|Zusatzangaben · 130 Zeichen|补充信息 · 130 字符','text','');
+control(g,'backFit','Kép illesztése|Image fit|Bildanpassung|图片适配|Размещение фото|Розташування фото',['Kitöltés|Cover|Füllen|填充|Заполнить|Заповнити','Teljes kép|Contain|Einpassen|完整图片|Всё фото|Усе фото'],0);
+control(g,'backFocus','Kép pozíciója|Image position|Bildposition|图片位置|Положение фото|Положення фото',['Közép|Center|Mitte|中|По центру|По центру','Bal felső|Top left|Oben links|左上|Сверху слева|Угорі ліворуч','Jobb felső|Top right|Oben rechts|右上|Сверху справа|Угорі праворуч','Bal alsó|Bottom left|Unten links|左下|Снизу слева|Унизу ліворуч','Jobb alsó|Bottom right|Unten rechts|右下|Снизу справа|Унизу праворуч'],0);
+control(rear,'backDetail','Plusz információk · 130 karakter|Extra information · 130 characters|Zusatzangaben · 130 Zeichen|补充信息 · 130 字符|Дополнительно · 130 символов|Додатково · 130 символів','text','');
 const b=grid(rear);
 control(b,'backFont',face,fontLabels,4);
 control(b,'backAlign',pos,align,1);
-control(b,'backHeadingSize','Felirat mérete|Heading size|Titelgröße|标题大小',{min:26,max:74,unit:' px'},55);
+control(b,'backHeadingSize','Felirat mérete|Heading size|Titelgröße|标题大小|Размер заголовка|Розмір заголовка',{min:26,max:74,unit:' px'},55);
 control(b,'backTextSize',size,{min:18,max:32,unit:' px'},23);
-control(b,'backOrder','QR-sor helye|QR row|QR-Reihe|二维码行',['Lent|Bottom|Unten|下','Fent|Top|Oben|上'],0);
-control(b,'backQrAlign','QR igazítása|QR alignment|QR-Ausrichtung|二维码对齐',align,1);
-control(b,'backQrSize','QR mérete|QR size|QR-Größe|二维码尺寸',{min:160,max:240,step:5,unit:' mm × 0,1'},200);
-control(b,'backOffset','Szöveg ↕|Text ↕|Text ↕|文字 ↕',{min:0,max:100},0);
-const info=add(rear,'p','A plusz szöveg csak a hátlapon jelenik meg. A gyorslinkekhez tölts ki 1–3 HTTPS-címet, vagy hagyd üresen mindet.|Extra text is printed only. Use zero to three HTTPS links.|Zusatztext nur im Druck. Bis zu drei HTTPS-Adressen.|补充文字仅显示在背面。可填写最多三个 HTTPS 链接。');info.className='extension-hint';
+control(b,'backOrder','QR-sor helye|QR row|QR-Reihe|二维码行|Ряд QR|Ряд QR',['Lent|Bottom|Unten|下|Внизу|Унизу','Fent|Top|Oben|上|Вверху|Угорі'],0);
+control(b,'backQrAlign','QR igazítása|QR alignment|QR-Ausrichtung|二维码对齐|Выравнивание QR|Вирівнювання QR',align,1);
+control(b,'backQrSize','QR mérete|QR size|QR-Größe|二维码尺寸|Размер QR|Розмір QR',{min:160,max:240,step:5,unit:' mm × 0,1'},200);
+control(b,'backOffset','Szöveg ↕|Text ↕|Text ↕|文字 ↕|Текст ↕|Текст ↕',{min:0,max:100},0);
+const settingsGrid=grid(rear);rear.insertBefore(settingsGrid,g);
+const count=control(settingsGrid,'backCount','Gyorslinkek száma|Quick links|Schnelllinks|快捷链接|Число ссылок|Кількість посилань',['Automatikus|Automatic|Automatisch|自动|Автоматически|Автоматично','0 · QR nélkül|0 · No QR|0 · Ohne QR|0 · 无二维码|0 · Без QR|0 · Без QR','1 QR','2 QR','3 QR'],0);
+control(settingsGrid,'backBase','Vászon|Canvas|Leinwand|画布|Холст|Полотно',['Grafit|Graphite|Graphit|石墨|Графит|Графіт','Átlátszó · PNG / SVG|Transparent · PNG / SVG|Transparent · PNG / SVG|透明 · PNG / SVG|Прозрачный · PNG / SVG|Прозоре · PNG / SVG'],0);
+control(settingsGrid,'backFinish','Keret és árnyalás|Border and shading|Rahmen und Schattierung|边框和阴影|Рамка и тени|Рамка й тіні',['Automatikus|Automatic|Automatisch|自动|Автоматически|Автоматично','Keret nélkül|No frame or shading|Ohne Rahmen|无边框和阴影|Без рамки|Без рамки'],0);
+control(settingsGrid,'backCodePaper','QR háttere|QR background|QR-Hintergrund|二维码背景|Фон QR|Тло QR',['Fehér|White|Weiß|白色|Белый|Біле','Átlátszó|Transparent|Transparent|透明|Прозрачный|Прозоре'],0);
+const warning=add(rear,'p','Átlátszó QR-t csak világos, egyszínű felületen használj. Nyomtatás előtt próbáld ki a beolvasást.|Use transparent QR codes only on a solid light surface. Test scanning before printing.|Transparente QR-Codes nur auf hellem, einfarbigem Grund verwenden. Vor dem Druck testen.|透明二维码仅适用于浅色纯色背景。打印前请试扫。|Прозрачный QR подходит только для однотонного светлого фона. Проверьте сканирование до печати.|Прозорий QR підходить лише для однотонного світлого тла. Перевірте сканування до друку.');warning.className='notice';
+const slotNames=['Facebook','YouTube','Instagram'];
+const linksBox=document.querySelector('.back-links');
+for(const [i,name] of slotNames.entries()){
+ const row=add(linksBox,'div');row.className='link-row';
+ const label=control(row,'backLabel'+i,'QR '+(i+1)+' · Felirat|QR '+(i+1)+' · Label|QR '+(i+1)+' · Titel|二维码 '+(i+1)+' · 名称|QR '+(i+1)+' · Подпись|QR '+(i+1)+' · Підпис','text',name);
+ label.maxLength=18;
+ const link=$('back'+name);link.parentNode.firstChild.textContent='HTTPS';link.placeholder='https://…';row.append(link.parentNode);
+}
+const workarea=add(rear,'div');workarea.className='custom-text';
+control(workarea,'backExtra','Második szövegdoboz|Second text box|Zweites Textfeld|第二个文本框|Второй текст|Другий текст','text','');
+control(workarea,'backThird','Harmadik szövegdoboz|Third text box|Drittes Textfeld|第三个文本框|Третий текст|Третій текст','text','');
+$('backDetail').closest('label').after(workarea);
+const textColor=control(workarea,'backInk','Szövegszín|Text colour|Textfarbe|文字颜色|Цвет текста|Колір тексту',['Fehér|White|Weiß|白色|Белый|Біле','Fekete|Black|Schwarz|黑色|Чёрный|Чорний','Arany|Gold|Gold|金色|Золотой|Золотий'],0);
+function syncCanvas(){
+ const amount=num('backCount')-1;
+ Array.from(linksBox.children).forEach((row,i)=>row.hidden=amount>=0&&i>=amount);
+ linksBox.hidden=amount===0;
+ warning.hidden=!num('backCodePaper')||amount===0;
+ for(const id of ['backOrder','backQrAlign','backQrSize','backCodePaper'])$(id).closest('label').hidden=amount===0;
+ for(const id of ['backFit','backFocus'])$(id).closest('label').hidden=num('backScene')===0;
+}
+
+const info=add(rear,'p','A plusz szöveg csak a hátlapon jelenik meg. A gyorslinkekhez tölts ki 1–3 HTTPS-címet, vagy hagyd üresen mindet.|Extra text is printed only. Use zero to three HTTPS links.|Zusatztext nur im Druck. Bis zu drei HTTPS-Adressen.|补充文字仅显示在背面。可填写最多三个 HTTPS 链接。|Текст печатается только на обороте. Введите до трёх HTTPS-адресов или оставьте все пустыми.|Текст друкується лише на звороті. Введіть до трьох HTTPS-адрес або залиште всі порожніми.');info.className='extension-hint';
 function sync(){
+ syncCanvas();
  titlePanel.hidden=num('backTitle')!==1;
  Array.from(list.children).forEach((btn,i)=>btn.setAttribute('aria-pressed',String(i+1===num('titleDesign'))));
  for(const [e,a] of labels)e.textContent=t(a);
@@ -75,13 +104,14 @@ function sync(){
 }
 function reset(side){
  Object.keys(defaults).filter(k=>k.startsWith(side)).forEach(k=>$(k).value=defaults[k]);
+ if(side==='front'){ECCFront.resetAll();$('frontCanvas').checked=false}else ECCCanvas.resetAll();
  if(side==='back'){ticket++;photo='';file.value='';status.textContent=''}
  sync();
 }
 for(const [panel,side] of [[front,'front'],[rear,'back']]){
- const button=add(panel,'button','Alaphelyzet|Reset|Zurücksetzen|重置');button.type='button';button.className='outline';
+ const button=add(panel,'button','Alaphelyzet|Reset|Zurücksetzen|重置|По умолчанию|Типово');button.type='button';button.className='outline';
  button.onclick=()=>{const detail=v('backDetail'),saved=photo;reset(side);photo=saved;sync();$('backDetail').value=detail;side==='front'?ECC_APP.render():refresh()};
- panel.addEventListener('input',e=>{if(e.target===file)return;sync();side==='front'?ECC_APP.render():refresh()});
+ panel.addEventListener('input',e=>{if(e.target===file)return;ECCCanvas.forget(e.target.id);sync();side==='front'?ECC_APP.render():refresh()});
 }
 function clearPhoto(){ticket++;file.value='';photo='';status.textContent='';if(v('backScene')==='2')$('backScene').value='0';sync();refresh()}
 discard.onclick=clearPhoto;
@@ -93,19 +123,22 @@ file.onchange=async()=>{
  img=await createImageBitmap(source);if(key!==ticket)return;
  const scale=Math.min(1,3200/Math.max(img.width,img.height)),canvas=document.createElement('canvas');
  canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));
- const c=canvas.getContext('2d');c.fillStyle='#15191b';c.fillRect(0,0,canvas.width,canvas.height);c.drawImage(img,0,0,canvas.width,canvas.height);
- let result=canvas.toDataURL('image/jpeg',.95);
- if(result.length>12000000)result=canvas.toDataURL('image/jpeg',.85);
- if(!result.startsWith('data:image/jpeg;base64,')||result.length>12000000)throw Error();
- photo=result;$('backScene').value='2';status.textContent=canvas.width+' × '+canvas.height+' px';sync();refresh()
- }catch{if(key===ticket)status.textContent=t(['A kép hibás vagy túl nagy (max. 25 MB).','Invalid image or over 25 MB.','Ungültiges Bild oder über 25 MB.','图片无效或超过 25 MB。'])}
+ const c=canvas.getContext('2d');c.drawImage(img,0,0,canvas.width,canvas.height);
+ const mime=source.type==='image/jpeg'?'image/jpeg':'image/webp';let result=canvas.toDataURL(mime,.95);
+ if(result.length>12000000)result=canvas.toDataURL(mime,.85);
+ if(!result.startsWith('data:'+mime+';base64,')||result.length>12000000)throw Error();
+ ratio=canvas.width/canvas.height;ECCCanvas.forget('backFile');photo=result;$('backScene').value='2';status.textContent=canvas.width+' × '+canvas.height+' px';sync();refresh()
+ }catch{if(key===ticket)status.textContent=t(['A kép hibás vagy túl nagy (max. 25 MB).','Invalid image or over 25 MB.','Ungültiges Bild oder über 25 MB.','图片无效或超过 25 MB。',"Ошибка фото или размер больше 25 МБ.","Помилка фото або розмір понад 25 МБ."])}
  finally{img?.close();if(key===ticket)file.value=''}
 };
 $('format').addEventListener('change',sync);window.addEventListener('ecc:languagechange',sync);sync();
-function data(){return {values:Object.fromEntries(Object.keys(defaults).map(k=>[k,v(k)])),photo}}
+function data(){return {frontEnabled:$('frontCanvas').checked,backPieces:ECCCanvas.snapshot(),frontPieces:ECCFront.snapshot(),values:Object.fromEntries(Object.keys(defaults).map(k=>[k,v(k)])),photo}}
 async function check(d){
  if(d===undefined)return;
  if(!d||!d.values||typeof d.photo!=='string')throw Error();
+ ECCCanvas.check(d.backPieces);ECCFront.check(d.frontPieces);
+ if(d.frontEnabled!==undefined&&typeof d.frontEnabled!=='boolean')throw Error();
+ for(const k of ['backCount','backBase','backFinish','backCodePaper','backLabel0','backLabel1','backLabel2','backExtra','backThird','backInk'])if(!Object.hasOwn(d.values,k))d.values[k]=defaults[k];
  if(!Object.hasOwn(d.values,'titleDesign'))d.values.titleDesign='0';
  for(const k of Object.keys(defaults)){
  const e=$(k),s=d.values[k];
@@ -113,13 +146,13 @@ async function check(d){
  const clone=e.cloneNode(true);clone.value=s;if(clone.value!==s)throw Error()
  }
  if(d.photo){
- if(d.photo.length>12000000||!/^data:image\/jpeg;base64,[a-zA-Z0-9+/]+=*$/.test(d.photo))throw Error();
- const im=new Image();im.src=d.photo;await im.decode();if(im.width>3200||im.height>3200)throw Error();
+ if(d.photo.length>12000000||!/^data:image\/(?:jpeg|webp);base64,[a-zA-Z0-9+/]+=*$/.test(d.photo))throw Error();
+ const im=new Image();im.src=d.photo;await im.decode();d.ratio=im.width/im.height;if(im.width>3200||im.height>3200)throw Error();
  }
 }
 function restore(d){
  reset('front');reset('back');
- if(d){for(const k of Object.keys(defaults))$(k).value=d.values[k];photo=d.photo}
+ if(d){for(const k of Object.keys(defaults))$(k).value=d.values[k];photo=d.photo;ratio=d.ratio||1;ECCCanvas.resetAll(d.backPieces);ECCFront.resetAll(d.frontPieces);$('frontCanvas').checked=!!d.frontEnabled}
  sync();
 }
 const clamp=(x,min,max)=>Math.max(min,Math.min(x,max));
@@ -133,6 +166,6 @@ function text(x,y,max,size,anchor){
  return [clamp(x+num('frontX'),16+half,840-max+half),clamp(y+num('frontY')*(num('frontY')>0?(520-y)/470:(y-40)/470),scaled+8,519),scaled];
 }
 return {sync,data,check,restore,qr,text,font:side=>fonts[num(side+'Font')],init:fn=>refresh=fn,
- background:()=>[null,window.ECC_LANDSCAPE,photo][num('backScene')],adjusted:()=>['frontQr','frontQX','frontQY','frontX','frontY'].some(k=>v(k)!==defaults[k]),hasContent:()=>!!photo||!!v('backDetail')};
+ ratio:()=>ratio,background:()=>[null,window.ECC_LANDSCAPE,photo,...window.ECC_ZONES.slice(0,6).map(r=>r[9])][num('backScene')],adjusted:()=>['frontQr','frontQX','frontQY','frontX','frontY'].some(k=>v(k)!==defaults[k]),hasContent:()=>!!photo||!!v('backDetail')||!!v('backExtra')||!!v('backThird')};
 })();
 
