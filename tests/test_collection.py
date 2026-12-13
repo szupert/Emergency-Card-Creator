@@ -12,7 +12,7 @@ def decode(data):
  return scanner.detectAndDecode(np.asarray(Image.open(io.BytesIO(data)).convert('RGB')))[0]
 def inline_html():
  s=(ROOT/'index.html').read_text(encoding='utf-8').replace('<link rel="stylesheet" href="assets/style.css">','<style>'+(ROOT/'assets/style.css').read_text(encoding='utf-8')+'</style>')
- for name in ['qrcode.min.js','i18n.js','nfc.js','nfc-ui.js','extensions.js','sticker-templates.js','sticker-collection.js','app.js','project-tools.js']:
+ for name in ['qrcode.min.js','i18n.js','nfc.js','nfc-ui.js','extensions.js','sticker-templates.js','sticker-collection.js','sticker-extreme.js','app.js','project-tools.js']:
   s=s.replace('<script src="assets/'+name+'"></script>','<script>'+(ROOT/'assets'/name).read_text(encoding='utf-8')+'</script>')
  return s
 
@@ -39,7 +39,7 @@ with sync_playwright() as p:
  page.on('pageerror',lambda e: errors.append(str(e)));page.on('request',lambda r: requests.append(r.url))
  page.set_content(inline_html());page.locator('#demoBtn').click();page.wait_for_selector('#card-preview > svg')
  assert page.locator('#style option').count()==20
- page.locator('#format').select_option('sticker');page.wait_for_function("document.querySelectorAll('#style option').length===140")
+ page.locator('#format').select_option('sticker');page.wait_for_function("document.querySelectorAll('#style option').length===500")
  groups=page.evaluate('ECC_STICKER_COLLECTION.groups');rows=[r for g in groups for r in g['themes']];assert len(rows)==len(set(r[0] for r in rows))==100 and len(set(r[11] for r in rows))==100
  page.locator('#name').fill('Minta Őri Árpád');page.locator('#allergy').fill('Nem ismert');page.locator('#blood').select_option('B+')
  page.evaluate('ECC_APP.render()');expected=page.locator('#payload').inner_text();nfc_before=page.locator('#nfc-preview').inner_text();thumbs={};ok=0;bad=[];retry=0
@@ -69,7 +69,7 @@ with sync_playwright() as p:
  assert page.locator('#nfc-preview').inner_text()==nfc_before
  for loc in ['hu','en','de','zh-CN']:
   page.locator('#locale').select_option(loc);page.evaluate("document.getElementById('style').value='cx-zone';ECC_APP.render()")
-  assert page.locator('#style option').count()==140 and page.locator('#style').input_value()=='cx-zone';assert decode(page.locator('#card-preview > svg svg').screenshot())==page.locator('#payload').inner_text()
+  assert page.locator('#style option').count()==500 and page.locator('#style').input_value()=='cx-zone';assert decode(page.locator('#card-preview > svg svg').screenshot())==page.locator('#payload').inner_text()
  print('Four locales PASS',flush=True)
  page.locator('#locale').select_option('hu');page.locator('#style').select_option('cx-wheelie');page.locator('#sticker-shape').select_option('rectangle')
  bg=Image.new('RGB',(1000,700),'#8492aa');ImageDraw.Draw(bg).rectangle((0,0,500,700),fill='#fce271');buf=io.BytesIO();bg.save(buf,format='PNG');page.locator('#bg-file').set_input_files({'name':'test.png','mimeType':'image/png','buffer':buf.getvalue()});page.wait_for_selector('#card-preview image');page.locator('#bg-opacity').fill('100');page.evaluate('ECC_APP.render()')
@@ -80,7 +80,7 @@ with sync_playwright() as p:
  with page.expect_download() as di:page.locator('#projectSave').click()
  saved=di.value.path().read_bytes();assert json.loads(saved)['values']['style']=='cx-wheelie'
  page.locator('#format').select_option('card');page.wait_for_function("document.querySelectorAll('#style option').length===20");assert page.locator('#style').input_value()=='classic'
- page.locator('#projectFile').set_input_files({'name':'synthetic.ecc','mimeType':'application/json','buffer':saved});page.wait_for_function("document.getElementById('style').value==='cx-wheelie'");page.wait_for_selector('#card-preview image');assert page.locator('#format').input_value()=='sticker' and page.locator('#style option').count()==140;assert page.locator('#payload').inner_text()==expected
+ page.locator('#projectFile').set_input_files({'name':'synthetic.ecc','mimeType':'application/json','buffer':saved});page.wait_for_function("document.getElementById('style').value==='cx-wheelie'");page.wait_for_selector('#card-preview image');assert page.locator('#format').input_value()=='sticker' and page.locator('#style option').count()==500;assert page.locator('#payload').inner_text()==expected
  print('Custom background, SVG/600 DPI PNG, new-style project restore and card isolation PASS',flush=True)
  assert not errors,errors;assert not [r for r in requests if r.startswith(('http://','https://'))],requests
  print('No JS runtime errors or HTTP requests PASS',flush=True)

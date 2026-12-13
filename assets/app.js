@@ -7,7 +7,7 @@ const buttons=['svgBtn','pngBtn','qrBtn','txtBtn','printBtn','wallpaperBtn'];
 const font='Arial, Helvetica, "Noto Sans CJK SC", "Microsoft YaHei", "PingFang SC", sans-serif';
 const measure=document.createElement('canvas').getContext('2d');
 const enc=new TextEncoder();
-const ext=window.ECC_EXT, stickers=window.ECC_STICKERS, collection=window.ECC_STICKER_COLLECTION;
+const ext=window.ECC_EXT, stickers=window.ECC_STICKERS, collection=window.ECC_STICKER_COLLECTION, extreme=window.ECC_EXTREME;
 const themes=[
 ['classic','Fekete–arany','Black gold','Schwarz-Gold','黑金','#15191b','#fff7db','#ffd000','double',0],
 ['mono','Minimalista','Minimal','Minimalistisch','极简','#ffffff','#171717','#171717','minimal',1],
@@ -41,7 +41,7 @@ const xml=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'
 const clean=s=>String(s).normalize('NFC').replace(/[\x00-\x1f\x7f-\x9f]/g,' ').replace(/\s+/g,' ').trim();
 const val=id=>$(id).value.trim();
 let last=null;
-const allThemes=themes.concat(stickers?stickers.themes:[],collection?collection.themes:[]);
+const allThemes=themes.concat(stickers?stickers.themes:[],collection?collection.themes:[],extreme?extreme.themes:[]);
 const styleChoices=format=>format==='sticker'?allThemes:themes;
 function isStyleAllowed(format,value){return ['card','sticker'].includes(format)&&styleChoices(format).some(a=>a[0]===value);}
 let styleContext='';
@@ -51,10 +51,33 @@ function refreshStyles(force=false){
  const list=$('style');
  function group(label,rows){const g=document.createElement('optgroup');g.label=label;for(const a of rows)g.append(new Option(a[idx],a[0]));return g;}
  const common=['Alap arculatok','Core designs','Basisdesigns','基础样式'][idx-1],additional=['Új matricastílusok','New sticker designs','Neue Aufkleberdesigns','新增贴纸样式'][idx-1];
- list.replaceChildren(group(common,themes));if(format==='sticker'&&stickers)list.append(group(additional,stickers.themes));if(format==='sticker'&&collection)for(const g of collection.groups)list.append(group(g.labels[idx-1],g.themes));
+ list.replaceChildren(group(common,themes));if(format==='sticker'&&stickers)list.append(group(additional,stickers.themes));if(format==='sticker'&&collection)for(const g of collection.groups)list.append(group(g.labels[idx-1],g.themes));if(format==='sticker'&&extreme)for(const g of extreme.groups)list.append(group(g.labels[idx-1],g.themes));
  list.value=isStyleAllowed(format,selected)?selected:'classic';
- const hint=$('sticker-style-hint');if(hint){hint.hidden=format!=='sticker';hint.textContent=['140 matricastílus, témakörök szerint csoportosítva. Minden QR 40 mm-es.','140 sticker designs grouped by theme. Every QR is 40 mm.','140 Aufkleberdesigns in Themengruppen. Jeder QR ist 40 mm groß.','140 种贴纸样式，按主题分类，二维码均为 40 毫米。'][idx-1];}
+ const hint=$('sticker-style-hint');if(hint){hint.hidden=format!=='sticker';hint.textContent=allThemes.length+' '+['matricastílus, témakörök szerint csoportosítva. Minden QR 40 mm-es.','sticker designs grouped by theme. Every QR is 40 mm.','Aufkleberdesigns in Themengruppen. Jeder QR ist 40 mm groß.','种贴纸样式，按主题分类，二维码均为 40 毫米。'][idx-1];}refreshStickerSearch();
 }
+
+// Search is a navigation aid only. The canonical selector always retains all
+// IDs, including during .ecc restore. No search data is stored or transmitted.
+const searchText={
+hu:['Keresés a matricák között','pl. kacsa, neon, rock, motoros','Válassz a találatokból','találat','Nincs találat'],
+en:['Search sticker designs','e.g. duck, neon, rock, motorcycle','Choose a match','matches','No matches'],
+de:['Aufkleber suchen','z. B. Ente, Neon, Rock, Motorrad','Treffer auswählen','Treffer','Keine Treffer'],
+'zh-CN':['搜索贴纸样式','例如：鸭子、霓虹、摇滚、摩托','选择搜索结果','个结果','无结果']
+};
+const searchNorm=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+function refreshStickerSearch(){
+ const box=$('sticker-search-box'),input=$('sticker-search'),out=$('sticker-search-results'),msg=$('sticker-search-status');if(!box||!input||!out||!msg)return;
+ const visible=val('format')==='sticker',strings=searchText[lang()]||searchText.hu;box.hidden=!visible;
+ $('sticker-search-label').textContent=strings[0];input.placeholder=strings[1];$('sticker-search-results-label').textContent=strings[2];
+ out.replaceChildren(new Option(strings[2],''));out.disabled=true;msg.textContent='';
+ if(!visible)return;
+ const query=searchNorm(input.value);if(!query)return;
+ const tokens=query.split(/\s+/),byId=new Map(allThemes.map(a=>[a[0],a]));
+ const results=Array.from($('style').options).filter(o=>{const a=byId.get(o.value),label=o.parentElement.label||'';const hay=searchNorm([label,o.textContent,...(a?a.slice(0,5):[])].join(' '));return tokens.every(t=>hay.includes(t));});
+ for(const o of results)out.append(new Option(o.textContent,o.value));
+ out.disabled=!results.length;msg.textContent=results.length?results.length+' '+strings[3]:strings[4];
+}
+
 function localize(){const l=loc();refreshStyles(true);$('format-label').firstChild.textContent=l.format+' ';$('format').options[0].textContent=l.card;$('format').options[1].textContent=l.sticker;}
 function getData(){return {name:clean(val('name')),dob:val('dob'),taj:val('taj').replace(/\s/g,''),blood:val('blood'),allergy:clean(val('allergy')),country:val('country').toUpperCase(),style:val('style'),format:val('format')};}
 function validate(d){const m=t();if(!d.name)return m.required||'A név kötelező.';const date=new Date(d.dob+'T00:00:00Z');if(!/^\d{4}-\d{2}-\d{2}$/.test(d.dob)||!Number.isFinite(date.getTime())||date.toISOString().slice(0,10)!==d.dob||date>new Date())return m.badDate||'Érvénytelen dátum.';if(d.taj&&!/^\d{9}$/.test(d.taj))return m.badTaj||'A TAJ 9 számjegy.';if(!/^[A-Z]{2}$/.test(d.country))return m.badCountry||'Kétbetűs országkód szükséges.';return '';}
@@ -73,7 +96,7 @@ if(['corners','minimal','grid','carbon','lines'].includes(m)){for(const [x,y,sx,
 if(['mountain','peaks','trail','topo','wave','wheel'].includes(m)){s+=`<path d="M25 14l22 -7 18 7 20 -7 21 7 25 -7 18 7" stroke="${c}" stroke-width="3" fill="none"/>`;s+=`<path d="M${w-145} ${h-11}q32 -8 60 0t60 0" stroke="${c}" stroke-width="3" fill="none"/>`;}
 return s;}
 function makeCard(d,q,a){const w=856,h=539.8,qrX=a[9]?430:25,tx=a[9]?26:451,tw=a[9]?374:378,fg=a[6],accent=a[7];let s=decorate(w,h,a,'card');if(ext)s+=ext.background(w,h,'card',a);s+=textLine('EMERGENCY CARD',28,54,800,37,fg,26);s+=textLine(t().qrNote||'OFFLINE • SCAN ME • NO INTERNET REQUIRED',29,80,797,18,accent,14);s+=qrSvg(q,qrX,96,400);s+=textLine(loc().scan,qrX+200,521,390,24,fg,17,'middle');const values=(ext?ext.coreValues(d,'qr'):[d.name,d.dob,d.taj,d.blood,d.allergy,d.country]).map(v=>v||'—');values[2]=values[2].replace(/(\d{3})(?=\d)/g,'$1 ');for(let i=0;i<values.length;i++){const y=119+i*63;s+=textLine(loc().short[i],tx,y,tw,19,accent,16);s+=textLine(values[i],tx,y+30,tw,i===3?31:28,fg,20);if(i<5)s+=`<path d="M${tx} ${y+39}h${tw}" stroke="${accent}" stroke-opacity=".35" fill="none"/>`;}s+=textLine('Powered by Kisstontour',tx,521,tw,16,fg,14);return {w,h,mmw:85.6,mmh:53.98,s};}
-function makeSticker(d,q,a){if(collection&&a[8]==='collection')return collection.render(d,q,a,{qrSvg,textLine,shape:ext?ext.shape(a[10]):a[10],scan:loc().scan,artwork:ext?ext.getArtwork():'',fit:val('bg-fit'),opacity:Number(val('bg-opacity'))/100,lang:lang()});if(stickers&&a[8]==='sticker')return stickers.render(d,q,a,{qrSvg,textLine,shape:ext?ext.shape(a[10]):a[10],scan:loc().scan,artwork:ext?ext.getArtwork():'',fit:val('bg-fit'),opacity:Number(val('bg-opacity'))/100,lang:lang()});const idx=themes.indexOf(a),auto=idx%3===0?'circle':idx%3===1?'square':'rectangle',shape=ext?ext.shape(auto):auto,fg=a[6],accent=a[7];const w=shape==='circle'?650:shape==='square'?600:shape==='large'?800:700,h=shape==='rectangle'?450:w;let s=decorate(w,h,a,shape);if(ext)s+=ext.background(w,h,shape,a);if(shape==='rectangle'){s+=qrSvg(q,24,25,400);s+=textLine('EMERGENCY',552,99,235,34,fg,21,'middle');s+=textLine('CARD',552,137,235,34,fg,21,'middle');s+=textLine('OFFLINE',552,195,235,24,accent,17,'middle');s+=textLine(loc().scan,552,255,235,28,fg,17,'middle');s+=textLine('Powered by',552,366,235,17,fg,14,'middle');s+=textLine('Kisstontour',552,391,235,20,fg,15,'middle');}else{const y=shape==='circle'?125:shape==='large'?180:100;s+=textLine('EMERGENCY CARD',w/2,shape==='circle'?88:58,shape==='circle'?430:550,32,fg,21,'middle');s+=qrSvg(q,(w-400)/2,y,400);s+=textLine(loc().scan,w/2,y+436,shape==='circle'?375:550,27,fg,17,'middle');s+=textLine('Powered by Kisstontour',w/2,y+465,shape==='circle'?330:540,16,accent,14,'middle');}return {w,h,mmw:w/10,mmh:h/10,s};}
+function makeSticker(d,q,a){if(extreme&&a[8]==='extreme')return extreme.render(d,q,a,{qrSvg,textLine,shape:ext?ext.shape(a[10]):a[10],scan:loc().scan,artwork:ext?ext.getArtwork():'',fit:val('bg-fit'),opacity:Number(val('bg-opacity'))/100,lang:lang()});if(collection&&a[8]==='collection')return collection.render(d,q,a,{qrSvg,textLine,shape:ext?ext.shape(a[10]):a[10],scan:loc().scan,artwork:ext?ext.getArtwork():'',fit:val('bg-fit'),opacity:Number(val('bg-opacity'))/100,lang:lang()});if(stickers&&a[8]==='sticker')return stickers.render(d,q,a,{qrSvg,textLine,shape:ext?ext.shape(a[10]):a[10],scan:loc().scan,artwork:ext?ext.getArtwork():'',fit:val('bg-fit'),opacity:Number(val('bg-opacity'))/100,lang:lang()});const idx=themes.indexOf(a),auto=idx%3===0?'circle':idx%3===1?'square':'rectangle',shape=ext?ext.shape(auto):auto,fg=a[6],accent=a[7];const w=shape==='circle'?650:shape==='square'?600:shape==='large'?800:700,h=shape==='rectangle'?450:w;let s=decorate(w,h,a,shape);if(ext)s+=ext.background(w,h,shape,a);if(shape==='rectangle'){s+=qrSvg(q,24,25,400);s+=textLine('EMERGENCY',552,99,235,34,fg,21,'middle');s+=textLine('CARD',552,137,235,34,fg,21,'middle');s+=textLine('OFFLINE',552,195,235,24,accent,17,'middle');s+=textLine(loc().scan,552,255,235,28,fg,17,'middle');s+=textLine('Powered by',552,366,235,17,fg,14,'middle');s+=textLine('Kisstontour',552,391,235,20,fg,15,'middle');}else{const y=shape==='circle'?125:shape==='large'?180:100;s+=textLine('EMERGENCY CARD',w/2,shape==='circle'?88:58,shape==='circle'?430:550,32,fg,21,'middle');s+=qrSvg(q,(w-400)/2,y,400);s+=textLine(loc().scan,w/2,y+436,shape==='circle'?375:550,27,fg,17,'middle');s+=textLine('Powered by Kisstontour',w/2,y+465,shape==='circle'?330:540,16,accent,14,'middle');}return {w,h,mmw:w/10,mmh:h/10,s};}
 function makeSvg(d,q){const a=theme(d),o=d.format==='sticker'?makeSticker(d,q,a):makeCard(d,q,a);return {...o,svg:`<svg xmlns="http://www.w3.org/2000/svg" width="${o.mmw}mm" height="${o.mmh}mm" viewBox="0 0 ${o.w} ${o.h}" role="img" aria-label="Emergency Card"><g font-family="${xml(font)}">${o.s}</g></svg>`};}
 function enable(ok){buttons.forEach(id=>$(id).disabled=!ok);}
 function render(){refreshStyles();last=null;enable(false);preview.replaceChildren();payloadNode.textContent='';const d=getData(),error=validate(d);if(ext)ext.refresh(d,error);if(error){status.textContent='⚠ '+error;status.style.color='#aa2929';return false;}try{const text=payload(d),bytes=enc.encode(text).length;if(bytes>300)throw new Error(loc().max);const q=matrix(text),o=makeSvg(d,q);last={...o,q,text,d};preview.innerHTML=o.svg;preview.style.setProperty('--print-width',o.mmw+'mm');preview.style.setProperty('--print-height',o.mmh+'mm');document.querySelector('.preview-panel .hint').textContent=`${o.mmw} × ${o.mmh} mm • QR 40 × 40 mm`;payloadNode.textContent=text;status.textContent=`${loc().ready} • ${bytes}/300 byte • QR ${q.n}×${q.n} • ${loc().local}`;status.style.color='#466054';enable(true);return true;}catch(err){status.textContent='⚠ '+(err.message===loc().max?err.message:loc().failure);status.style.color='#aa2929';return false;}}
@@ -89,6 +112,8 @@ exportAction('txtBtn',s=>download('EmergencyCard_offline_adatok.txt',new Blob([s
 exportAction('printBtn',()=>window.print());
 exportAction('wallpaperBtn',async s=>{const a=theme(s.d),art=ext?ext.wallpaperArt():'',svg=`<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920"><rect width="1080" height="1920" fill="${a[5]}"/>${art}<rect x="160" y="560" width="760" height="970" rx="34" fill="${a[5]}" stroke="${a[7]}" stroke-width="6"/><g font-family="${xml(font)}">${textLine('EMERGENCY CARD',540,646,700,48,a[6],30,'middle')}${textLine('OFFLINE',540,697,700,29,a[7],20,'middle')}${qrSvg(s.q,200,737,680)}${textLine(loc().scan,540,1472,700,39,a[6],24,'middle')}${textLine('Powered by Kisstontour',540,1510,700,20,a[6],18,'middle')}</g></svg>`;download('EmergencyCard_wallpaper_1080x1920.png',await pngFromSVG(svg,1080,1920));});
 $('form').addEventListener('submit',e=>e.preventDefault());
+$('sticker-search')?.addEventListener('input',refreshStickerSearch);
+$('sticker-search-results')?.addEventListener('change',e=>{if(val('format')==='sticker'&&isStyleAllowed('sticker',e.target.value)){$('style').value=e.target.value;$('style').dispatchEvent(new Event('change',{bubbles:true}));}});
 let scheduled=false;for(const id of fields)for(const e of ['input','change'])$(id).addEventListener(e,()=>{if(!scheduled){scheduled=true;requestAnimationFrame(()=>{scheduled=false;render();});}});
 window.addEventListener('ecc:languagechange',()=>{localize();if(ext)ext.localize();render();});
 window.ECC_APP=Object.freeze({render,pngFromSVG,dpi600,isStyleAllowed,refreshStyles});

@@ -1,4 +1,4 @@
-# Roadmap — v1.6
+# Roadmap — v1.7
 
 ## Megvalósított offline generátor
 - [x] 20 kártya + 20 matrica téma, 40 mm QR, négy nyelv, SVG/PNG/TXT/1:1 print.
@@ -41,3 +41,9 @@ A QR nem függ ezektől. Ne tárolj személyes vészadatot GitHub Pages-en.
 - [x] 100 új saját vektormotívum, 10 témacsoport, 140 matricastílus összesen; 20 bankkártyastílus változatlan.
 - [x] 400/400 új alak-stílus teljes képes QR-visszaolvasás, v1.5 és alapregresszió PASS; részletek: `TEST_RESULTS_V1.6.md`.
 - [ ] Fizikai matrica és NFC writer ellenőrzés.
+
+## v1.7 — 500 matricastílus
+- [x] 360 új eredeti vektorstílus, 18 új csoport, 90 motívum × 4 grafikai feldolgozás; 20 bankkártya változatlan.
+- [x] Tematikus kereső, négy nyelv, négy forma, 40 mm QR és saját háttér támogatása.
+- [x] 1440/1440 SVG ellenőrzés, 360/360 ajánlott alak visszaolvasása, 72 katalógusminta.
+- [ ] Teljes új integrációs regresszió és fizikai beolvasás/nyomtatás. A korábbi NFC hardveres feladat változatlan.

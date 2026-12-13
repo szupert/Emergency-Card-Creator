@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.7 — 2026-12-13
+- 360 additional original SVG designs in 18 multilingual groups: 90 distinct motifs × cover/poster, comic, neon and monochrome engraving treatments; total 500 stickers and 20 wallet cards.
+- Added local thematic sticker search without changing existing project format.
+- All 1440 new style/shape combinations checked for SVG geometry; 360 recommended-shape full-image QR decodes after one targeted layout correction. 72 catalogue samples decoded. Full integrated regression and physical tests remain pending.
+- No changes to QR/NFC encoders, tags or prior renderers. No third-party album covers or official brand assets.
+
 ## v1.6 — 2026-12-13
 - 100 additional original vector sticker motifs in ten translated thematic groups; 140 sticker styles and 20 unchanged wallet-card styles.
 - Game-inspired, tactical, service, cartoon, motorcycle, animal, sport, icon and premium designs; no imported official artwork or badges.

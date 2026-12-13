@@ -48,3 +48,6 @@ Select Appearance → Sticker → New sticker designs. There are now 40 sticker 
 
 ## v1.6: 100 additional thematic stickers
 140 sticker styles in total, grouped into game-inspired, military, service, cartoon, motorcycle, animal, travel, icon and premium collections. Original unofficial vector motifs, four shapes, 40 mm QR; wallet-card and NFC engines unchanged. 400/400 new full-image digital QR read-back tests passed. Physical validation pending. [QA](TEST_RESULTS_V1.6.md).
+
+## v1.7: 500 sticker designs
+360 new original vector styles in 18 groups, comprising 90 motifs with four graphic treatments: cover/poster, comic, neon and monochrome engraving. Music, album-cover concepts, cartoons, animation, film, series, fantasy, games, motorsport, tactical and surreal themes. The original 140 remain; 500 sticker styles, 20 card styles, four shapes, 40 mm QR, local search and custom background. No official covers or licensed artwork bundled. Independent renderer QA: 1,440 SVG structure/size checks and 360 recommended-shape QR round trips; full integration/physical validation pending. [QA](TEST_RESULTS_V1.7.md).

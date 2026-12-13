@@ -47,3 +47,6 @@ Unter Gestaltung → Aufkleber → Neue Aufkleberdesigns stehen jetzt insgesamt 
 
 ## v1.6: 100 zusätzliche thematische Aufkleber
 Insgesamt 140 Aufkleberdesigns in Themengruppen: Spiele, Militär, Dienst, Cartoon, Motorrad, Tiere, Reisen, Symbole und Premium. Eigene inoffizielle Vektormotive, vier Formen, 40-mm-QR. Karten- und NFC-Funktionen unverändert. 400/400 digitale QR-Tests bestanden; physische Tests stehen aus. [QA](TEST_RESULTS_V1.6.md).
+
+## v1.7: 500 Aufkleberdesigns
+360 neue eigene Vektordesigns in 18 Gruppen: 90 Motive mit vier Gestaltungen (Cover/Poster, Comic, Neon, Schwarzweiß-Gravur). Musik, Cover-Konzepte, Animation, Film, Serien, Fantasy, Spiele, Motorsport, Taktik und Surrealismus. 500 Aufkleber-, 20 Kartendesigns, vier Formen, 40-mm-QR, lokale Suche und eigene Hintergrundbilder. Keine offiziellen Cover oder lizenzierten Bilder enthalten. 1.440 SVG-Struktur-/Maßprüfungen und 360 QR-Rücklesetests in der empfohlenen Form; vollständige Integration und physische Tests ausstehend. [QA](TEST_RESULTS_V1.7.md).

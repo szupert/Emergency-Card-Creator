@@ -10,7 +10,7 @@ def scan(data):
  return scanner.detectAndDecode(np.asarray(Image.open(io.BytesIO(data)).convert('RGB')))[0]
 def inline_html():
  s=(ROOT/'index.html').read_text(encoding='utf-8').replace('<link rel="stylesheet" href="assets/style.css">','<style>'+(ROOT/'assets/style.css').read_text(encoding='utf-8')+'</style>')
- for f in ['qrcode.min.js','i18n.js','nfc.js','nfc-ui.js','extensions.js','sticker-templates.js','sticker-collection.js','app.js','project-tools.js']:
+ for f in ['qrcode.min.js','i18n.js','nfc.js','nfc-ui.js','extensions.js','sticker-templates.js','sticker-collection.js','sticker-extreme.js','app.js','project-tools.js']:
   s=s.replace('<script src="assets/'+f+'"></script>','<script>'+(ROOT/'assets'/f).read_text(encoding='utf-8')+'</script>')
  return s
 with sync_playwright() as p:
@@ -20,7 +20,7 @@ with sync_playwright() as p:
  page.on('pageerror',lambda e: errors.append(str(e)));page.on('request',lambda r: requests.append(r.url))
  page.set_content(inline_html());page.locator('#demoBtn').click();page.wait_for_selector('#card-preview > svg')
  assert page.locator('#style option').count()==20
- page.locator('#format').select_option('sticker');page.wait_for_function("document.querySelectorAll('#style option').length===140")
+ page.locator('#format').select_option('sticker');page.wait_for_function("document.querySelectorAll('#style option').length===500")
  page.locator('#name').fill('Minta Őri Árpád');page.locator('#allergy').fill('Unknown');page.locator('#blood').select_option('B+')
  styles=page.locator('#style option').evaluate_all('(o)=>o.map(x=>({id:x.value,label:x.textContent})).filter(x=>x.id.startsWith("st-"))');assert len(styles)==20
  thumbs=[];num=0;full_ok=0;full_fail=[]
@@ -51,7 +51,7 @@ with sync_playwright() as p:
  page.locator('#sticker-shape').select_option('auto');page.locator('#style').select_option('st-medical')
  for language in ['hu','en','de','zh-CN']:
   page.locator('#locale').select_option(language);page.wait_for_timeout(50)
-  assert page.locator('#style option').count()==140 and page.locator('#style').input_value()=='st-medical'
+  assert page.locator('#style option').count()==500 and page.locator('#style').input_value()=='st-medical'
   assert scan(page.locator('#card-preview > svg svg').screenshot())==page.locator('#payload').inner_text()
  print('Four locales: new style selection and QR PASS',flush=True)
  page.locator('#locale').select_option('hu')
@@ -68,10 +68,10 @@ with sync_playwright() as p:
  saved=di.value.path().read_bytes();assert json.loads(saved)['values']['style']=='st-touring'
  page.locator('#format').select_option('card');page.wait_for_function("document.querySelectorAll('#style option').length===20");assert page.locator('#style').input_value()=='classic'
  page.locator('#projectFile').set_input_files({'name':'synthetic.ecc','mimeType':'application/json','buffer':saved});page.wait_for_function("document.getElementById('style').value==='st-touring'");page.wait_for_selector('#card-preview image')
- assert page.locator('#format').input_value()=='sticker' and page.locator('#style option').count()==140 and page.locator('#sticker-shape').input_value()=='rectangle';assert page.locator('#payload').inner_text()==before and page.locator('#nfc-preview').inner_text()==nfc
+ assert page.locator('#format').input_value()=='sticker' and page.locator('#style option').count()==500 and page.locator('#sticker-shape').input_value()=='rectangle';assert page.locator('#payload').inner_text()==before and page.locator('#nfc-preview').inner_text()==nfc
  broken=json.loads(saved);broken['values']['format']='card';page.locator('#projectFile').set_input_files({'name':'invalid.ecc','mimeType':'application/json','buffer':json.dumps(broken).encode()});page.wait_for_timeout(150)
  assert page.locator('#style').input_value()=='st-touring' and page.locator('#format').input_value()=='sticker'
- print('Project round-trip, 20/140 option counts, invalid format/style rejection, NFC unchanged PASS',flush=True)
+ print('Project round-trip, 20/500 option counts, invalid format/style rejection, NFC unchanged PASS',flush=True)
  assert not errors,errors;assert not [r for r in requests if r.startswith(('http://','https://'))],requests
  if os.getenv('ECC_CATALOGUE'):
   sheet=Image.new('RGB',(1600,1810),'#f2f3f5');d=ImageDraw.Draw(sheet);f='/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf';bold='/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
