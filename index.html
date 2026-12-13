@@ -14,7 +14,7 @@
 <div class="fields">
 <label>Teljes név <input id="name" maxlength="65" placeholder="Teljes név" required></label>
 <label>Születési dátum <input id="dob" type="date" required></label>
-<label>TAJ (opcionális) <input id="taj" inputmode="numeric" maxlength="11" placeholder="123 456 789"></label>
+<label>TAJ (opcionális) <input id="taj" inputmode="numeric" placeholder="123 456 789"></label>
 <label>Vércsoport (ha ismert) <select id="blood"><option value="">Nem megadott</option><option>0+</option><option>0-</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option></select></label>
 <label>Allergiák <input id="allergy" maxlength="90" placeholder="pl. penicillin; vagy nem ismert"></label>
 <label>Országkód <input id="country" maxlength="2" pattern="[A-Za-z]{2}" value="HU" required></label>
@@ -26,7 +26,7 @@
 <p id="sticker-style-hint" class="extension-hint" hidden></p>
 <p id="diecut-hint" class="extension-hint" hidden></p>
 <div id="sticker-search-box" class="extension" hidden><label><span id="sticker-search-label">Keresés a matricák között</span><input id="sticker-search" type="search" maxlength="100" placeholder="pl. kacsa, neon, rock, motoros" autocomplete="off"></label><label><span id="sticker-search-results-label">Válassz a találatokból</span><select id="sticker-search-results" disabled></select></label><p id="sticker-search-status" class="extension-hint" role="status"></p></div>
-<div><p><a href="zona.html" style="color:inherit;text-decoration:underline">Zónaőr · Magyar / Русский</a></p><label><span id="code-caption">Kód formája</span><select id="code-kind"></select></label>
+<div><p><a href="zona.html" style="color:inherit;text-decoration:underline">406 kártya · Magyar / Русский</a></p><label><span id="code-caption">Kód formája</span><select id="code-kind"></select></label>
 <label><span id="dot-caption">Mintázat</span><select id="code-dot"><option value="block">Négyzetes</option><option value="soft">Lekerekített</option><option value="dot">Pontok</option></select></label>
 <p id="code-hint" aria-live="polite"></p>
 <details><summary>Micro QR és rMQR próba rövid szöveggel</summary>
@@ -65,5 +65,5 @@
 <div class="buttons"><button id="backSvg" type="button" data-l10n="backSvg">Hátlap SVG</button><button id="backPng" type="button" class="outline" data-l10n="backPng">Hátlap PNG</button><button id="backPrint" type="button" class="outline" data-l10n="backPrint">Hátlap A4 nyomtatás</button></div><p id="backStatus" class="status" role="status"></p><div id="backPreview"></div>
 </section>
 <footer><strong>EMERGENCY CARD</strong><span>Az offline alapfunkció ingyenes. Nincs adatküldés, szerver vagy felhasználói fiók.</span><span>v1.8 · Powered by Kisstontour</span></footer>
-</main><div id="ecc-print-root" hidden></div><div id="qr-engine" hidden></div><script src="assets/qrcode.min.js"></script><script src="assets/i18n.js"></script><script src="assets/nfc.js"></script><script src="assets/nfc-ui.js"></script><script src="assets/extensions.js"></script><script src="assets/sticker-templates.js"></script><script src="assets/sticker-collection.js"></script><script src="assets/sticker-extreme.js"></script><script src="assets/sticker-characters.js"></script><script src="assets/photos.js"></script><script src="assets/bwip.js"></script><script src="assets/zones.js"></script><script src="assets/codes.js"></script><script src="assets/code-ui.js"></script><script src="assets/app.js"></script><script src="assets/project-tools.js"></script>
+</main><div id="ecc-print-root" hidden></div><div id="qr-engine" hidden></div><script src="assets/qrcode.min.js"></script><script src="assets/i18n.js"></script><script src="assets/nfc.js"></script><script src="assets/nfc-ui.js"></script><script src="assets/extensions.js"></script><script src="assets/sticker-templates.js"></script><script src="assets/sticker-collection.js"></script><script src="assets/sticker-extreme.js"></script><script src="assets/sticker-characters.js"></script><script src="assets/photos.js"></script><script src="assets/bwip.js"></script><script src="assets/zones.js"></script><script src="assets/counts.js"></script><script src="assets/gallery.js"></script><script src="assets/codes.js"></script><script src="assets/code-ui.js"></script><script src="assets/app.js"></script><script src="assets/project-tools.js"></script>
 </body></html>

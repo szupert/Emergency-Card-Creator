@@ -43,7 +43,7 @@ const val=id=>$(id).value.trim();
 let last=null;
 const allThemes=themes.concat(stickers?stickers.themes:[],collection?collection.themes:[],extreme?extreme.themes:[],diecut?diecut.themes:[]);
 const photos=window.ECC_PHOTOS.map(([name],i)=>['photo-'+(i+1),name,name,name,name,'#101d2c','#fff','#ffcf80','photo',i]);
-const zones=window.ECC_ZONES.map(([id,hu,en,de,zh,x,y,size,c],i)=>['zone-'+id,'Zónaőr · '+hu,'Zone · '+en,'Zone · '+de,'区域 · '+zh,'#101010','#fff',c,'orb',i]);
+const zones=window.ECC_ZONES.map(([id,hu,en,de,zh,x,y,size,c],i)=>['zone-'+id,i<6?'Zónaőr · '+hu:hu,i<6?'Zone · '+en:en,i<6?'Zone · '+de:de,i<6?'区域 · '+zh:zh,'#101010','#fff',c,'orb',i]);
 const styleChoices=format=>photos.concat(format==='card'?zones:[]).concat(format==='sticker'?allThemes:themes);
 function isStyleAllowed(format,value){return ['card','sticker'].includes(format)&&styleChoices(format).some(a=>a[0]===value);}
 let styleContext='';
@@ -53,7 +53,8 @@ function refreshStyles(force=false){
  const list=$('style');
  function group(label,rows){const g=document.createElement('optgroup');g.label=label;for(const a of rows)g.append(new Option(a[idx],a[0]));return g;}
  const label=['Fotóhatású figurák','Photo characters','Fotomotive','摄影风格'][idx-1];
- const visible=format==='card'?[...zones,...photos]:photos;list.replaceChildren(group(label,visible));
+ const visible=format==='card'?[...zones,...photos]:photos;list.replaceChildren(group(label,format==='card'?[...zones.slice(0,6),...photos]:photos));
+ if(format==='card') ECCGallery.topics.forEach((topic,i)=>list.append(group(topic[idx===1?0:1],zones.slice(6+i*20,26+i*20))));
  // Hidden values allow older .ecc files to be restored.
  const legacy=group('Legacy',format==='sticker'?allThemes:themes);
  legacy.hidden=true;
@@ -127,7 +128,8 @@ function makeOrb(d,q,a){
  const [,,,,,cx,cy,diameter,accent,bg]=window.ECC_ZONES[a[9]];
  const size=diameter+(q.n>49?(a[9]===1?36:20):0), gold=accent;
  let s='<image width="856" height="539.8" preserveAspectRatio="xMidYMid slice" href="'+bg+'"/>';
- s+='<defs><linearGradient id="shade"><stop offset=".39" stop-color="#070605" stop-opacity="0"/><stop offset=".56" stop-color="#070605" stop-opacity=".42"/><stop offset="1" stop-color="#070605" stop-opacity=".26"/></linearGradient></defs><rect width="856" height="539.8" fill="url(#shade)"/><rect x="14" y="14" width="828" height="511.8" rx="23" stroke="'+gold+'" stroke-width="1.5" stroke-opacity=".78" fill="none"/><path d="M470 111H809M470 473H809" stroke="'+gold+'" stroke-width="2"/>';
+ s+='<defs><linearGradient id="shade"><stop offset=".39" stop-color="#070605" stop-opacity="0"/><stop offset=".56" stop-color="#070605" stop-opacity=".42"/><stop offset="1" stop-color="#070605" stop-opacity=".26"/></linearGradient></defs><rect width="856" height="539.8" fill="url(#shade)"/>';
+ if(a[9]>=ECCGallery.start)s+=ECCGallery.frame(a[9],size);else s+='<rect x="14" y="14" width="828" height="511.8" rx="23" stroke="'+gold+'" stroke-width="1.5" stroke-opacity=".78" fill="none"/><path d="M470 111H809M470 473H809" stroke="'+gold+'" stroke-width="2"/>';
  s+=textLine('ICE   /   OFFLINE',470,59,335,19,gold,16)+textLine('EMERGENCY CARD',469,96,335,32,'#fff',18);
  const rows=payload(d).split('\n').slice(1),height=348/Math.max(5,rows.length);
  rows.forEach((v,i)=>{
@@ -143,7 +145,14 @@ function makeOrb(d,q,a){
 
 function makeSvg(d,q){const a=theme(d),o=a[8]==='orb'?makeOrb(d,q,a):a[8]==='photo'?makePhoto(d,q,a):d.format==='sticker'?makeSticker(d,q,a):makeCard(d,q,a);return {...o,svg:`<svg xmlns="http://www.w3.org/2000/svg" width="${o.mmw}mm" height="${o.mmh}mm" viewBox="0 0 ${o.w} ${o.h}" role="img" aria-label="Emergency Card"><g font-family="${xml(font)}">${o.s}</g></svg>`};}
 function enable(ok){buttons.forEach(id=>$(id).disabled=!ok);}
-function render(){window.eccCodeHint();refreshStyles();last=null;enable(false);preview.replaceChildren();payloadNode.textContent='';const d=getData(),error=validate(d);if(ext)ext.refresh(d,error);const isDiecut=d.format==='sticker'&&['diecut','photo'].includes(theme(d)[8]);if(isDiecut)$('sticker-shape').disabled=true;const dh=$('diecut-hint');if(dh){dh.hidden=!isDiecut;dh.textContent=({hu:'A formavágott minta saját körvonallal és mérettel rendelkezik. A QR 40 mm; nyomtatás 100%-on.',en:'Die-cut artwork has its own outline and dimensions. QR 40 mm; print at 100%.',de:'Konturaufkleber mit eigener Form und Größe. QR 40 mm; bei 100 % drucken.','zh-CN':'异形贴纸采用独立轮廓和尺寸。二维码为 40 毫米；按 100% 打印。'})[lang()];}if(error){status.textContent='⚠ '+error;status.style.color='#aa2929';return false;}try{const text=payload(d),bytes=enc.encode(text).length;if(bytes>300)throw new Error(loc().max);const q=window.ECC_CODES.prepare(matrix(text),text,val('code-kind'),val('code-dot')),o=makeSvg(d,q);last={...o,q,text,d};preview.innerHTML=o.svg;preview.style.setProperty('--print-width',o.mmw+'mm');preview.style.setProperty('--print-height',o.mmh+'mm');document.querySelector('.preview-panel .hint').textContent=`${o.mmw} × ${o.mmh} mm • ${$('code-kind').selectedOptions[0].textContent} · ${o.codeMM||40} mm`;payloadNode.textContent=text;status.textContent=`${loc().ready} • ${bytes}/300 byte • ${q.n+'×'+(q.h||q.n)} • ${loc().local}`;status.style.color='#466054';enable(true);return true;}catch(err){status.textContent='⚠ '+(err.message==='capacity'?'A kiválasztott kódhoz túl hosszú vagy nem támogatott adat. / Data does not fit.':err.message===loc().max?err.message:loc().failure);status.style.color='#aa2929';return false;}}
+const syncGallery=ECCGallery.mount($('style'),false);
+function render(){window.ECCCounts.refresh(lang());window.eccCodeHint();refreshStyles();last=null;enable(false);preview.replaceChildren();payloadNode.textContent='';syncGallery();const d=getData(),error=validate(d);if(ext)ext.refresh(d,error);const isDiecut=d.format==='sticker'&&['diecut','photo'].includes(theme(d)[8]);if(isDiecut)$('sticker-shape').disabled=true;const dh=$('diecut-hint');if(dh){dh.hidden=!isDiecut;dh.textContent=({hu:'A formavágott minta saját körvonallal és mérettel rendelkezik. A QR 40 mm; nyomtatás 100%-on.',en:'Die-cut artwork has its own outline and dimensions. QR 40 mm; print at 100%.',de:'Konturaufkleber mit eigener Form und Größe. QR 40 mm; bei 100 % drucken.','zh-CN':'异形贴纸采用独立轮廓和尺寸。二维码为 40 毫米；按 100% 打印。'})[lang()];}if(error){status.textContent='⚠ '+error;status.style.color='#aa2929';return false;}const chosen=theme(d);
+if(chosen[8]==='orb'&&!window.ECC_ZONES[chosen[9]][9]){
+ status.textContent='…';
+ ECCGallery.load(ECCGallery.group(chosen[9])).then(()=>{if(val('style')===d.style)render()}).catch(()=>{if(val('style')===d.style)status.textContent='Kép betöltési hiba · Image unavailable'});
+ return false;
+}
+try{const text=payload(d),bytes=enc.encode(text).length;if(bytes>300)throw new Error(loc().max);const q=window.ECC_CODES.prepare(matrix(text),text,val('code-kind'),val('code-dot')),o=makeSvg(d,q);last={...o,q,text,d};preview.innerHTML=o.svg;preview.style.setProperty('--print-width',o.mmw+'mm');preview.style.setProperty('--print-height',o.mmh+'mm');document.querySelector('.preview-panel .hint').textContent=`${o.mmw} × ${o.mmh} mm • ${$('code-kind').selectedOptions[0].textContent} · ${o.codeMM||40} mm`;payloadNode.textContent=text;status.textContent=`${loc().ready} • ${bytes}/300 byte • ${q.n+'×'+(q.h||q.n)} • ${loc().local}`;status.style.color='#466054';enable(true);return true;}catch(err){status.textContent='⚠ '+(err.message==='capacity'?'A kiválasztott kódhoz túl hosszú vagy nem támogatott adat. / Data does not fit.':err.message===loc().max?err.message:loc().failure);status.style.color='#aa2929';return false;}}
 function download(name,blob){if(!blob)throw new Error(loc().failure);const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);}
 function crc32(data){let crc=0xffffffff;for(const b of data){crc^=b;for(let i=0;i<8;i++)crc=(crc>>>1)^((crc&1)?0xedb88320:0);}return (crc^0xffffffff)>>>0;}
 async function dpi600(blob){const src=new Uint8Array(await blob.arrayBuffer()),view=new DataView(src.buffer),chunk=new Uint8Array(21),cv=new DataView(chunk.buffer);cv.setUint32(0,9);chunk.set([112,72,89,115],4);cv.setUint32(8,23622);cv.setUint32(12,23622);chunk[16]=1;cv.setUint32(17,crc32(chunk.subarray(4,17)));const parts=[src.subarray(0,8)];let p=8;while(p<src.length){const end=p+12+view.getUint32(p);const tag=String.fromCharCode(...src.subarray(p+4,p+8));if(tag!=='pHYs')parts.push(src.subarray(p,end));if(tag==='IHDR')parts.push(chunk);p=end;}return new Blob(parts,{type:'image/png'});}

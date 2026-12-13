@@ -1,4 +1,4 @@
-<!doctype html><html lang="hu"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Zónaőr • ICE</title><style>body{background:#161410;color:#ffcf77;font:16px system-ui;max-width:1220px;margin:4vh auto;padding:2vw}main{display:grid;grid-template-columns:310px 1fr;gap:3vw}article{align-self:center}svg{width:100%;height:auto}input,select,button{box-sizing:border-box;font:inherit;width:100%;padding:9px;margin:5px 0 11px;border-radius:6px;border:none}button{background:#ffbf56;font-weight:bold}p{color:#fff7e2;line-height:1.55}@media(max-width:740px){main{display:flex;flex-direction:column-reverse}}@media print{body,main,article,svg{display:block;width:85.6mm;height:53.98mm;padding:0;margin:0}aside,h1,p{display:none}}</style><h1>Zónaőr · ICE</h1><main><aside><label>A kártya nyelve<select><option value="0">Magyar</option><option value="1">Русский</option></select></label><label>QR-kód formája<select id="form"><option value="bullseye">Kerek szemek</option><option value="rim">Fekete perem</option><option value="disk">Kerek háttér</option><option value="square">Hagyományos</option></select></label><label>Helyszín<select id="scene"></select></label><section></section><output></output><button>SVG letöltése</button></aside><article></article></main><p>A nyelvváltás a feliratokat és a mintaadatokat fordítja le. A saját adataidat az általad beírt formában őrzi meg. A kód a jobb oldali adatokat tartalmazza. Bárki elolvashatja őket. Nyomtasd 100%-os méretben, és ellenőrizd a nyomatot telefonnal.</p><script src="assets/zone-qr.js"></script><script src="assets/codes.js"></script><script src="assets/zones.js"></script><script>
+<!doctype html><html lang="hu"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Fotókártyák • ICE</title><style>body{background:#161410;color:#ffcf77;font:16px system-ui;max-width:1220px;margin:4vh auto;padding:2vw}main{display:grid;grid-template-columns:310px 1fr;gap:3vw}article{align-self:center}svg{width:100%;height:auto}input,select,button{box-sizing:border-box;font:inherit;width:100%;padding:9px;margin:5px 0 11px;border-radius:6px;border:none}button{background:#ffbf56;font-weight:bold}p{color:#fff7e2;line-height:1.55}@media(max-width:740px){main{display:flex;flex-direction:column-reverse}}@media print{body,main,article,svg{display:block;width:85.6mm;height:53.98mm;padding:0;margin:0}aside,h1,p{display:none}}</style><h1>Fotókártyák · ICE</h1><main><aside><label>A kártya nyelve<select><option value="0">Magyar</option><option value="1">Русский</option></select></label><label>QR-kód formája<select id="form"><option value="bullseye">Kerek szemek</option><option value="rim">Fekete perem</option><option value="disk">Kerek háttér</option><option value="square">Hagyományos</option></select></label><label>Helyszín<select id="scene"></select></label><section></section><output></output><button>SVG letöltése</button></aside><article></article></main><p>A nyelvváltás a feliratokat és a mintaadatokat fordítja le. A saját adataidat az általad beírt formában őrzi meg. A kód a jobb oldali adatokat tartalmazza. Bárki elolvashatja őket. Nyomtasd 100%-os méretben, és ellenőrizd a nyomatot telefonnal.</p><script src="assets/zone-qr.js"></script><script src="assets/codes.js"></script><script src="assets/zones.js"></script><script src="assets/counts.js"></script><script src="assets/gallery.js"></script><script>
 const fields=[["Név","Születési idő","Vészhelyzeti kapcsolat","Telefonszám","Allergia"],["Имя","Дата рождения","Контакт для связи","Телефон","Аллергия"]],values=[["Teszt Elek","1990. 04. 12.","Minta Anna","+36 00 000 0000","Nincs megadva"],["Элек Тест","12.04.1990","Анна Минта","+36 00 000 0000","Нет данных"]];
 function card(s,ru,type,index=1,demo=false){
  const [,,,,,cx,cy,diameter,accent,bg]=window.ECC_ZONES[index];
@@ -22,8 +22,8 @@ function card(s,ru,type,index=1,demo=false){
  <image width="856" height="539.8" preserveAspectRatio="xMidYMid slice" xlink:href="${bg}"/>
  <defs><linearGradient id="shade"><stop offset=".39" stop-color="#070605" stop-opacity="0"/><stop offset=".56" stop-color="#070605" stop-opacity=".42"/><stop offset="1" stop-color="#070605" stop-opacity=".26"/></linearGradient></defs>
  <rect width="856" height="539.8" fill="url(#shade)"/>
- <rect x="14" y="14" width="828" height="511.8" rx="23" stroke="${gold}" stroke-width="1.5" stroke-opacity=".78" fill="none"/>
- <path d="M470 111H809M470 473H809" stroke="${gold}" stroke-width="2"/>
+${index>=ECCGallery.start?ECCGallery.frame(index,diameter+(n>49?20:0)):` <rect x="14" y="14" width="828" height="511.8" rx="23" stroke="${gold}" stroke-width="1.5" stroke-opacity=".78" fill="none"/>
+ <path d="M470 111H809M470 473H809" stroke="${gold}" stroke-width="2"/>`}
  ${label(470,59,demo?(ru?'ICE   /   ОБРАЗЕЦ':'ICE   /   MINTA'):(ru?'ICE   /   ОФЛАЙН':'ICE   /   OFFLINE'),18,gold,3)}
  ${label(468,96,ru?'КАРТА ПОМОЩИ':'VÉSZKÁRTYA',ru?31:36,white,1)}
  ${body}
@@ -36,12 +36,18 @@ function payload(lang,v){return v.flatMap((x,i)=>x.trim()?[fields[lang][i],x.tri
 (function ui(){
  const sel=document.querySelector('select'),box=document.querySelector('section'),out=document.querySelector('output'),view=document.querySelector('article'),save=document.querySelector('button')
  const inputs=fields[0].map((t,i)=>{let l=document.createElement('label'),a=document.createElement('input');l.append(t,a);a.maxLength=24;a.value=values[0][i];a.oninput=update;box.append(l);return a})
- const scene=document.getElementById('scene');window.ECC_ZONES.forEach((v,i)=>scene.add(new Option(v[1],i)));scene.value='1';scene.onchange=update;let old=0
+ const scene=document.getElementById('scene');window.ECC_ZONES.forEach((v,i)=>scene.add(new Option(v[1],i)));scene.value='1';scene.onchange=update;const syncGallery=ECCGallery.mount(scene,true);let old=0
  function update(){
  const lang=+sel.value
  inputs.forEach((a,i)=>{a.parentNode.firstChild.nodeValue=fields[lang][i];if(lang!==old&&a.value===values[old][i])a.value=values[lang][i]})
- old=lang
+ old=lang;ECCCounts.count(inputs[3],"phone",lang?"ru":"hu");syncGallery()
  const s=payload(lang,inputs.map(a=>a.value));save.disabled=true;view.replaceChildren()
+ const chosen=+scene.value
+ if(!window.ECC_ZONES[chosen][9]){
+  out.textContent='…'
+  ECCGallery.load(ECCGallery.group(chosen)).then(()=>{if(+scene.value===chosen)update()}).catch(()=>{if(+scene.value===chosen)out.textContent='Kép nem elérhető / Нет изображения'})
+  return
+ }
  try{const svg=card(s,lang,document.getElementById('form').value,+scene.value);view.innerHTML=svg;out.textContent=new TextEncoder().encode(s).length+' / 245 bájt';save.disabled=false
  save.onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}));a.download=window.ECC_ZONES[scene.value][0]+(lang?'-RU.svg':'-HU.svg');a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
  }catch(e){out.textContent=s?e.message:'Legalább egy adatot adj meg.'}
