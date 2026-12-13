@@ -42,6 +42,9 @@ const clean=s=>String(s).normalize('NFC').replace(/[\x00-\x1f\x7f-\x9f]/g,' ').r
 const val=id=>$(id).value.trim();
 let last=null;
 const allThemes=themes.concat(stickers?stickers.themes:[],collection?collection.themes:[],extreme?extreme.themes:[],diecut?diecut.themes:[]);
+// Retired header-icon layouts are kept only to restore saved .ecc projects.
+const activeStickers=themes.concat(diecut?diecut.themes:[]);
+const retiredStickers=allThemes.filter(a=>!activeStickers.includes(a));
 const styleChoices=format=>format==='sticker'?allThemes:themes;
 function isStyleAllowed(format,value){return ['card','sticker'].includes(format)&&styleChoices(format).some(a=>a[0]===value);}
 let styleContext='';
@@ -50,19 +53,26 @@ function refreshStyles(force=false){
  if(!force&&styleContext===key)return;styleContext=key;
  const list=$('style');
  function group(label,rows){const g=document.createElement('optgroup');g.label=label;for(const a of rows)g.append(new Option(a[idx],a[0]));return g;}
- const common=['Alap arculatok','Core designs','Basisdesigns','基础样式'][idx-1],additional=['Új matricastílusok','New sticker designs','Neue Aufkleberdesigns','新增贴纸样式'][idx-1];
- list.replaceChildren(group(common,themes));if(format==='sticker'&&diecut)for(const g of diecut.groups)list.prepend(group(g.labels[idx-1],g.themes));if(format==='sticker'&&stickers)list.append(group(additional,stickers.themes));if(format==='sticker'&&collection)for(const g of collection.groups)list.append(group(g.labels[idx-1],g.themes));if(format==='sticker'&&extreme)for(const g of extreme.groups)list.append(group(g.labels[idx-1],g.themes));
+ const common=['Alap arculatok','Core designs','Basisdesigns','基础样式'][idx-1];
+ list.replaceChildren(group(common,themes));if(format==='sticker'&&diecut)for(const g of diecut.groups)list.prepend(group(g.labels[idx-1],g.themes));
+// Retain option values for programmatic restore, never offer them as new styles.
+ if(format==='sticker'&&retiredStickers.length){
+  const legacy=group('Legacy',retiredStickers);
+  legacy.hidden=true;
+  for(const option of legacy.children)option.hidden=true;
+  list.append(legacy);
+ }
  list.value=isStyleAllowed(format,selected)?selected:'classic';
- const hint=$('sticker-style-hint');if(hint){hint.hidden=format!=='sticker';hint.textContent=allThemes.length+' '+['matricastílus, témakörök szerint csoportosítva. Minden QR 40 mm-es.','sticker designs grouped by theme. Every QR is 40 mm.','Aufkleberdesigns in Themengruppen. Jeder QR ist 40 mm groß.','种贴纸样式，按主题分类，二维码均为 40 毫米。'][idx-1];}refreshStickerSearch();
+ const hint=$('sticker-style-hint');if(hint){hint.hidden=format!=='sticker';hint.textContent=activeStickers.length+' '+['matricastílus, témakörök szerint csoportosítva. Minden QR 40 mm-es.','sticker designs grouped by theme. Every QR is 40 mm.','Aufkleberdesigns in Themengruppen. Jeder QR ist 40 mm groß.','种贴纸样式，按主题分类，二维码均为 40 毫米。'][idx-1];}refreshStickerSearch();
 }
 
 // Search is a navigation aid only. The canonical selector always retains all
 // IDs, including during .ecc restore. No search data is stored or transmitted.
 const searchText={
-hu:['Keresés a matricák között','pl. kacsa, neon, rock, motoros','Válassz a találatokból','találat','Nincs találat'],
-en:['Search sticker designs','e.g. duck, neon, rock, motorcycle','Choose a match','matches','No matches'],
-de:['Aufkleber suchen','z. B. Ente, Neon, Rock, Motorrad','Treffer auswählen','Treffer','Keine Treffer'],
-'zh-CN':['搜索贴纸样式','例如：鸭子、霓虹、摇滚、摩托','选择搜索结果','个结果','无结果']
+hu:['Keresés a matricák között','pl. kacsa, robot, motoros','Válassz a találatokból','találat','Nincs találat'],
+en:['Search sticker designs','e.g. duck, robot, motorcycle','Choose a match','matches','No matches'],
+de:['Aufkleber suchen','z. B. Ente, Roboter, Motorrad','Treffer auswählen','Treffer','Keine Treffer'],
+'zh-CN':['搜索贴纸样式','例如：鸭子、机器人、摩托','选择搜索结果','个结果','无结果']
 };
 const searchNorm=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
 function refreshStickerSearch(){
@@ -73,7 +83,7 @@ function refreshStickerSearch(){
  if(!visible)return;
  const query=searchNorm(input.value);if(!query)return;
  const tokens=query.split(/\s+/),byId=new Map(allThemes.map(a=>[a[0],a]));
- const results=Array.from($('style').options).filter(o=>{const a=byId.get(o.value),label=o.parentElement.label||'';const hay=searchNorm([label,o.textContent,...(a?a.slice(0,5):[])].join(' '));return tokens.every(t=>hay.includes(t));});
+ const results=Array.from($('style').options).filter(o=>{if(o.hidden)return false;const a=byId.get(o.value),label=o.parentElement.label||'';const hay=searchNorm([label,o.textContent,...(a?a.slice(0,5):[])].join(' '));return tokens.every(t=>hay.includes(t));});
  for(const o of results)out.append(new Option(o.textContent,o.value));
  out.disabled=!results.length;msg.textContent=results.length?results.length+' '+strings[3]:strings[4];
 }
