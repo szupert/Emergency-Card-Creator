@@ -127,7 +127,7 @@ function makeOrb(d,q,a){
  const [,,,,,cx,cy,diameter,accent,bg]=window.ECC_ZONES[a[9]];
  const size=diameter+(q.n>49?(a[9]===1?36:20):0), gold=accent;
  let s='<image width="856" height="539.8" preserveAspectRatio="xMidYMid slice" href="'+bg+'"/>';
- s+='<rect x="14" y="14" width="828" height="511.8" rx="23" stroke="'+gold+'" stroke-width="1.5" stroke-opacity=".78" fill="none"/><path d="M470 111H809M470 473H809" stroke="'+gold+'" stroke-width="2"/>';
+ s+='<defs><linearGradient id="shade"><stop offset=".39" stop-color="#070605" stop-opacity="0"/><stop offset=".56" stop-color="#070605" stop-opacity=".42"/><stop offset="1" stop-color="#070605" stop-opacity=".26"/></linearGradient></defs><rect width="856" height="539.8" fill="url(#shade)"/><rect x="14" y="14" width="828" height="511.8" rx="23" stroke="'+gold+'" stroke-width="1.5" stroke-opacity=".78" fill="none"/><path d="M470 111H809M470 473H809" stroke="'+gold+'" stroke-width="2"/>';
  s+=textLine('ICE   /   OFFLINE',470,59,335,19,gold,16)+textLine('EMERGENCY CARD',469,96,335,32,'#fff',18);
  const rows=payload(d).split('\n').slice(1),height=348/Math.max(5,rows.length);
  rows.forEach((v,i)=>{
@@ -136,6 +136,7 @@ function makeOrb(d,q,a){
  else s+=textLine(v,470,y+height*.74,336,Math.min(20,height*.75),'white',13)
  });
  s+=textLine('Powered by Kisstontour',470,504,335,15,'#eadcc3',13);
+ s=s.replaceAll("<text ",'<text paint-order="stroke" stroke="#0a0c11" stroke-linejoin="round" stroke-width="2.7" stroke-opacity=".85" ');
  s+=qrSvg(q,cx-size/2,cy-size/2,size);
  return {w:856,h:539.8,mmw:85.6,mmh:53.98,codeMM:size/10,s}
 }

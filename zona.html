@@ -10,7 +10,7 @@ function card(s,ru,type,index=1,demo=false){
  const n=q.getModuleCount();let path=''
  for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))path+='M'+(c+4)+' '+(r+4)+'h1v1h-1z'
  const gold=accent,white='#fffaf1'
- const label=(x,y,t,sz,fill,spacing=0,anchor='start')=>'<text x="'+x+'" y="'+y+'" font-size="'+sz+'" letter-spacing="'+spacing+'" font-weight="700" fill="'+fill+'" text-anchor="'+anchor+'">'+esc(t)+'</text>'
+ const label=(x,y,t,sz,fill,spacing=0,anchor='start')=>'<text paint-order="stroke" stroke="#0a0c11" stroke-linejoin="round" stroke-width="2.7" stroke-opacity=".85" x="'+x+'" y="'+y+'" font-size="'+sz+'" letter-spacing="'+spacing+'" font-weight="700" fill="'+fill+'" text-anchor="'+anchor+'">'+esc(t)+'</text>'
  let body=''
  for(let i=0;i<lines.length;i+=2){
  let y=141+i*35.5
@@ -20,7 +20,7 @@ function card(s,ru,type,index=1,demo=false){
  }
  return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="85.60mm" height="53.98mm" viewBox="0 0 856 539.8" font-family="Arial, sans-serif">
  <image width="856" height="539.8" preserveAspectRatio="xMidYMid slice" xlink:href="${bg}"/>
- <defs><linearGradient id="shade"><stop offset=".39" stop-color="#070605" stop-opacity="0"/><stop offset=".64" stop-color="#070605" stop-opacity=".47"/><stop offset="1" stop-color="#070605" stop-opacity=".15"/></linearGradient></defs>
+ <defs><linearGradient id="shade"><stop offset=".39" stop-color="#070605" stop-opacity="0"/><stop offset=".56" stop-color="#070605" stop-opacity=".42"/><stop offset="1" stop-color="#070605" stop-opacity=".26"/></linearGradient></defs>
  <rect width="856" height="539.8" fill="url(#shade)"/>
  <rect x="14" y="14" width="828" height="511.8" rx="23" stroke="${gold}" stroke-width="1.5" stroke-opacity=".78" fill="none"/>
  <path d="M470 111H809M470 473H809" stroke="${gold}" stroke-width="2"/>
