@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.6 — 2026-12-13
+- 100 additional original vector sticker motifs in ten translated thematic groups; 140 sticker styles and 20 unchanged wallet-card styles.
+- Game-inspired, tactical, service, cartoon, motorcycle, animal, sport, icon and premium designs; no imported official artwork or badges.
+- Four shapes, local background, 40 mm QR and existing .ecc schema retained.
+- 400/400 full-image QR decodes; previous 80 sticker combinations, browser and NFC profile regression PASS.
+- Physical printing, phone scanning and hardware NFC validation pending.
+
 ## v1.5 — 2026-12-13
 - 20 new sticker-only original SVG styles inspired by international emergency-label use cases; 40 sticker styles in total, 20 wallet-card styles unchanged.
 - Four shape choices, recommended shape per new design, local background and protected QR/text contrast; 40 mm QR unchanged.

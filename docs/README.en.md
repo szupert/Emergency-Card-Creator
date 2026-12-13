@@ -45,3 +45,6 @@ Open [tags.html](../tags.html) from the header. Seven nominal blank sizes, owner
 
 ## v1.5: 20 additional sticker designs
 Select Appearance → Sticker → New sticker designs. There are now 40 sticker styles and 20 unchanged wallet-card styles. The 20 new designs work with four shapes, locally processed custom backgrounds, and a 40 mm QR area. Existing .ecc format retained. 80/80 new combinations passed digital QR read-back; physical printing and phone verification are pending. [Design research](STICKERS.md) · [QA](TEST_RESULTS_V1.5.md).
+
+## v1.6: 100 additional thematic stickers
+140 sticker styles in total, grouped into game-inspired, military, service, cartoon, motorcycle, animal, travel, icon and premium collections. Original unofficial vector motifs, four shapes, 40 mm QR; wallet-card and NFC engines unchanged. 400/400 new full-image digital QR read-back tests passed. Physical validation pending. [QA](TEST_RESULTS_V1.6.md).

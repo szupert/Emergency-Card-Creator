@@ -14,7 +14,7 @@ with sync_playwright() as p:
  page.on('pageerror',lambda e: errors.append(str(e)));page.on('request',lambda r: requests.append(r.url))
  html=(root/'index.html').read_text()
  html=html.replace('<link rel="stylesheet" href="assets/style.css">','<style>'+(root/'assets/style.css').read_text()+'</style>')
- for name in ['qrcode.min.js','i18n.js','nfc.js','nfc-ui.js','extensions.js','sticker-templates.js','app.js','project-tools.js']:
+ for name in ['qrcode.min.js','i18n.js','nfc.js','nfc-ui.js','extensions.js','sticker-templates.js','sticker-collection.js','app.js','project-tools.js']:
   html=html.replace('<script src="assets/'+name+'"></script>','<script>'+(root/'assets'/name).read_text()+'</script>')
  page.set_content(html);assert page.locator('#pngBtn').is_disabled();page.locator('#demoBtn').click();page.wait_for_selector('#card-preview svg')
  assert page.locator('#locale').input_value()=='hu'

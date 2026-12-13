@@ -1,6 +1,6 @@
 # START HERE — Emergency Card Creator
 
-Repo: `szupert/Emergency-Card-Creator` · v1.5 / 2026-12-13. v1.1 alap: `a496973a54b8`.
+Repo: `szupert/Emergency-Card-Creator` · v1.6 / 2026-12-13. v1.1 alap: `a496973a54b8`.
 
 ## Lezárt alapelvek
 Ingyenes, statikus, offline generátor. Nincs regisztráció, adatküldés, tracker. HU alapnyelv, EN, DE, zh-CN. Nyomtatott QR = olvasható többsoros szöveg, online URL nélkül. M  hibajavítás, 40 mm QR védősávval, 300 UTF-8 byte felső határ. Nincs logó a kódban, nincs néma csonkolás. Valós egészségügyi adatok és más személy kártyája nem kerülhet a publikus GitHubra. Csak a korábbi Kisstontour saját illusztráció megengedett. A felhasználó által kitöltött adatok önbevallásként kezelendők.
@@ -36,3 +36,8 @@ A GitHub-publikáció és a digitális tesztek nem fizikai vagy orvostechnikai m
 - `assets/app.js`: formátumtól függő stíluslista, külön renderadapter; meglévő kártya- és régi matrica-renderelők érintetlenek. `project-tools.js`: új, matrica-specifikus stílus visszatöltése a formátum előzetes beállításával; nincs új .ecc schema. A QR- és NFC-motor, az i18n forrás, a biléta és a régi háttérkezelő változatlan.
 - Célzott globális inspiráció és méretek: `STICKERS.md`. Digitális tesztek: `TEST_RESULTS_V1.5.md`: 80/80 új alak-stílus QR és teljes matrica; teljes korábbi Chromium regresszió, 48 NFC profil PASS. Fizikai tesztek továbbra is nyitottak. Katalógus a felhasználónak helyi, fiktív adatokkal, nem személyes példa a repóban.
 - Következő: a kiválasztott NTAG216/ACR122U writer prototípus és fizikai read-back (valós hardveren); kinyomtatott kártya és matrica beolvasása külön készülékeken. Az új stílusok miatt a hardver nem változik. Kérdés nélkül ne módosítsd a működő renderelőket.
+
+## v1.6 checkpoint — 100 új motívum
+- `assets/sticker-collection.js`: 100 új eredeti vektormotívum 10 témacsoportban, összesen 140 matrica, 20 bankkártya. Mind a négy forma, saját háttér és négy nyelv. Nem hivatalos játék- vagy szolgálati grafika. A QR/NFC motor, a biléta és a korábbi renderelők változatlanok.
+- PASS: 400/400 teljes matricaképből QR-visszaolvasás (100 × 4), 80/80 korábbi v1.5 kombináció, teljes böngészős alapregresszió, 48 NFC exportprofil, SVG/PNG 600 DPI és .ecc visszatöltés. Lásd `TEST_RESULTS_V1.6.md`.
+- Az első hosszú teszt a futtatási időkorlátba ütközött; három kisebb csoportban befejezve. A fizikai QR/nyomtatás és NFC-írás nem igazolt. Következő: a kiválasztott ACR122U + NTAG216 writer, valódi read-back.

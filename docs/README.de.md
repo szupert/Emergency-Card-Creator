@@ -44,3 +44,6 @@ Lokaler Import/Export bearbeitbarer `.ecc`-Dateien (unverschlüsselt; privat auf
 
 ## v1.5: 20 zusätzliche Aufkleberdesigns
 Unter Gestaltung → Aufkleber → Neue Aufkleberdesigns stehen jetzt insgesamt 40 Aufkleberdesigns zur Verfügung. 20 Kartendesigns bleiben unverändert. Die neuen Vorlagen unterstützen vier Formen, lokale Hintergrundbilder und einen 40-mm-QR-Bereich. .ecc bleibt kompatibel. 80/80 Kombinationen digital ausgelesen; physische Druck- und Handytests stehen aus. [Recherche](STICKERS.md) · [QA](TEST_RESULTS_V1.5.md).
+
+## v1.6: 100 zusätzliche thematische Aufkleber
+Insgesamt 140 Aufkleberdesigns in Themengruppen: Spiele, Militär, Dienst, Cartoon, Motorrad, Tiere, Reisen, Symbole und Premium. Eigene inoffizielle Vektormotive, vier Formen, 40-mm-QR. Karten- und NFC-Funktionen unverändert. 400/400 digitale QR-Tests bestanden; physische Tests stehen aus. [QA](TEST_RESULTS_V1.6.md).

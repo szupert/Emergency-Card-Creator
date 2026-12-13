@@ -14,7 +14,7 @@
 - Bankkártyaméretű (**85,60 × 53,98 mm**) vészhelyzeti kártyák készítése.
 - A QR-kód **több soros, olvasható szöveget** tartalmaz, **nem webcímet**.
 - Helyben futó, külön szerver és regisztráció nélküli generátor.
-- 20 bankkártya- és 40 matricaváltozat, 40 × 40 mm-es QR-kóddal.
+- 20 bankkártya- és 140 matricaváltozat, 40 × 40 mm-es QR-kóddal.
 - SVG, 600 DPI PNG, csak QR PNG, TXT export és 1:1 méretű nyomtatás.
 - 10 további vészadatmező, külön QR/NFC kapcsolók, saját helyi háttérkép, négy matricaforma és 1080 × 1920 telefonháttér.
 - NFC-programozási export: NDEF, Type 2 TLV, HEX és íróprogram JSON; NTAG213/215/216 pontos kapacitásfigyeléssel. Az USB-s fizikai írás külön fejlesztés.
@@ -25,7 +25,11 @@
 - A4-es többpéldányos nyomtatás vágásjelekkel, külön elő-/hátlap és nagybetűs QR-adatlap.
 
 
-## Új v1.5 — 20 további matricastílus
+## Új v1.6 — 100 tematikus matrica
+
+A Matrica kivitelben 10 új témacsoport, csoportonként 10 saját vektormotívum: játékok (STALKER, Metro 2033, Most Wanted, Fallout, Cyberpunk stb.), katonai/taktikai, rendőr/mentés, vicces/rajzfilmes, motoros/stunt, állatok, utazás/sport, ikonok és prémium/geometria. A játék- és szolgálati témák saját, nem hivatalos grafikák; a rajzfilmes szivacs eredeti figura. Összesen 140 matrica, négy forma, 40 mm QR. A bankkártyák 20 arculata és a 48 NFC exportprofil változatlan. [Tesztjegyzőkönyv](docs/TEST_RESULTS_V1.6.md).
+
+## v1.5 — 20 további matricastílus
 
 A **Megjelenés → Kivitel: Matrica → Új matricastílusok** csoportban 20 új, felhasználáshoz tervezett arculat (sisak, motoros, kerékpár, túrázás, vízi/repülősport, autó, munkavédelem, utazás, egészségügyi figyelmeztetés, fekete-fehér gravír). Összesen 40 matricastílus, négy alak (65 mm kör, 60 × 60, 70 × 45 és 80 × 80 mm), saját háttérkép, 40 mm QR. A bankkártyák 20 arculata és az NFC-export változatlan. Az új arculatok .ecc projektbe menthetők. [Nemzetközi inspiráció és gyártási korlátok](docs/STICKERS.md) · [v1.5 QA](docs/TEST_RESULTS_V1.5.md).
 
@@ -43,7 +47,7 @@ A két generátor 48 választható NFC/HF RFID **exportprofilt** kezel (NTAG, Ul
 4. Generáld le, majd töltsd le SVG/PNG formátumban vagy nyomtasd ki 100%-os méretben.
 5. A QR-kódot ellenőrizd egy másik telefonnal, kikapcsolt internetkapcsolat mellett.
 
-Az összes szükséges statikus összetevő helyben található: `index.html`, `assets/app.js`, `assets/i18n.js`, `assets/style.css`, `assets/qrcode.min.js`, `assets/nfc.js`, `assets/extensions.js`, `assets/project-tools.js`, `assets/sticker-templates.js`, `assets/nfc-ui.js`.
+Az összes szükséges statikus összetevő helyben található: `index.html`, `assets/app.js`, `assets/i18n.js`, `assets/style.css`, `assets/qrcode.min.js`, `assets/nfc.js`, `assets/extensions.js`, `assets/project-tools.js`, `assets/sticker-templates.js`, `assets/sticker-collection.js`, `assets/nfc-ui.js`.
 
 ## Adatvédelem és biztonság
 
@@ -54,6 +58,8 @@ A QR-kódban található adatok **bárki számára kiolvashatók**, így a TAJ �
 A GitHubon csak a tulajdonos **Kisstontour** motoros mintakártyája szerepel: `examples/Kisstontour_own_card.svg` (a korábban nyilvánosan megadott UPM-831 rendszámmal). A látványterven lévő QR nem ellenőrzött, éles vészhelyzeti QR-kód. Valódi más személy egészségügyi adatait nem tároljuk a nyilvános repositoryban.
 
 ## Fejlesztői dokumentáció
+
+- [v1.6 matrica tesztjegyzőkönyv](docs/TEST_RESULTS_V1.6.md)
 
 - [v1.5 matrica tesztjegyzőkönyv](docs/TEST_RESULTS_V1.5.md)
 - [Matricák és nemzetközi inspiráció](docs/STICKERS.md)
@@ -82,8 +88,9 @@ node tests/nfc-profiles.test.js
 python test_browser.py
 python tests/test_tags.py
 python tests/test_stickers.py
+python tests/test_collection.py
 ```
 
-**Projektállapot:** v1.5 — 20 bankkártya, 40 matricastílus, 7 bilétaméret, 48 NFC exportprofil. 80/80 új matricaalak-stílus és korábbi digitális regresszió PASS. Fizikai NFC-írás, gravír, nyomtatás, készülékes QR és Pages még nem igazolt.
+**Projektállapot:** v1.6 — 20 bankkártya, 140 matricastílus, 7 bilétaméret, 48 NFC exportprofil. 400/400 új alak-stílus és korábbi regresszió PASS. Fizikai NFC-írás, nyomtatás, készülékes QR, gravír és Pages még nem igazolt.
 
 **Licenc:** a QRCode.js MIT-licencű; a saját projekt forráskódjához még nincs kiválasztott nyílt forrású licenc.
