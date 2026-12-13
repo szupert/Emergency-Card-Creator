@@ -82,7 +82,7 @@ first.addEventListener('change',()=>manual=true);
 $('ext-ice1').addEventListener('input',()=>{if(basic()&&!manual)first.checked=!!$('ext-ice1').value.trim()});
 for(const id of ['demoBtn','clearBtn'])$(id).addEventListener('click',()=>manual=false);
 $('demoBtn').addEventListener('click',e=>{
-  if(['name','dob','taj','blood','allergy','nfc-url','backWarning','scanText'].some(id=>$(id).value)||[...document.querySelectorAll('#extra-panel input:not([type=checkbox]),#ext-ice1,.back-links input')].some(i=>i.value)||ECC_EXT.getArtwork()){
+  if(['name','dob','taj','blood','allergy','nfc-url','backWarning','scanText'].some(id=>$(id).value)||[...document.querySelectorAll('#extra-panel input:not([type=checkbox]),#ext-ice1,.back-links input')].some(i=>i.value)||ECC_EXT.getArtwork()||ECCLayout.hasContent()){
     if(!confirm(tr('A minta lecseréli a kitöltött adatokat. Folytatod?','Replace your entries with example data?','Eingaben durch Beispieldaten ersetzen?','用示例替换当前内容？')))e.stopImmediatePropagation();
   }
 },true);

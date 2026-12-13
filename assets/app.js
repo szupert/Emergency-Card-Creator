@@ -91,9 +91,9 @@ function getData(){return {name:clean(val('name')),dob:val('dob'),taj:val('taj')
 function validate(d){const m=t();if(!d.name)return m.required||'A név kötelező.';const date=new Date(d.dob+'T00:00:00Z');if(!/^\d{4}-\d{2}-\d{2}$/.test(d.dob)||!Number.isFinite(date.getTime())||date.toISOString().slice(0,10)!==d.dob||date>new Date())return m.badDate||'Érvénytelen dátum.';if(d.taj&&!/^\d{9}$/.test(d.taj))return m.badTaj||'A TAJ 9 számjegy.';if(!/^[A-Z]{2}$/.test(d.country))return m.badCountry||'Kétbetűs országkód szükséges.';return '';}
 function payload(d){const l=t().payloadLabels||loc().short;const values=ext?ext.coreValues(d,'qr'):[d.name,d.dob,d.taj,d.blood,d.allergy,d.country];return ['EMERGENCY CARD',...values.flatMap((v,i)=>v?[l[i]+': '+v]:[]),...(ext?ext.lines('qr'):[])].join('\n');}
 function matrix(text){qroot.innerHTML='';const q=new QRCode(qroot,{text,width:400,height:400,correctLevel:QRCode.CorrectLevel.M})._oQRCode;return {n:q.getModuleCount(),isDark:(r,c)=>q.isDark(r,c)};}
-function qrSvg(q,x,y,size){return window.ECC_CODES.svg(q,x,y,size)}
-function sizeFor(text,maxWidth,initial,min=18){for(let z=initial;z>=min;z--){measure.font=`700 ${z}px ${font}`;if(measure.measureText(text).width<=maxWidth)return z;}return 0;}
-function textLine(text,x,y,maxWidth,initial,color,min=18,anchor='start'){let s=sizeFor(text,maxWidth,initial,min);if(!s){text=loc().see;s=sizeFor(text,maxWidth,initial,min)||min;}return `<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="${s}" font-weight="700" fill="${color}">${xml(text)}</text>`;}
+function qrSvg(q,x,y,size){return ECCLayout.qr(q,x,y,size,window.ECC_CODES.svg)}
+let editing=false;function sizeFor(text,maxWidth,initial,min=18){for(let z=initial;z>=min;z--){measure.font=`700 ${z}px ${editing?ECCLayout.font('front'):font}`;if(measure.measureText(text).width<=maxWidth)return z;}return 0;}
+function textLine(text,x,y,maxWidth,initial,color,min=18,anchor='start'){if(editing){[x,y,initial]=ECCLayout.text(x,y,maxWidth,initial,anchor);min=Math.min(initial,min)}let s=sizeFor(text,maxWidth,initial,min);if(!s){text=loc().see;s=sizeFor(text,maxWidth,initial,min)||min;}return `<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="${s}" font-weight="700" fill="${color}">${xml(text)}</text>`;}
 function theme(d){return styleChoices(d.format).find(a=>a[0]===d.style)||themes[0];}
 function decorate(w,h,a,shape){const bg=a[5],fg=a[6],c=a[7],m=a[8],circle=shape==='circle';let s=circle?`<circle cx="${w/2}" cy="${h/2}" r="${w/2-2}" fill="${bg}" stroke="${c}" stroke-width="4"/>`:`<rect x="2" y="2" width="${w-4}" height="${h-4}" rx="${shape==='card'?32:26}" fill="${bg}" stroke="${c}" stroke-width="4"/>`;
 if(circle){s+=`<circle cx="${w/2}" cy="${h/2}" r="${w/2-13}" fill="none" stroke="${c}" stroke-width="${m==='double'?5:2}"/>`;return s;}
@@ -127,9 +127,9 @@ function makePhoto(d,q,a){
 function makeOrb(d,q,a){
  const [,,,,,cx,cy,diameter,accent,bg]=window.ECC_ZONES[a[9]];
  const size=diameter+(q.n>49?(a[9]===1?36:20):0), gold=accent;
- let s='<image width="856" height="539.8" preserveAspectRatio="xMidYMid slice" href="'+bg+'"/>';
+ let s='<image width="856" height="539.8" preserveAspectRatio="xMidYMid slice" href="'+bg+'"/>';if(ext?.getArtwork())s+='<image width="856" height="539.8" preserveAspectRatio="xMidYMid '+(val('bg-fit')==='contain'?'meet':'slice')+'" opacity="'+Number(val('bg-opacity'))/100+'" href="'+ext.getArtwork()+'"/>';
  s+='<defs><linearGradient id="shade"><stop offset=".39" stop-color="#070605" stop-opacity="0"/><stop offset=".56" stop-color="#070605" stop-opacity=".42"/><stop offset="1" stop-color="#070605" stop-opacity=".26"/></linearGradient></defs><rect width="856" height="539.8" fill="url(#shade)"/>';
- if(a[9]>=ECCGallery.start)s+=ECCGallery.frame(a[9],size);else s+='<rect x="14" y="14" width="828" height="511.8" rx="23" stroke="'+gold+'" stroke-width="1.5" stroke-opacity=".78" fill="none"/><path d="M470 111H809M470 473H809" stroke="'+gold+'" stroke-width="2"/>';
+ if(ECCLayout.adjusted())s+='';else if(a[9]>=ECCGallery.start)s+=ECCGallery.frame(a[9],size);else s+='<rect x="14" y="14" width="828" height="511.8" rx="23" stroke="'+gold+'" stroke-width="1.5" stroke-opacity=".78" fill="none"/><path d="M470 111H809M470 473H809" stroke="'+gold+'" stroke-width="2"/>';
  s+=textLine('ICE   /   OFFLINE',470,59,335,19,gold,16)+textLine('EMERGENCY CARD',469,96,335,32,'#fff',18);
  const rows=payload(d).split('\n').slice(1),height=348/Math.max(5,rows.length);
  rows.forEach((v,i)=>{
@@ -143,7 +143,7 @@ function makeOrb(d,q,a){
  return {w:856,h:539.8,mmw:85.6,mmh:53.98,codeMM:size/10,s}
 }
 
-function makeSvg(d,q){const a=theme(d),o=a[8]==='orb'?makeOrb(d,q,a):a[8]==='photo'?makePhoto(d,q,a):d.format==='sticker'?makeSticker(d,q,a):makeCard(d,q,a);return {...o,svg:`<svg xmlns="http://www.w3.org/2000/svg" width="${o.mmw}mm" height="${o.mmh}mm" viewBox="0 0 ${o.w} ${o.h}" role="img" aria-label="Emergency Card"><g font-family="${xml(font)}">${o.s}</g></svg>`};}
+function makeSvg(d,q){editing=d.format==='card';try{const a=theme(d),o=a[8]==='orb'?makeOrb(d,q,a):a[8]==='photo'?makePhoto(d,q,a):d.format==='sticker'?makeSticker(d,q,a):makeCard(d,q,a);return {...o,svg:`<svg xmlns="http://www.w3.org/2000/svg" width="${o.mmw}mm" height="${o.mmh}mm" viewBox="0 0 ${o.w} ${o.h}" role="img" aria-label="Emergency Card"><g font-family="${xml(editing?ECCLayout.font('front'):font)}">${o.s}</g></svg>`,codeMM:editing?Math.min(48.5,(o.codeMM||40)*Number(val('frontQr'))/100):o.codeMM};}finally{editing=false}}
 function enable(ok){buttons.forEach(id=>$(id).disabled=!ok);}
 const syncGallery=ECCGallery.mount($('style'),false);
 function render(){window.ECCCounts.refresh(lang());window.eccCodeHint();refreshStyles();last=null;enable(false);preview.replaceChildren();payloadNode.textContent='';syncGallery();const d=getData(),error=validate(d);if(ext)ext.refresh(d,error);const isDiecut=d.format==='sticker'&&['diecut','photo'].includes(theme(d)[8]);if(isDiecut)$('sticker-shape').disabled=true;const dh=$('diecut-hint');if(dh){dh.hidden=!isDiecut;dh.textContent=({hu:'A formavágott minta saját körvonallal és mérettel rendelkezik. A QR 40 mm; nyomtatás 100%-on.',en:'Die-cut artwork has its own outline and dimensions. QR 40 mm; print at 100%.',de:'Konturaufkleber mit eigener Form und Größe. QR 40 mm; bei 100 % drucken.','zh-CN':'异形贴纸采用独立轮廓和尺寸。二维码为 40 毫米；按 100% 打印。'})[lang()];}if(error){status.textContent='⚠ '+error;status.style.color='#aa2929';return false;}const chosen=theme(d);

@@ -1,0 +1,22 @@
+body[data-level=basic] #front-layout,body #front-layout[hidden]{display:none!important}
+.edit-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(158px,100%),1fr));gap:16px 14px;align-items:start;margin:15px 0}
+.edit-grid label{min-width:0}
+.edit-grid input[type=range]{accent-color:#886300;border:0;min-height:22px;padding:0}
+.edit-grid output{display:block;color:#546261;font-size:12px;font-variant-numeric:tabular-nums}
+.edit-grid input[type=file]{padding:7px;font-size:12px}
+#back-layout{margin:14px 0;padding:16px;border:1px solid #dfe4e5;background:#f6f8f8;border-radius:10px}
+#back-layout .edit-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+#back-layout button{align-self:end}
+body #backPreview{max-width:760px;margin:18px auto}
+#backPreview>svg{border-radius:14px}
+#backPreview svg svg{border-radius:0}
+@media(max-width:850px){#back-layout .edit-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:450px){#back-layout .edit-grid{grid-template-columns:1fr}}
+
+#back-editor{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:start}
+#back-editor #back-layout .edit-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+#back-editor #backPreview{position:sticky;top:14px;width:100%;margin-top:14px}
+#back-editor .back-links{grid-template-columns:1fr}
+#back-editor .back-links label{grid-column:auto}
+@media(max-width:850px){#back-editor{grid-template-columns:1fr}#back-editor #backPreview{position:static}}
+@media(max-width:450px){#back-editor #back-layout .edit-grid{grid-template-columns:1fr}}
