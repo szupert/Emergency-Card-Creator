@@ -42,10 +42,8 @@ const clean=s=>String(s).normalize('NFC').replace(/[\x00-\x1f\x7f-\x9f]/g,' ').r
 const val=id=>$(id).value.trim();
 let last=null;
 const allThemes=themes.concat(stickers?stickers.themes:[],collection?collection.themes:[],extreme?extreme.themes:[],diecut?diecut.themes:[]);
-// Retired header-icon layouts are kept only to restore saved .ecc projects.
-const activeStickers=themes.concat(diecut?diecut.themes:[]);
-const retiredStickers=allThemes.filter(a=>!activeStickers.includes(a));
-const styleChoices=format=>format==='sticker'?allThemes:themes;
+const photos=window.ECC_PHOTOS.map(([name],i)=>['photo-'+(i+1),name,name,name,name,'#101d2c','#fff','#ffcf80','photo',i]);
+const styleChoices=format=>photos.concat(format==='sticker'?allThemes:themes);
 function isStyleAllowed(format,value){return ['card','sticker'].includes(format)&&styleChoices(format).some(a=>a[0]===value);}
 let styleContext='';
 function refreshStyles(force=false){
@@ -53,17 +51,15 @@ function refreshStyles(force=false){
  if(!force&&styleContext===key)return;styleContext=key;
  const list=$('style');
  function group(label,rows){const g=document.createElement('optgroup');g.label=label;for(const a of rows)g.append(new Option(a[idx],a[0]));return g;}
- const common=['Alap arculatok','Core designs','Basisdesigns','基础样式'][idx-1];
- list.replaceChildren(group(common,themes));if(format==='sticker'&&diecut)for(const g of diecut.groups)list.prepend(group(g.labels[idx-1],g.themes));
-// Retain option values for programmatic restore, never offer them as new styles.
- if(format==='sticker'&&retiredStickers.length){
-  const legacy=group('Legacy',retiredStickers);
-  legacy.hidden=true;
-  for(const option of legacy.children)option.hidden=true;
-  list.append(legacy);
- }
- list.value=isStyleAllowed(format,selected)?selected:'classic';
- const hint=$('sticker-style-hint');if(hint){hint.hidden=format!=='sticker';hint.textContent=activeStickers.length+' '+['matricastílus, témakörök szerint csoportosítva. Minden QR 40 mm-es.','sticker designs grouped by theme. Every QR is 40 mm.','Aufkleberdesigns in Themengruppen. Jeder QR ist 40 mm groß.','种贴纸样式，按主题分类，二维码均为 40 毫米。'][idx-1];}refreshStickerSearch();
+ const label=['Fotóhatású figurák','Photo characters','Fotomotive','摄影风格'][idx-1];
+ list.replaceChildren(group(label,photos));
+ // Hidden values allow older .ecc files to be restored.
+ const legacy=group('Legacy',format==='sticker'?allThemes:themes);
+ legacy.hidden=true;
+ for(const option of legacy.children)option.hidden=true;
+ list.append(legacy);
+ list.value=photos.some(a=>a[0]===selected)?selected:photos[0][0];
+ const hint=$('sticker-style-hint');if(hint){hint.hidden=format!=='sticker';hint.textContent=photos.length+' '+['matricastílus, témakörök szerint csoportosítva. Minden QR 40 mm-es.','sticker designs grouped by theme. Every QR is 40 mm.','Aufkleberdesigns in Themengruppen. Jeder QR ist 40 mm groß.','种贴纸样式，按主题分类，二维码均为 40 毫米。'][idx-1];}refreshStickerSearch();
 }
 
 // Search is a navigation aid only. The canonical selector always retains all
@@ -107,16 +103,35 @@ if(['mountain','peaks','trail','topo','wave','wheel'].includes(m)){s+=`<path d="
 return s;}
 function makeCard(d,q,a){const w=856,h=539.8,qrX=a[9]?430:25,tx=a[9]?26:451,tw=a[9]?374:378,fg=a[6],accent=a[7];let s=decorate(w,h,a,'card');if(ext)s+=ext.background(w,h,'card',a);s+=textLine('EMERGENCY CARD',28,54,800,37,fg,26);s+=textLine(t().qrNote||'OFFLINE • SCAN ME • NO INTERNET REQUIRED',29,80,797,18,accent,14);s+=qrSvg(q,qrX,96,400);s+=textLine(loc().scan,qrX+200,521,390,24,fg,17,'middle');const values=(ext?ext.coreValues(d,'qr'):[d.name,d.dob,d.taj,d.blood,d.allergy,d.country]).map(v=>v||'—');values[2]=values[2].replace(/(\d{3})(?=\d)/g,'$1 ');for(let i=0;i<values.length;i++){const y=119+i*63;s+=textLine(loc().short[i],tx,y,tw,19,accent,16);s+=textLine(values[i],tx,y+30,tw,i===3?31:28,fg,20);if(i<5)s+=`<path d="M${tx} ${y+39}h${tw}" stroke="${accent}" stroke-opacity=".35" fill="none"/>`;}s+=textLine('Powered by Kisstontour',tx,521,tw,16,fg,14);return {w,h,mmw:85.6,mmh:53.98,s};}
 function makeSticker(d,q,a){if(diecut&&a[8]==='diecut')return diecut.render(d,q,a,{qrSvg,textLine,scan:loc().scan,artwork:ext?ext.getArtwork():'',fit:val('bg-fit'),opacity:Number(val('bg-opacity'))/100,lang:lang()});if(extreme&&a[8]==='extreme')return extreme.render(d,q,a,{qrSvg,textLine,shape:ext?ext.shape(a[10]):a[10],scan:loc().scan,artwork:ext?ext.getArtwork():'',fit:val('bg-fit'),opacity:Number(val('bg-opacity'))/100,lang:lang()});if(collection&&a[8]==='collection')return collection.render(d,q,a,{qrSvg,textLine,shape:ext?ext.shape(a[10]):a[10],scan:loc().scan,artwork:ext?ext.getArtwork():'',fit:val('bg-fit'),opacity:Number(val('bg-opacity'))/100,lang:lang()});if(stickers&&a[8]==='sticker')return stickers.render(d,q,a,{qrSvg,textLine,shape:ext?ext.shape(a[10]):a[10],scan:loc().scan,artwork:ext?ext.getArtwork():'',fit:val('bg-fit'),opacity:Number(val('bg-opacity'))/100,lang:lang()});const idx=themes.indexOf(a),auto=idx%3===0?'circle':idx%3===1?'square':'rectangle',shape=ext?ext.shape(auto):auto,fg=a[6],accent=a[7];const w=shape==='circle'?650:shape==='square'?600:shape==='large'?800:700,h=shape==='rectangle'?450:w;let s=decorate(w,h,a,shape);if(ext)s+=ext.background(w,h,shape,a);if(shape==='rectangle'){s+=qrSvg(q,24,25,400);s+=textLine('EMERGENCY',552,99,235,34,fg,21,'middle');s+=textLine('CARD',552,137,235,34,fg,21,'middle');s+=textLine('OFFLINE',552,195,235,24,accent,17,'middle');s+=textLine(loc().scan,552,255,235,28,fg,17,'middle');s+=textLine('Powered by',552,366,235,17,fg,14,'middle');s+=textLine('Kisstontour',552,391,235,20,fg,15,'middle');}else{const y=shape==='circle'?125:shape==='large'?180:100;s+=textLine('EMERGENCY CARD',w/2,shape==='circle'?88:58,shape==='circle'?430:550,32,fg,21,'middle');s+=qrSvg(q,(w-400)/2,y,400);s+=textLine(loc().scan,w/2,y+436,shape==='circle'?375:550,27,fg,17,'middle');s+=textLine('Powered by Kisstontour',w/2,y+465,shape==='circle'?330:540,16,accent,14,'middle');}return {w,h,mmw:w/10,mmh:h/10,s};}
-function makeSvg(d,q){const a=theme(d),o=d.format==='sticker'?makeSticker(d,q,a):makeCard(d,q,a);return {...o,svg:`<svg xmlns="http://www.w3.org/2000/svg" width="${o.mmw}mm" height="${o.mmh}mm" viewBox="0 0 ${o.w} ${o.h}" role="img" aria-label="Emergency Card"><g font-family="${xml(font)}">${o.s}</g></svg>`};}
+function makePhoto(d,q,a){
+ const [, [W,H,X,Y,D],uri]=window.ECC_PHOTOS[a[9]];
+ const image=(x,y,k)=>`<image x="${x}" y="${y}" width="${W*k}" height="${H*k}" href="${uri}"/>`;
+ if(d.format==='sticker'){
+  const k=400/D,w=W*k,h=H*k;
+  const s=image(0,0,k)+qrSvg(q,X*k-200,Y*k-200,400);
+  return {w,h,mmw:+(w/10).toFixed(3),mmh:+(h/10).toFixed(3),s};
+ }
+ const w=856,h=539.8,k=Math.min(380/W,369/H),x=210-W*k/2,y=270-H*k/2;
+ let s='<rect width="856" height="539.8" rx="31" fill="#101d2c"/>';
+ if(ext)s+=ext.background(w,h,'card',a);
+ s+='<rect x="10" y="10" width="836" height="519.8" rx="24" fill="none" stroke="#ffcf80" stroke-width="2"/>';
+ s+=image(x,y,k)+textLine('ICE',x+X*k,y+Y*k+D*k*.14,D*k*.9,D*k*.42,'#101d2c',18,'middle');
+ s+=textLine('EMERGENCY CARD',210,61,370,32,'#ffcf80',18,'middle');
+ s+=textLine('Powered by Kisstontour',210,504,350,18,'#fff',14,'middle');
+ s+=textLine('OFFLINE',618,49,390,23,'#fff',16,'middle')+textLine(loc().scan,618,508,390,26,'#ffcf80',16,'middle');
+ s+=qrSvg(q,418,69.9,400);
+ return {w,h,mmw:85.6,mmh:53.98,s};
+}
+function makeSvg(d,q){const a=theme(d),o=a[8]==='photo'?makePhoto(d,q,a):d.format==='sticker'?makeSticker(d,q,a):makeCard(d,q,a);return {...o,svg:`<svg xmlns="http://www.w3.org/2000/svg" width="${o.mmw}mm" height="${o.mmh}mm" viewBox="0 0 ${o.w} ${o.h}" role="img" aria-label="Emergency Card"><g font-family="${xml(font)}">${o.s}</g></svg>`};}
 function enable(ok){buttons.forEach(id=>$(id).disabled=!ok);}
-function render(){refreshStyles();last=null;enable(false);preview.replaceChildren();payloadNode.textContent='';const d=getData(),error=validate(d);if(ext)ext.refresh(d,error);const isDiecut=d.format==='sticker'&&theme(d)[8]==='diecut';if(isDiecut)$('sticker-shape').disabled=true;const dh=$('diecut-hint');if(dh){dh.hidden=!isDiecut;dh.textContent=({hu:'A formavágott minta saját körvonallal és mérettel rendelkezik. A QR 40 mm; nyomtatás 100%-on.',en:'Die-cut artwork has its own outline and dimensions. QR 40 mm; print at 100%.',de:'Konturaufkleber mit eigener Form und Größe. QR 40 mm; bei 100 % drucken.','zh-CN':'异形贴纸采用独立轮廓和尺寸。二维码为 40 毫米；按 100% 打印。'})[lang()];}if(error){status.textContent='⚠ '+error;status.style.color='#aa2929';return false;}try{const text=payload(d),bytes=enc.encode(text).length;if(bytes>300)throw new Error(loc().max);const q=matrix(text),o=makeSvg(d,q);last={...o,q,text,d};preview.innerHTML=o.svg;preview.style.setProperty('--print-width',o.mmw+'mm');preview.style.setProperty('--print-height',o.mmh+'mm');document.querySelector('.preview-panel .hint').textContent=`${o.mmw} × ${o.mmh} mm • QR 40 × 40 mm`;payloadNode.textContent=text;status.textContent=`${loc().ready} • ${bytes}/300 byte • QR ${q.n}×${q.n} • ${loc().local}`;status.style.color='#466054';enable(true);return true;}catch(err){status.textContent='⚠ '+(err.message===loc().max?err.message:loc().failure);status.style.color='#aa2929';return false;}}
+function render(){refreshStyles();last=null;enable(false);preview.replaceChildren();payloadNode.textContent='';const d=getData(),error=validate(d);if(ext)ext.refresh(d,error);const isDiecut=d.format==='sticker'&&['diecut','photo'].includes(theme(d)[8]);if(isDiecut)$('sticker-shape').disabled=true;const dh=$('diecut-hint');if(dh){dh.hidden=!isDiecut;dh.textContent=({hu:'A formavágott minta saját körvonallal és mérettel rendelkezik. A QR 40 mm; nyomtatás 100%-on.',en:'Die-cut artwork has its own outline and dimensions. QR 40 mm; print at 100%.',de:'Konturaufkleber mit eigener Form und Größe. QR 40 mm; bei 100 % drucken.','zh-CN':'异形贴纸采用独立轮廓和尺寸。二维码为 40 毫米；按 100% 打印。'})[lang()];}if(error){status.textContent='⚠ '+error;status.style.color='#aa2929';return false;}try{const text=payload(d),bytes=enc.encode(text).length;if(bytes>300)throw new Error(loc().max);const q=matrix(text),o=makeSvg(d,q);last={...o,q,text,d};preview.innerHTML=o.svg;preview.style.setProperty('--print-width',o.mmw+'mm');preview.style.setProperty('--print-height',o.mmh+'mm');document.querySelector('.preview-panel .hint').textContent=`${o.mmw} × ${o.mmh} mm • QR 40 × 40 mm`;payloadNode.textContent=text;status.textContent=`${loc().ready} • ${bytes}/300 byte • QR ${q.n}×${q.n} • ${loc().local}`;status.style.color='#466054';enable(true);return true;}catch(err){status.textContent='⚠ '+(err.message===loc().max?err.message:loc().failure);status.style.color='#aa2929';return false;}}
 function download(name,blob){if(!blob)throw new Error(loc().failure);const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);}
 function crc32(data){let crc=0xffffffff;for(const b of data){crc^=b;for(let i=0;i<8;i++)crc=(crc>>>1)^((crc&1)?0xedb88320:0);}return (crc^0xffffffff)>>>0;}
 async function dpi600(blob){const src=new Uint8Array(await blob.arrayBuffer()),view=new DataView(src.buffer),chunk=new Uint8Array(21),cv=new DataView(chunk.buffer);cv.setUint32(0,9);chunk.set([112,72,89,115],4);cv.setUint32(8,23622);cv.setUint32(12,23622);chunk[16]=1;cv.setUint32(17,crc32(chunk.subarray(4,17)));const parts=[src.subarray(0,8)];let p=8;while(p<src.length){const end=p+12+view.getUint32(p);const tag=String.fromCharCode(...src.subarray(p+4,p+8));if(tag!=='pHYs')parts.push(src.subarray(p,end));if(tag==='IHDR')parts.push(chunk);p=end;}return new Blob(parts,{type:'image/png'});}
 async function pngFromSVG(str,width,height,transparent=false){const url=URL.createObjectURL(new Blob([str],{type:'image/svg+xml;charset=utf-8'}));try{const img=new Image();await new Promise((ok,fail)=>{img.onload=ok;img.onerror=fail;img.src=url});const c=document.createElement('canvas');c.width=width;c.height=height;const ctx=c.getContext('2d');if(!transparent){ctx.fillStyle='#fff';ctx.fillRect(0,0,width,height);}ctx.drawImage(img,0,0,width,height);return await new Promise(ok=>c.toBlob(ok,'image/png'));}finally{URL.revokeObjectURL(url);}}
 function exportAction(id,fn){$(id).onclick=async()=>{if(!render())return;const snapshot=last;try{await fn(snapshot);}catch(e){status.textContent='⚠ '+loc().failure;status.style.color='#aa2929';}};}
 exportAction('svgBtn',s=>download('EmergencyCard_'+s.d.format+'_'+s.d.style+'.svg',new Blob([s.svg],{type:'image/svg+xml;charset=utf-8'})));
-exportAction('pngBtn',async s=>download('EmergencyCard_'+s.d.format+'_'+s.d.style+'_600dpi.png',await dpi600(await pngFromSVG(s.svg,Math.round(s.mmw*600/25.4),Math.round(s.mmh*600/25.4),s.d.format==='sticker'&&theme(s.d)[8]==='diecut'))));
+exportAction('pngBtn',async s=>download('EmergencyCard_'+s.d.format+'_'+s.d.style+'_600dpi.png',await dpi600(await pngFromSVG(s.svg,Math.round(s.mmw*600/25.4),Math.round(s.mmh*600/25.4),s.d.format==='sticker'&&['diecut','photo'].includes(theme(s.d)[8])))));
 exportAction('qrBtn',s=>{const n=s.q.n+8,scale=Math.max(8,Math.floor(1200/n)),c=document.createElement('canvas');c.width=c.height=n*scale;const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);ctx.fillStyle='#000';for(let r=0;r<s.q.n;r++)for(let col=0;col<s.q.n;col++)if(s.q.isDark(r,col))ctx.fillRect((col+4)*scale,(r+4)*scale,scale,scale);c.toBlob(b=>download('EmergencyCard_offline_QR.png',b),'image/png');});
 exportAction('txtBtn',s=>download('EmergencyCard_offline_adatok.txt',new Blob([s.text+'\n'],{type:'text/plain;charset=utf-8'})));
 exportAction('printBtn',()=>window.print());
