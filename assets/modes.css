@@ -1,0 +1,42 @@
+body .intro{padding:24px 0 15px}
+body .intro h1{font-size:clamp(25px,3vw,36px);margin:7px 0}
+body .intro p{margin:0}
+body .intro h1 br{display:none}
+body .intro h1 span:before{content:" "}
+#offline{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:18px;border:1px solid #bddcd0;background:#eaf7f1;border-radius:10px;padding:14px 18px;font-size:14px;line-height:1.55;color:#184d3b}
+#offline strong{font-size:15px}
+#levels{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0}
+#levels button{text-align:left;padding:14px 17px;border-radius:10px;background:white;border:1px solid #cdd4d6;color:#242b2e;display:grid;align-content:start;gap:5px}
+#levels button[aria-pressed=true]{background:#141c20;color:#fff;border-color:#141c20;box-shadow:inset 0 -4px #ffcd17}
+#levels button[aria-pressed=true] b{color:#ffda4c}
+#levels button:focus-visible{outline:3px solid #2978b3}
+#levels b{font-size:18px}
+#levels span,.basic-tip,#write-info{font-size:14px;font-weight:400;line-height:1.5}
+.basic-tip,#write-info{color:#3f5158}
+#direct{margin:18px 0;border-left:4px solid #e8ba18;padding:12px 15px;background:#fff9e6}
+#write-info{margin:8px 0 0}
+body:not([data-level=advanced]) :is(#nfc-panel,.extra-row .check:last-child,#code-tools details),
+body[data-level=basic] :is(#local-tools,#print-tools,#extra-panel,#design-options,#code-tools,#svgBtn,#qrBtn,#txtBtn,#wallpaperBtn,#wallpaper-hint,#tag-link),
+body:not([data-level=basic]) :is(.basic-tip,#simple-contact){display:none!important}
+body:not([data-level=advanced]) .extra-row{grid-template-columns:minmax(0,1fr) 48px;align-items:center}
+body[data-level=basic] .layout .panel:first-child>.hint{font-size:15px;color:#37484e}
+body[data-level=basic] #pngBtn{background:#ffcf24;color:#111;border-color:#ffcf24}
+body[data-level=basic] #card-preview:empty{display:none}
+body[data-level=basic] #payload:empty{display:none}
+body[data-level=basic] .status{font-size:14px}
+body #photo-gallery select{min-width:0}
+body .layout>.panel{min-width:0}
+body #photo-gallery summary{color:#314957}
+@media(max-width:700px){
+ #offline{grid-template-columns:1fr;gap:3px}
+ #levels{gap:5px}
+ #levels button{padding:12px 3px;text-align:center;justify-items:center}
+ #levels button b{font-size:14px}
+ #levels span{display:none}
+ body .top{flex-wrap:wrap;gap:12px}
+ body .header-controls{gap:7px}
+ body .intro h1 br{display:block}
+ body .intro h1 span:before{content:""}
+}
+@media print{#levels,#offline,.basic-tip,#direct{display:none!important}}
+body[data-level=basic] #form>.buttons{margin-bottom:17px}

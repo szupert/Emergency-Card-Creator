@@ -69,5 +69,5 @@ function refresh(d,error){$('sticker-shape').disabled=d.format!=='sticker';curre
 function download(name,data,type){const url=URL.createObjectURL(new Blob([data],{type})),a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);}
 function exportJob(kind){render();if(!current?.ok)return;try{download(...ECC_NFC_UI.exportsFor(current,kind==='tlv'?'raw':kind));}catch(e){$('nfc-capacity').textContent=chipUI.error();}}
 function wallpaperArt(){return imgData?`<image x="0" y="0" width="1080" height="1920" opacity="${Number($('bg-opacity').value)/100}" preserveAspectRatio="xMidYMid ${$('bg-fit').value==='contain'?'meet':'slice'}" href="${imgData}"/>`:'';}
-window.ECC_EXT=Object.freeze({init,localize,lines,coreValues,shape,background,wallpaperArt,refresh,getArtwork:()=>imgData,restoreArtwork:loadBackground,clearArtwork:clearImage});
+window.ECC_EXT=Object.freeze({nfcRecords:()=>current?.ok?ECC_NFC.manifest(current).records:null,init,localize,lines,coreValues,shape,background,wallpaperArt,refresh,getArtwork:()=>imgData,restoreArtwork:loadBackground,clearArtwork:clearImage});
 })();
