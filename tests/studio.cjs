@@ -1,0 +1,32 @@
+const {chromium}=require('playwright'),assert=require('assert'),path=require('path'),fs=require('fs'),{PDFDocument}=require('pdf-lib')
+const folder=fs.mkdtempSync(path.join(require('os').tmpdir(),'ecc-smoke-'))+path.sep
+;(async()=>{const b=await chromium.launch({channel:'msedge',headless:true,args:['--disable-background-networking']})
+try{
+const p=await b.newPage({viewport:{width:1380,height:940}});p.setDefaultTimeout(3800)
+const errors=[];p.on('pageerror',e=>{errors.push(e.message);console.log(e.stack.slice(0,200))});p.on('dialog',d=>d.accept());await p.route(/^https?:/,r=>{errors.push('network');return r.abort()})
+const down=async(id,file)=>{const wait=p.waitForEvent('download');await p.click('#'+id);await(await wait).saveAs(folder+''+file)}
+await p.goto(require('url').pathToFileURL(path.resolve(__dirname,'../index.html')).href)
+await p.click('#demoBtn');await p.click('[data-mode=advanced]');await p.selectOption('#style','zone-camp');await p.check('#frontCanvas')
+await p.selectOption('#front-paint-layer','text2');await p.click('#front-layer-rotate');await p.click('#front-layer-copy')
+assert.equal(await p.locator('#card-preview [data-piece=copy1]').count(),1)
+await p.click('#front-layer-undo');assert.equal(await p.locator('#card-preview [data-piece=copy1]').count(),0)
+await p.click('#front-layer-redo');assert.equal(await p.locator('#card-preview [data-piece=copy1]').count(),1)
+await p.click('#front-layer-center');await p.click('#front-layer-raise')
+await p.fill('#backDetail','TEST');await p.selectOption('#paint-layer','info');await p.click('#layer-rotate');console.log('layers OK')
+await p.click('#printedFields summary');await p.check('#printCustom');await p.uncheck('#print-allergy');assert(!(await p.locator('#card-preview').textContent()).includes('Nem ismert'));assert((await p.locator('#payload').innerText()).includes('Nem ismert'))
+await p.click('#family summary');await p.click('#addProfile');assert.equal(await p.inputValue('#name'),'');assert.equal(await p.inputValue('#backDetail'),'')
+await p.fill('#name','Test 2');await p.fill('#dob','1980-04-04');await p.fill('#backDetail','TEST2');await p.selectOption('#profiles','0');assert.equal(await p.inputValue('#backDetail'),'TEST')
+await p.fill('#paperWidth','216');await p.fill('#paperHeight','279');await p.fill('#projectKey','test password 123');await down('projectSave','family.ecc')
+await p.click('#clearBtn');await p.fill('#projectKey','test password 123');await p.setInputFiles('#projectFile',folder+'family.ecc');await p.waitForTimeout(850)
+console.log('restored',await p.locator('#projectStatus').innerText(),await p.inputValue('#paperWidth'),await p.locator('#profiles option').count());assert.equal(await p.locator('#profiles option').count(),2)
+assert.equal(await p.locator('#card-preview [data-piece=copy1]').count(),1)
+await p.selectOption('#profiles','1');assert.equal(await p.inputValue('#name'),'Test 2')
+await down('ndefBtn','check.bin');await p.setInputFiles('#readNdef',folder+'check.bin');await p.waitForTimeout(300);await p.click('#compareNFC');assert((await p.locator('#readTools').innerText()).includes('A szöveg egyezik'));console.log('NFC OK');await p.click('#contacts summary');await down('vSave','test.vcf');await p.fill('#name','Change');await p.setInputFiles('#vFile',folder+'test.vcf');await p.click('#applyImport');assert.equal(await p.inputValue('#name'),'Test 2');console.log('vCard OK')
+await p.selectOption('#code-kind','square');await p.click('#logoBox summary');await p.setInputFiles('#logoFile',path.resolve(__dirname,'../assets/logo-192.png'));await p.waitForTimeout(1400)
+console.log('logo',await p.locator('#logoBox small').innerText());await down('pngBtn','logo-card.png')
+await down('duplexExport','letter.pdf');const pdf=await PDFDocument.load(fs.readFileSync(folder+'letter.pdf'));console.log('pdf',pdf.getPageCount(),pdf.getPages()[0].getSize())
+await p.click('#barcodeTools summary');await p.fill('#linearValue','ABC123');console.log('bar',await p.locator('#barcodeTools small').innerText());await down('barSave','linear.svg');for(const [kind,value] of [['code39','TEST39'],['ean13','5901234123457']]){await p.selectOption('#linearType',kind);await p.fill('#linearValue',value);await down('barSave',kind+'.svg')}
+await p.selectOption('#format','sticker');await p.click('#stickerTools summary');await p.fill('#stickerMM','63');await p.waitForTimeout(300);console.log('width',await p.locator('#card-preview>svg').getAttribute('width'));await down('contour','cut.svg')
+await p.setViewportSize({width:375,height:720});for(const l of ['hu','ru','uk','en','de','zh-CN']){await p.selectOption('#locale',l);console.log(l,await p.evaluate(()=>document.documentElement.scrollWidth))}
+console.log(folder);console.log(errors);assert(!errors.length)
+}finally{await b.close()}})()

@@ -1,5 +1,11 @@
 # Changelog
 
+## v2.0
+- Encrypted family projects, independent printed data selection, vCard exchange and NFC text comparison.
+- Canvas transforms, layer order, linked duplicates, undo/redo and verified QR logo previews.
+- Sticker scaling, contour SVG, barcode exports, adjustable print sheets and saved calibration.
+- Static-only offline web app cache and install manifest. Gallery assets unchanged.
+
 ## v1.9 — 2026-12-13
 - Six-language editor, character-card details and live QR dimensions.
 - Selective import preserving layouts, bundled jsQR and local NDEF text import with optional Web NFC reading.

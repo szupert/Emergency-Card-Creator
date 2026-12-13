@@ -25,6 +25,18 @@
 - A4-es többpéldányos nyomtatás vágásjelekkel, külön elő-/hátlap és nagybetűs QR-adatlap.
 
 
+## v2.0 · Családi profilok és nyomdai eszközök
+
+- A letöltött mappában az index.html azonnal használható. HTTPS-en vagy localhoston a böngésző az első betöltéskor előkészíti az offline használatot. A telepítés elérhetősége a böngészőtől függ. A gyorsítótárba csak az alkalmazás rögzített fájljai kerülnek.
+- A Haladó és Advanced mód **Családi profilok** paneljén legfeljebb 30 személy kezelhető. A grafika és a vászon közös. A mezők, a QR/NFC jelölések, a nyomaton szereplő adatok, a hátlapi szövegek és linkek személyenként változnak. Egynél több profil mentéséhez legalább 10 karakteres jelszó szükséges. A teljes törlés minden profilt érint.
+- A névjegykezelő egyetlen VCF-ből név és születésnap vagy vészkontakt neve és telefonszáma átvételére szolgál. Az import előnézetben hagyható jóvá. A VCF fájl olvasható személyes adatot tartalmaz.
+- A középső QR-logó külön visszaolvasási próbán megy át. A próba idején és sikertelen olvasáskor a program logó nélkül generál. Export előtt ellenőrizd a jelzést. A logóteszt a kódot vizsgálja, nem a teljes nyomtatott kártyát.
+- A vásznon az elem 15 fokonként forgatható. A másolat az eredeti tartalmat követi. A vágókontúr a legnagyobb összefüggő alak egyszerűsített külső széle. Gépi vágás előtt ellenőrizd.
+- A matricaszélesség 25–180 mm között állítható. A magasság arányosan változik. A PDF papírmérete, margója, térköze és hátlapkorrekciója a projekttel együtt menthető.
+- Advanced módban külön Code 128, Code 39 és EAN-13 SVG készíthető. Az NFC összehasonlítása a szövegrekordot ellenőrzi.
+
+[Próbák és korlátok](docs/TEST_RESULTS_V2.md)
+
 ## v1.9 · Mentés, beolvasás és nyomtatás
 
 Nyisd meg a kicsomagolt mappa index.html fájlját. A Haladó és az Advanced nézetben a QR-képet a csomag helyben olvassa. A beolvasott szövegből csak a jóváhagyott mezőket veszi át. A hátlap és a vászon megmarad. NDEF szövegrekord fájlból vagy támogatott Web NFC böngészővel olvasható.
@@ -114,6 +126,6 @@ python tests/test_extreme.py
 python tests/test_diecut.py
 ```
 
-**Projektállapot** · v1.9 · [Ellenőrzések és nyitott tételek](docs/ROADMAP.md)
+**Projektállapot** · v2.0 · [Ellenőrzések és nyitott tételek](docs/ROADMAP.md)
 
 **Licenc:** a QRCode.js MIT-licencű; a saját projekt forráskódjához még nincs kiválasztott nyílt forrású licenc.

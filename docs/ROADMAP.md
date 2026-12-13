@@ -1,4 +1,4 @@
-# Roadmap · v1.9
+# Roadmap · v2.0
 
 ## Elkészült és szoftveresen ellenőrzött
 
@@ -9,7 +9,11 @@
 - [x] Közvetlen PDF-export képalapú A4 oldalakkal, hosszú vagy rövid él szerinti fordítás és kétirányú eltolás.
 - [x] 48 NFC-profil és NDEF szoftverteszt.
 
+- [x] Állítható papírméret és térköz, rétegműveletek, vágókontúr és NFC-szöveg ellenőrzése.
+
 ## Ellenőrizendő
+
+- [ ] A 400 háttér nagy felbontású cseréje külön kiadásban.
 
 - [ ] Fizikai nyomat, kétoldalas illesztés, kínai betűk, telefonos beolvasás.
 - [ ] Valódi NFC-írás és visszaolvasás. Web NFC hiányában az NDEF fájl használható.
@@ -17,8 +21,9 @@
 
 ## További ötletek
 
-- [ ] Több családtag egy projektben, vCard, PWA és emlékeztető.
-- [ ] Külön nyomtatási mezőválasztás, saját logó, szabad matricaméret és Code 128 méretvizsgálat.
+- [x] Több családtag egy projektben, vCard import/export és telepíthető webalkalmazás.
+- [ ] Opcionális frissítési emlékeztető.
+- [x] Külön nyomtatási mezőválasztás, saját logó, szabad matricaméret és Code 128 méretvizsgálat.
 
 ## NFC kisüzem
 - [ ] ACR122U PC/SC hardver próba + NTAG216 CC ellenőrzés.

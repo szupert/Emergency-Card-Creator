@@ -78,5 +78,5 @@ function svg(q,x,y,size){
  }
  return start+'<g fill="white">'+(q.type==='rmqr'?'':bg)+'</g><g transform="translate('+((100-side)/2)+' '+((100-height)/2)+') scale('+k+')"><rect width="'+(q.n+8)+'" height="'+(h+8)+'" fill="white"/><g fill="black"><path d="'+path+'"/>'+dots+'</g></g></svg>'
 }
-return {prepare,svg,labels,kinds,shape};
+return {prepare,labels,kinds,shape,svg(q,...rest){const plain=svg(q,...rest);return q.logo?plain.replace(/<\/svg>$/,'<rect x="43" y="43" width="14" height="14" rx="1" fill="white"/><image x="44" y="44" width="12" height="12" href="'+q.logo+'"/></svg>'):plain}};
 })();

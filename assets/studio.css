@@ -1,0 +1,16 @@
+.studio{margin:12px 0;padding:12px;border:1px solid #cbd4da;border-radius:12px;background:#f8fafc;color:#16202e;min-width:0}
+.studio summary{font-weight:700;cursor:pointer;line-height:1.45}
+.studio>div{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padding-top:12px}
+.studio select,.studio input,.studio button{width:100%;margin:0;min-width:0;max-width:100%;white-space:normal}
+.studio input[type=checkbox]{width:18px;height:18px;min-height:0;accent-color:#956700}
+.studio label:has(input[type=checkbox]){display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0;padding:5px 0}
+.studio label span{overflow-wrap:anywhere}
+.studio small,.studio label{line-height:1.45}
+#linearPreview svg{max-width:100%;background:white}
+.studio[hidden],#printGrid[hidden],body[data-level=basic] :is(#printedFields,#logoBox,#stickerTools),body:not([data-level=advanced]) #barcodeTools{display:none!important}
+.paint-tools button{font-size:12px;padding:6px 9px;min-height:34px}
+.paint-tools select{flex:1 0 94%;width:100%}
+.paint-tools{gap:5px}
+#install{font-size:13px;width:auto;padding:8px 12px}
+@media print{.studio,#install{display:none!important}}
+

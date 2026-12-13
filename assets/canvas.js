@@ -16,7 +16,7 @@ if(!front){const buttons=$('backSvg').parentElement;panel.append(buttons,$('back
 const W=856,H=539.8,limit=(s,a,b)=>Math.max(a,Math.min(s,b));
 let poses={},active='',drag=null,items=[],undoStack=[];
 const current=()=>items.find(a=>a.key===active);
-function localize(){
+function localize(){for(const [e,v] of buttons)e.textContent=tr(v);
  hint.textContent=tr('Kattints egy elemre, majd húzd a helyére. A sarkával méretezheted. A nyílbillentyűkkel finomíthatsz.|Select and drag an item. Resize with its corner. Use arrow keys for small moves.|Element ziehen, an der Ecke skalieren. Pfeiltasten zur Feinabstimmung.|拖动元素，拉动角点缩放，用方向键微调。|Выберите элемент и перетащите. Тяните за угол для изменения размера. Стрелки для точной настройки.|Виберіть елемент і перетягніть. Тягніть за кут для зміни розміру. Стрілки для точного налаштування.');
  reset.textContent=tr('Visszaállítás|Reset item|Zurücksetzen|重置元素|Сбросить|Скинути');
  choose.setAttribute('aria-label',tr('Kijelölt elem|Selection|Auswahl|选择元素|Выбранный элемент|Вибраний елемент'));zoom.setAttribute('aria-label',tr('Méret|Scale|Größe|大小|Размер|Розмір'));handle.setAttribute('aria-label',zoom.getAttribute('aria-label'));
@@ -30,7 +30,7 @@ function range(a){
 function apply(a,p){
  const photo=a.key.startsWith('photo'),[lo,hi]=range(a),s=limit(p.s,lo,hi),w=s*a.w,h=s*a.h;
  const x=limit(p.x,photo?20-w:5,photo?W-20:W-w-5),y=limit(p.y,photo?20-h:5,photo?H-20:H-h-5);
- a.pos={x,y,s};a.node.setAttribute('transform','translate('+x+' '+y+') scale('+s+') translate('+(-a.x)+' '+(-a.y)+')')
+ const angle=Number(p.r||0);a.pos={...p,x,y,s,r:angle};a.node.setAttribute('transform','translate('+x+' '+y+') rotate('+angle+' '+w/2+' '+h/2+') scale('+s+') translate('+(-a.x)+' '+(-a.y)+')')
 }
 function warn(){
  const overlap=items.some(a=>a.key.startsWith('qr')&&items.some(b=>{
@@ -40,8 +40,8 @@ function warn(){
  note.textContent=overlap?tr('Egy QR-kód másik elemet takarhat. Húzd távolabb, és próbáld beolvasni.|Possible QR overlap. Move it and test scanning.|QR-Überlappung prüfen.|检查二维码重叠。|QR может перекрывать другой элемент. Переместите и проверьте сканирование.|QR може перекривати інший елемент. Перемістіть і перевірте сканування.'):'';
 }
 function measure(){if(!front)return;const q=items.find(a=>a.key==='qr0'),hint=document.querySelector('.preview-panel .hint');if(q&&hint)hint.textContent=hint.textContent.replace(/· [0-9.]+ mm$/,'· '+Number((q.w*q.pos.s/10).toFixed(1))+' mm')}
-function update(){measure();
- const a=current();box.hidden=!a;reset.disabled=zoom.disabled=!a;choose.value=active;warn();
+function update(){measure();syncActions();
+ const a=current();reset.title=a?.pos.copy?tr('Másolat törlése|Remove copy|Kopie löschen|删除副本|Удалить копию|Видалити копію'):'';if(a?.pos.copy)reset.textContent=reset.title;else reset.textContent=tr('Alaphelyzet|Reset|Zurücksetzen|重置|Сброс|Скинути');box.hidden=!a;reset.disabled=zoom.disabled=!a;choose.value=active;warn();
  if(!a){out.textContent='';return}
  const {x,y,s}=a.pos,w=a.w*s,h=a.h*s;
  const left=Math.max(x,0),top=Math.max(y,0);
@@ -89,31 +89,75 @@ if(front){
 }
 
 
+let redoStack=[]
+const buttons=[]
+function redraw(){if(front)ECC_APP.render();else window.ECCBack?.()}
+function action(id,label,callback){
+ const b=el(tools,'button','layer-'+id);b.classList.add('outline');buttons.push([b,label]);b.onclick=callback
+ return b
+}
+function undo(redo){const src=redo?redoStack:undoStack;if(!src.length)return;(redo?undoStack:redoStack).push(snapshot());poses=src.pop();if(!active)active=Object.keys(poses).at(-1)||'';redraw()}
+const prev=action('undo','Vissza|Undo|Rückgängig|撤销|Отменить|Скасувати',()=>undo(false))
+const next=action('redo','Mégis|Redo|Wiederholen|重做|Вернуть|Повторити',()=>undo(true))
+function transform(fn){const a=current();if(!a)return;remember();change(a,fn(a,a.pos))}
+action('rotate','Forgatás ↻|Rotate ↻|Drehen ↻|旋转 ↻|Поворот ↻|Поворот ↻',()=>transform((a,p)=>({r:((p.r||0)+15)%360})))
+action('center','Középre ↔|Centre ↔|Mitte ↔|居中 ↔|Центр ↔|Центр ↔',()=>transform((a,p)=>({x:(W-a.w*p.s)/2})))
+action('middle','Középre ↕|Centre ↕|Mitte ↕|居中 ↕|Центр ↕|Центр ↕',()=>transform((a,p)=>({y:(H-a.h*p.s)/2})))
+function order(dir){
+ const a=current();if(!a)return;remember();const z=items.map(e=>e.pos.z||0);poses[a.key]={...a.pos,z:dir>0?Math.max(0,...z)+1:Math.min(0,...z)-1};redraw()
+}
+action('raise','Előre|To front|Nach vorne|置顶|Вперёд|Наперед',()=>order(1))
+action('lower','Hátra|To back|Nach hinten|置底|Назад|Назад',()=>order(-1))
+action('copy','Másolat|Duplicate|Duplizieren|复制|Копия|Копія',()=>{
+ const a=current();if(!a)return
+ let n=1;while(poses['copy'+n])n++;if(n>20)return
+ remember();active='copy'+n;poses[active]={...a.pos,copy:a.pos.copy||a.key,x:a.pos.x+18,y:a.pos.y+18};redraw()
+})
+function syncActions(){for(const [e] of buttons)e.disabled=e===prev?!undoStack.length:e===next?!redoStack.length:!current()}
+function arrange(svg){
+ const originals=[...svg.querySelectorAll('[data-piece]')]
+ if(!originals.length)return
+ const layer=front?originals[0].parentNode:svg
+ for(const node of originals)if(node.parentNode!==layer){
+ const face=node.parentNode.getAttribute('font-family');if(face)node.setAttribute('font-family',face)
+ }
+ const copies=[]
+ for(const [id,p] of Object.entries(poses))if(/^copy\d+$/.test(id)&&p.copy){
+ const source=originals.find(e=>e.dataset.piece===p.copy);if(!source)continue
+ const node=source.cloneNode(true);node.dataset.piece=id;copies.push(node);names[id]='⧉ '+tr(names[p.copy]||p.copy)+' '+id.slice(4)
+ }
+ if(copies.length||originals.some(e=>poses[e.dataset.piece]?.z)){
+ const nodes=originals.concat(copies).sort((a,b)=>(poses[a.dataset.piece]?.z||0)-(poses[b.dataset.piece]?.z||0))
+ const baseline=document.createComment('layers');layer.append(baseline)
+ for(const node of nodes)layer.insertBefore(node,baseline);baseline.remove()
+ }
+}
+
 function mount(){
  prepFront();if(front)toggle.nextElementSibling.textContent=tr("Előlap · Vászon bekapcsolása|Front · Enable canvas|Vorderseite · Leinwand aktivieren|正面 · 启用画布|Лицевая сторона · Включить холст|Лицьовий бік · Увімкнути полотно");
  drag=null;localize();items=[];choose.replaceChildren(new Option(tr('Elem kiválasztása|Select item|Element wählen|选择元素|Выбрать элемент|Вибрати елемент'),''));
  const svg=stage.querySelector(':scope > svg');
  host.classList.toggle('alpha',!front&&$('backBase').value==='1');
- if(svg)for(const node of svg.querySelectorAll('[data-piece]')){
+ if(svg&&(!front||toggle.checked))arrange(svg);if(svg)for(const node of svg.querySelectorAll('[data-piece]')){
  const key=node.dataset.piece,b=node.getBBox();
  if(!(b.width>0&&b.height>0))continue;
  const a={key,node,x:b.x,y:b.y,w:b.width,h:b.height,min:Number(node.dataset.min)||.25};
  items.push(a);apply(a,poses[key]||{x:a.x,y:a.y,s:1});
- choose.add(new Option(tr(names[key]),key))
+ choose.add(new Option(tr(names[key]||key),key))
  }
- if(!current())active='';
+ if(svg&&!current())active='';
  update();
 }
 function snapshot(){return JSON.parse(JSON.stringify(poses))}
-function remember(){undoStack.push(snapshot());if(undoStack.length>40)undoStack.shift()}
-function change(a,p){apply(a,p);poses[a.key]=a.pos;update()}
+function remember(){redoStack=[];undoStack.push(snapshot());if(undoStack.length>40)undoStack.shift()}
+function change(a,p){apply(a,{...a.pos,...p});poses[a.key]=a.pos;update()}
 function scale(a,s){
  const p=a.pos;change(a,{x:p.x+(p.s-s)*a.w/2,y:p.y+(p.s-s)*a.h/2,s})
 }
 choose.onchange=()=>{active=choose.value;update()};
 zoom.onpointerdown=remember;
 zoom.oninput=()=>{if(current())scale(current(),Number(zoom.value))};
-reset.onclick=()=>{const a=current();if(!a)return;remember();delete poses[a.key];apply(a,{x:a.x,y:a.y,s:1});update()};
+reset.onclick=()=>{const a=current();if(!a)return;remember();delete poses[a.key];redraw()};
 host.onpointerdown=e=>{
  if(drag||e.button!==0)return;
  const resize=handle.contains(e.target);
@@ -131,16 +175,16 @@ host.onpointermove=e=>{
 host.onlostpointercapture=host.onpointercancel=host.onpointerup=e=>{if(e.pointerId===drag?.id)drag=null};
 stage.onkeydown=e=>{
  if(e.key==='Escape'){active='';update();return}
- if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&undoStack.length){e.preventDefault();poses=undoStack.pop();mount();return}
+ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();undo(e.shiftKey);return}
  const a=current(),offset={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(!a||!offset)return;
  e.preventDefault();remember();const step=e.shiftKey?10:1;change(a,{x:a.pos.x+step*offset[0],y:a.pos.y+step*offset[1],s:a.pos.s})
 };
 function check(data){
  if(data===undefined)return;
  if(!data||typeof data!=='object'||Array.isArray(data))throw Error('pose');
- for(const [key,p] of Object.entries(data))if((!Object.hasOwn(names,key)&&!(front&&/^text[0-9]{1,3}$/.test(key)))||!p||!Number.isFinite(p.x)||!Number.isFinite(p.y)||!Number.isFinite(p.s)||p.s<=0||p.s>10||Math.abs(p.x)>100000||Math.abs(p.y)>100000)throw Error('pose');
+ if(Object.keys(data).filter(k=>k.startsWith('copy')).length>20)throw Error('copies');for(const [key,p] of Object.entries(data))if((!/^copy[0-9]{1,3}$/.test(key)&&!Object.hasOwn(names,key)&&!(front&&/^text[0-9]{1,3}$/.test(key)))||!p||p.r!==undefined&&(!Number.isFinite(p.r)||Math.abs(p.r)>360)||p.z!==undefined&&!Number.isFinite(p.z)||p.copy!==undefined&&(typeof p.copy!=='string'||!/^(text\d{1,3}|photo2?|title|warning|info|extra|third|qr[012])$/.test(p.copy))||!Number.isFinite(p.x)||!Number.isFinite(p.y)||!Number.isFinite(p.s)||p.s<=0||p.s>10||Math.abs(p.x)>100000||Math.abs(p.y)>100000)throw Error('pose');
 }
-function resetAll(saved={}){check(saved);poses=saved;active='';undoStack=[]}
+function resetAll(saved={}){check(saved);redoStack=[];poses=saved;active='';undoStack=[]}
 function forget(id){
  if(['backFit','backFocus','backScene','backFile'].includes(id))delete poses.photo;
  if(['backOrder','backQrAlign','backCount'].includes(id))for(let i=0;i<3;i++)delete poses['qr'+i];
@@ -149,3 +193,4 @@ function forget(id){
 return {measure,mount,snapshot,resetAll,check,forget};
 }
 window.ECCCanvas=createCardCanvas(false);window.ECCFront=createCardCanvas(true);
+
