@@ -43,8 +43,8 @@ const val=id=>$(id).value.trim();
 let last=null;
 const allThemes=themes.concat(stickers?stickers.themes:[],collection?collection.themes:[],extreme?extreme.themes:[],diecut?diecut.themes:[]);
 const photos=window.ECC_PHOTOS.map(([name],i)=>['photo-'+(i+1),name,name,name,name,'#101d2c','#fff','#ffcf80','photo',i]);
-const orb=['zone-orb','Zónaőr · Aranygömb','Zone keeper · Golden orb','Zonenwächter · Goldkugel','区域守卫 · 金球','#101010','#fff','#ffca66','orb',0];
-const styleChoices=format=>photos.concat(format==='card'?[orb]:[]).concat(format==='sticker'?allThemes:themes);
+const zones=window.ECC_ZONES.map(([id,hu,en,de,zh,x,y,size,c],i)=>['zone-'+id,'Zónaőr · '+hu,'Zone · '+en,'Zone · '+de,'区域 · '+zh,'#101010','#fff',c,'orb',i]);
+const styleChoices=format=>photos.concat(format==='card'?zones:[]).concat(format==='sticker'?allThemes:themes);
 function isStyleAllowed(format,value){return ['card','sticker'].includes(format)&&styleChoices(format).some(a=>a[0]===value);}
 let styleContext='';
 function refreshStyles(force=false){
@@ -53,7 +53,7 @@ function refreshStyles(force=false){
  const list=$('style');
  function group(label,rows){const g=document.createElement('optgroup');g.label=label;for(const a of rows)g.append(new Option(a[idx],a[0]));return g;}
  const label=['Fotóhatású figurák','Photo characters','Fotomotive','摄影风格'][idx-1];
- const visible=format==='card'?[orb,...photos]:photos;list.replaceChildren(group(label,visible));
+ const visible=format==='card'?[...zones,...photos]:photos;list.replaceChildren(group(label,visible));
  // Hidden values allow older .ecc files to be restored.
  const legacy=group('Legacy',format==='sticker'?allThemes:themes);
  legacy.hidden=true;
@@ -123,10 +123,11 @@ function makePhoto(d,q,a){
  s+=qrSvg(q,418,69.9,400);
  return {w,h,mmw:85.6,mmh:53.98,s};
 }
-function makeOrb(d,q){
- const size=q.n>49?224:204, gold='#ffcc6c';
- let s='<image width="856" height="539.8" preserveAspectRatio="xMidYMid slice" href="'+window.ECC_ORB+'"/>';
- s+='<rect x="14" y="14" width="828" height="511.8" rx="23" stroke="#f8b54c" stroke-width="1.5" stroke-opacity=".78" fill="none"/><path d="M470 111H809M470 473H809" stroke="#e9a23c" stroke-width="2"/>';
+function makeOrb(d,q,a){
+ const [,,,,,cx,cy,diameter,accent,bg]=window.ECC_ZONES[a[9]];
+ const size=diameter+(q.n>49?(a[9]===1?36:20):0), gold=accent;
+ let s='<image width="856" height="539.8" preserveAspectRatio="xMidYMid slice" href="'+bg+'"/>';
+ s+='<rect x="14" y="14" width="828" height="511.8" rx="23" stroke="'+gold+'" stroke-width="1.5" stroke-opacity=".78" fill="none"/><path d="M470 111H809M470 473H809" stroke="'+gold+'" stroke-width="2"/>';
  s+=textLine('ICE   /   OFFLINE',470,59,335,19,gold,16)+textLine('EMERGENCY CARD',469,96,335,32,'#fff',18);
  const rows=payload(d).split('\n').slice(1),height=348/Math.max(5,rows.length);
  rows.forEach((v,i)=>{
@@ -135,11 +136,11 @@ function makeOrb(d,q){
  else s+=textLine(v,470,y+height*.74,336,Math.min(20,height*.75),'white',13)
  });
  s+=textLine('Powered by Kisstontour',470,504,335,15,'#eadcc3',13);
- s+=qrSvg(q,268-size/2,362-size/2,size);
+ s+=qrSvg(q,cx-size/2,cy-size/2,size);
  return {w:856,h:539.8,mmw:85.6,mmh:53.98,codeMM:size/10,s}
 }
 
-function makeSvg(d,q){const a=theme(d),o=a[8]==='orb'?makeOrb(d,q):a[8]==='photo'?makePhoto(d,q,a):d.format==='sticker'?makeSticker(d,q,a):makeCard(d,q,a);return {...o,svg:`<svg xmlns="http://www.w3.org/2000/svg" width="${o.mmw}mm" height="${o.mmh}mm" viewBox="0 0 ${o.w} ${o.h}" role="img" aria-label="Emergency Card"><g font-family="${xml(font)}">${o.s}</g></svg>`};}
+function makeSvg(d,q){const a=theme(d),o=a[8]==='orb'?makeOrb(d,q,a):a[8]==='photo'?makePhoto(d,q,a):d.format==='sticker'?makeSticker(d,q,a):makeCard(d,q,a);return {...o,svg:`<svg xmlns="http://www.w3.org/2000/svg" width="${o.mmw}mm" height="${o.mmh}mm" viewBox="0 0 ${o.w} ${o.h}" role="img" aria-label="Emergency Card"><g font-family="${xml(font)}">${o.s}</g></svg>`};}
 function enable(ok){buttons.forEach(id=>$(id).disabled=!ok);}
 function render(){window.eccCodeHint();refreshStyles();last=null;enable(false);preview.replaceChildren();payloadNode.textContent='';const d=getData(),error=validate(d);if(ext)ext.refresh(d,error);const isDiecut=d.format==='sticker'&&['diecut','photo'].includes(theme(d)[8]);if(isDiecut)$('sticker-shape').disabled=true;const dh=$('diecut-hint');if(dh){dh.hidden=!isDiecut;dh.textContent=({hu:'A formavágott minta saját körvonallal és mérettel rendelkezik. A QR 40 mm; nyomtatás 100%-on.',en:'Die-cut artwork has its own outline and dimensions. QR 40 mm; print at 100%.',de:'Konturaufkleber mit eigener Form und Größe. QR 40 mm; bei 100 % drucken.','zh-CN':'异形贴纸采用独立轮廓和尺寸。二维码为 40 毫米；按 100% 打印。'})[lang()];}if(error){status.textContent='⚠ '+error;status.style.color='#aa2929';return false;}try{const text=payload(d),bytes=enc.encode(text).length;if(bytes>300)throw new Error(loc().max);const q=window.ECC_CODES.prepare(matrix(text),text,val('code-kind'),val('code-dot')),o=makeSvg(d,q);last={...o,q,text,d};preview.innerHTML=o.svg;preview.style.setProperty('--print-width',o.mmw+'mm');preview.style.setProperty('--print-height',o.mmh+'mm');document.querySelector('.preview-panel .hint').textContent=`${o.mmw} × ${o.mmh} mm • ${$('code-kind').selectedOptions[0].textContent} · ${o.codeMM||40} mm`;payloadNode.textContent=text;status.textContent=`${loc().ready} • ${bytes}/300 byte • ${q.n+'×'+(q.h||q.n)} • ${loc().local}`;status.style.color='#466054';enable(true);return true;}catch(err){status.textContent='⚠ '+(err.message==='capacity'?'A kiválasztott kódhoz túl hosszú vagy nem támogatott adat. / Data does not fit.':err.message===loc().max?err.message:loc().failure);status.style.color='#aa2929';return false;}}
 function download(name,blob){if(!blob)throw new Error(loc().failure);const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);}
@@ -156,7 +157,7 @@ exportAction('wallpaperBtn',async s=>{const a=theme(s.d),art=ext?ext.wallpaperAr
 $('form').addEventListener('submit',e=>e.preventDefault());
 $('sticker-search')?.addEventListener('input',refreshStickerSearch);
 $('sticker-search-results')?.addEventListener('change',e=>{if(val('format')==='sticker'&&isStyleAllowed('sticker',e.target.value)){$('style').value=e.target.value;$('style').dispatchEvent(new Event('change',{bubbles:true}));}});
-$('style').addEventListener('change',()=>{if(val('style')==='zone-orb'&&val('code-kind')==='square')$('code-kind').value='bullseye'});
+$('style').addEventListener('change',()=>{if(val('style').startsWith('zone-')&&val('code-kind')==='square')$('code-kind').value='bullseye'});
 let scheduled=false;for(const id of fields)for(const e of ['input','change'])$(id).addEventListener(e,()=>{if(!scheduled){scheduled=true;requestAnimationFrame(()=>{scheduled=false;render();});}});
 window.addEventListener('ecc:languagechange',()=>{localize();if(ext)ext.localize();render();});
 window.ECC_APP=Object.freeze({render,pngFromSVG,dpi600,isStyleAllowed,refreshStyles});
