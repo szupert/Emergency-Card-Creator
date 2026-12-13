@@ -89,5 +89,5 @@ button(bar,'barSave','SVG',()=>{if(code)save(kind.value+'.svg',new Blob([code],{
 function restore(d){reset();width.value=d?.width||'';logo=d?.logo||'';value.value='';renderBar()}
 function validate(d){if(d===undefined)return;if(!d||typeof d.width!=='string'||d.width!==''&&(!/^\d+(\.\d)?$/.test(d.width)||+d.width<25||+d.width>180)||typeof d.logo!=='string'||d.logo.length>180000||d.logo&&!/^data:image\/png;base64,[A-Za-z0-9+/]+=*$/.test(d.logo))throw Error('artwork')}
 for(const id of ['clearBtn','demoBtn'])$(id).addEventListener('click',()=>{restore();ECC_APP.render()})
-return {resize,withLogo,validate,data:()=>({width:width.value,logo}),restore}
+return {setLogo(v){reset();logo=v;ECC_APP.render()},resize,withLogo,validate,data:()=>({width:width.value,logo}),restore}
 })();

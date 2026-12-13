@@ -104,7 +104,7 @@ $('write-tag').onclick=async()=>{
   $('stop-tag').hidden=false;ready();
   $('write-info').textContent=tr('Érintsd az üres kártyát az olvasóhoz.','Hold a blank tag near the reader.','Leere Karte an das Lesegerät halten.','将空白卡靠近读卡器。',"Поднесите пустую карту к считывателю.","Піднесіть порожню картку до зчитувача.");
   try{
-    await new NDEFReader().write({records},{overwrite:false,signal:task.signal});
+    await new NDEFReader().write({records},{overwrite:false,signal:task.signal});if(task===pending)window.Pro?.verify(records);
     if(task===pending)$('write-info').textContent=tr('Az írás elkészült. Olvasd vissza a kártyát.','Written. Read back the tag.','Geschrieben. Karte auslesen.','已写入，请读回。',"Записано. Проверьте чтение.","Записано. Перевірте читання.");
   }catch{
     if(task===pending)$('write-info').textContent=tr('Az írás nem sikerült. Ellenőrizd a jogosultságot és az üres kártyát.','Write failed. Check permission and the blank tag.','Schreiben fehlgeschlagen. Berechtigung und Karte prüfen.','写入失败，请检查权限及空白卡。',"Ошибка записи. Проверьте разрешения и карту.","Помилка запису. Перевірте дозволи й картку.");

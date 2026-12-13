@@ -17,13 +17,14 @@ const grid=el(print,'div','printGrid')
 const all=[...main,...extra]
 for(const id of all){const cb=input(grid,'print-'+id,'checkbox');cb.checked=main.includes(id)}
 function sync(){grid.hidden=!custom.checked;for(const [i,id] of all.entries())$('print-'+id).previousSibling.textContent=i<6?ECC_I18N.messages.payloadLabels[i]:$(id+'-label').textContent}
-function printed(d,fallback){if(!custom.checked)return fallback
+function printed(d,fallback){if(window.Pro)return Pro.rows(d,'print');if(!custom.checked)return fallback
 return [W.header(),...all.flatMap(id=>{const cb=$('print-'+id),v=(main.includes(id)?d[id]:$('ext-'+id).value).trim();return cb.checked&&v?[cb.previousSibling.textContent+': '+v]:[]})].join('\n')}
 print.oninput=()=>{sync();ECC_APP.render()}
 const keys=[...main,...extra.map(k=>'ext-'+k),...flags,'nfc-url','backWarning','backFacebook','backYouTube','backInstagram','backDetail','backExtra','backThird','backLabel0','backLabel1','backLabel2','printCustom',...all.map(k=>'print-'+k)]
 const snapshot=()=>Object.fromEntries(keys.map(k=>[k,$(k).type==='checkbox'?$(k).checked:$(k).value]))
 const defaults=snapshot()
-let active=0,people=[defaults]
+function extend(){keys.push('publicMode','publicName');defaults.publicMode=false;defaults.publicName='';for(const p of people){p.publicMode=false;p.publicName=''}}
+let active=0,people=[{...defaults}]
 function list(){menu.replaceChildren(...people.map((p,i)=>new Option((i+1)+' · '+(i===active?$('name').value:p.name||'').trim()||'—',i)));menu.value=String(active)}
 function install(i){
  report.textContent=vnote.textContent='';$('linearValue').value='';$('linearValue').dispatchEvent(new Event('input'))
@@ -31,7 +32,7 @@ function install(i){
  for(const [k,v] of Object.entries(people[i])){const e=$(k);if(e.type==='checkbox')e.checked=v;else e.value=v}
  $('scanText').value='';$('scanStatus').textContent='';ECCOffline.cancel();$('stop-tag').click();$('stopNfc').click()
  $('allergy').dispatchEvent(new Event('input',{bubbles:true}));$('qr-ice1').dispatchEvent(new Event('change'))
- list();sync();ECC_APP.render();ECCBack()
+ list();sync();window.Pro?.sync();ECC_APP.render();ECCBack()
 }
 menu.onchange=()=>{people[active]=snapshot();install(+menu.value)}
 button(family,'addProfile','Új személy|Add person|Person hinzufügen|添加成员|Добавить|Додати',()=>{if(people.length>=30){alert(W('Legfeljebb 30 személy|Up to 30 people|Maximal 30 Personen|最多30位|До 30 человек|До 30 осіб'));return};people[active]=snapshot();people.push({...defaults});install(people.length-1)})
@@ -41,13 +42,13 @@ function data(){people[active]=snapshot();return {active,people}}
 function validate(f){
  if(f===undefined)return
  if(!f||!Array.isArray(f.people)||!Number.isInteger(f.active)||f.active<0||f.active>=f.people.length||f.people.length>30)throw Error('profiles')
- for(const p of f.people){
+ for(const p of f.people){if(p&&keys.includes('publicMode')&&!Object.hasOwn(p,'publicMode')&&!Object.hasOwn(p,'publicName')){p.publicMode=false;p.publicName=''}
  if(!p||Object.keys(p).length!==keys.length)throw Error('fields')
  for(const k of keys){const e=$(k),v=p[k];if(typeof v!==typeof defaults[k])throw Error('type')
  if(typeof v==='string'&&(v.length>Math.min(1000,e.maxLength>0?e.maxLength:1000)||/[\x00-\x1f]/.test(v)||e.tagName==='SELECT'&&![...e.options].some(o=>o.value===v)))throw Error('value')}
  }
 }
-function restore(f){if(f){people=f.people;install(f.active)}else{people=[snapshot()];active=0;custom.checked=false;sync();list()}}
+function restore(f){if(f){people=f.people;install(f.active)}else{$('publicMode').checked=false;$('publicName').value='';people=[snapshot()];active=0;custom.checked=false;sync();list()}}
 for(const id of ['demoBtn','clearBtn'])$(id).addEventListener('click',()=>{for(const k of keys.filter(k=>k.startsWith('print'))){$(k).checked=defaults[k]}people=[snapshot()];active=0;sync();list();ECC_APP.render()})
 $('clearBtn').addEventListener('click',e=>{if(people.length>1&&!confirm(W('Minden profilt törölsz?|Delete all profiles?|Alle Profile löschen?|删除所有成员？|Удалить все профили?|Видалити всі профілі?')))e.stopImmediatePropagation()},true)
 const contact=section('contacts',$('family'),'Névjegyek · vCard|Contacts · vCard|Kontakte · vCard|联系人 · vCard|Контакты · vCard|Контакти · vCard')
@@ -83,6 +84,6 @@ $('scanFile').addEventListener('change',()=>report.textContent='');$('readNdef')
 document.addEventListener('input',()=>{report.textContent=''},true)
 function local(){for(const [e,label] of words)e.textContent=W(label);sync();list();report.textContent=vnote.textContent=''}
 window.addEventListener('ecc:languagechange',()=>{local();ECC_APP.render()});local()
-return {data,validate,restore,printed,section,el,input,button,status,save,fail,local}
+return {extend,blank:()=>({...defaults}),select:install,data,validate,restore,printed,section,el,input,button,status,save,fail,local}
 })();
 

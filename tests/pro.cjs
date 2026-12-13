@@ -1,0 +1,19 @@
+const {chromium}=require('playwright'),assert=require('assert'),path=require('path'),fs=require('fs')
+;(async()=>{let tmp=fs.mkdtempSync(path.join(require('os').tmpdir(),'ecc-pro-'))+path.sep;let b=await chromium.launch({channel:'msedge',headless:true,args:['--disable-background-networking']});try{
+const p=await b.newPage({viewport:{width:1340,height:920},deviceScaleFactor:1.25});p.setDefaultTimeout(4500);let errors=[]
+p.on('pageerror',e=>{errors.push(e.message);console.log(e.stack.slice(0,200))});p.on('dialog',d=>d.accept());await p.route(/^https?:/,r=>{errors.push('network');return r.abort()});await p.goto(require('url').pathToFileURL(path.resolve(__dirname,'../index.html')).href)
+await p.addStyleTag({content:'.preview-panel{position:static!important;overflow:visible!important;max-height:none!important}'});const snap=async(sel,n)=>assert(await p.locator(sel).first().isVisible())
+await p.click('#demoBtn');await snap('#levels','PH-1');await snap('#form .fields','PH-2');await p.click('[data-mode=advanced]');await p.selectOption('#style','zone-camp');await p.selectOption('#code-kind','square');await p.waitForTimeout(300)
+await p.click('#safety summary');await p.selectOption('#paperLang2','2');await p.selectOption('#payloadLang','2');await p.waitForTimeout(250);console.log(await p.locator('#payload').innerText());await snap('#card-preview','PH-3')
+await p.check('#publicMode');await p.fill('#publicName','Fox');await snap('#safety','PH-4')
+console.log('public',await p.locator('#payload').innerText());assert(!(await p.locator('#card-preview').textContent()).includes('Minta'));assert.equal((await p.locator('#payload').innerText()).trim(),'EMERGENCY CARD\nName: Fox')
+await p.uncheck('#publicMode');await p.selectOption('#paperLang2','0');await p.click('#proof summary');await p.click('#testQR');await p.waitForTimeout(1400);console.log('proof',await p.locator('#proof small').first().innerText());assert((await p.locator('#proof small').first().innerText()).includes('🟢'));await snap('#proof','PH-5')
+await p.check('#frontCanvas');await snap('#front-paint','PH-6')
+await p.selectOption('#front-paint-layer','text2');await p.click('#edit1 summary');await p.click('#contrast1');await p.waitForTimeout(300);await p.click('#lock1');await p.click('#lock1');await p.uncheck('#frontCanvas');await p.click('#library summary');await p.click('#saveLook');await p.click('#useLook');assert.equal(await p.locator('#savedLooks option').count(),1);await p.click('#travel summary');await p.selectOption('#specialType','7');await p.fill('#specialNote','SMS');await p.click('#applySpecial');console.log('notes',await p.inputValue('#ext-notes'))
+await p.click('#bulk summary');await p.setInputFiles('#csvPeople',{name:'test.csv',mimeType:'text/csv',buffer:Buffer.from('name;dob;country\nAlpha;1999-01-02;HU\nBeta;2001-02-03;GB')});await p.waitForTimeout(300)
+console.log('csv',await p.inputValue('#name'),await p.locator('#bulk small').innerText());assert.equal(await p.inputValue('#name'),'Alpha')
+let d=p.waitForEvent('download',{timeout:8500}).catch(()=>null);await p.click('#peoplePdf');let down=await d;console.log('pdf',await p.locator('#bulk small').innerText());assert(down);await down.saveAs(tmp+'group.pdf');console.log('batch ok')
+await p.click('#portable summary');await p.evaluate(()=>{document.querySelector('#ext-ice1').value='Test +36 0000'});for(const [id,file] of [['travelPack','pack.zip'],['remind','calendar.ics'],['calibrate','calibration.pdf'],['bleedPdf','bleed.pdf']]){console.log(id);let dl=p.waitForEvent('download',{timeout:15000});await p.click('#'+id);await(await dl).saveAs(tmp+file)}
+for(const l of ['hu','en','de','ru','uk','zh-CN']){await p.selectOption('#locale',l);await p.selectOption('#payloadLang','0');assert(await p.locator('#payload').innerText().then(s=>s.includes('Alpha')))}
+assert(!errors.length)
+}finally{await b.close()}})()

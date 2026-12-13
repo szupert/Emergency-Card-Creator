@@ -1,0 +1,43 @@
+Emergency Card Creator – készíts saját, internet nélkül is olvasható vészkártyát
+
+Sziasztok!
+
+Motorozás közben nálam van a telefonom, de mi történik, ha lemerül, megsérül, vagy éppen nem tudom elmondani, kit kellene értesíteni? Ebből az ötletből született az Emergency Card Creator.
+
+Egy ingyenes, böngészőben futó kártyakészítőt raktam össze. Készíthetsz vele bankkártya méretű vészkártyát a pénztárcádba, QR-kódos matricát vagy telefonos háttérképet. Motorosoknak, bringásoknak és túrázóknak szántam, de a családban is jól jöhet.
+
+Mit lát az, aki megtalálja?
+
+A kártyára nagy betűkkel ráírhatod például, hogy „Baj esetén értesítendő: Anna”, alá pedig a telefonszámot. Ezt akkor is el lehet olvasni, ha nincs kéznél telefon. A QR-kódba további, általad kiválasztott szöveg kerülhet. A sima szöveges QR beolvasásához nem kell internet, csak olyan kamera vagy QR-olvasó, amely meg tudja jeleníteni a szöveget. A hátlapra tett webes linkek megnyitásához persze már kellhet hálózat.
+
+Letöltés és indítás
+
+Projekt: https://github.com/szupert/Emergency-Card-Creator
+ZIP: https://github.com/szupert/Emergency-Card-Creator/archive/refs/heads/main.zip
+
+Csomagold ki az egész ZIP-et egy mappába. A kicsomagolt mappában nyisd meg az index.html fájlt a böngészőben. Az assets mappát hagyd mellette, abban vannak a programhoz szükséges fájlok. Az első próbához nyugodtan kapcsold le a netet. Nem kell regisztrálnod vagy külön szervert telepítened.
+
+Így készítsd el az első kártyádat
+
+1. Válaszd az Alap módot, és először töltsd be a mintaadatokat. Így személyes adatok nélkül megnézheted, mi hova kerül.
+2. Ha már látod, hogyan működik, töröld a mintát. Add meg a kötelező mezőket és annak a személynek az elérhetőségét, akit baj esetén értesíthetnek. Kérd a beleegyezését, és használj országkódot, például +36-ot.
+3. Válassz kártyát vagy matricát. Az első próbához egyszerű fekete-fehér, négyzetes QR-t javaslok. A fontos telefonszámot érdemes olvasható szövegként is rátenni.
+4. Nézd meg külön a kártyaképet és a QR-ba kerülő szöveget. Ellenőrizd a hátlapot is. Csak azt hagyd rajta, amit egy idegennek is megmutatnál.
+5. Mentsd el PNG-ként vagy készíts nyomtatható PDF-et. Ha később szerkesztenéd, ments külön .ecc projektet is, lehetőleg jelszóval.
+6. Nyomtasd ki sima papírra 100%-os méretben. Kapcsold ki az oldalhoz igazítást. A kártya kb. 85,6 × 54 mm, egy bankkártyával össze tudod hasonlítani.
+7. Olvasd be a papírról egy másik telefonnal is. Ellenőrizd a nevet, számot és az ékezeteket. Ha fóliázod vagy ívelt felületre ragasztod, utána is próbáld ki.
+
+Mit tud még?
+
+Haladó módban saját képet használhatsz, mozgathatod és méretezheted az elemeket, illetve külön szerkesztheted a hátlapot. A hátlapra akár három külön QR-kód is kerülhet. Az Advanced részben NFC-s eszközök is vannak. A közvetlen íráshoz kompatibilis telefon, böngésző és írható címke kell. A sima kártyához semmilyen NFC-eszköz nem szükséges.
+
+Mi a helyzet az adatvédelemmel?
+
+Az offline generátor helyben dolgozik, a megadott adatokat nem küldi el nekem. A szöveges QR-kódot viszont bárki elolvashatja, aki látja vagy lefotózza. A projekt jelszava a mentést védi, a kinyomtatott kódot nem. Sisakra vagy bringára én csak minimális adatot tennék, TAJ-számot, lakcímet és részletes egészségügyi adatokat biztosan nem.
+
+A kártya nem hív automatikusan segítséget, nem követi a helyzetedet, és nincs mögötte ügyelet. Ha változik a telefonszámod vagy valamelyik adatod, a régi nyomatot is cseréld le.
+
+Ha kipróbáljátok, érdekelne, milyen telefonon, böngészőben és mekkora nyomatról működött a beolvasás. Ha hibát találtok, írjátok meg a lépéseket is. Képernyőképet csak mintaadatokkal küldjetek, mert a QR-ból akkor is kiolvashatók a valódi adatok, ha a feliratokat kitakarjátok.
+
+Köszi a visszajelzéseket!
+Kisst"on"tour

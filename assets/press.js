@@ -35,7 +35,7 @@ async function jpeg(svg,w,h){
  const jpg=await new Promise(ok=>c.toBlob(ok,'image/jpeg',.99))
  return {width,height,jpg}
 }
-async function pdf(pages,w,h,n,cols){
+async function pdf(pages,w,h,n,cols,inset=0){
  let chunks=[],size=0,offsets=[0]
  function put(s){let data=typeof s==='string'?enc.encode(s):s;chunks.push(data);size+=data.size??data.length}
  function obj(i,s){offsets[i]=size;put(i+' 0 obj\n'+s+'\nendobj\n')}
@@ -51,7 +51,7 @@ async function pdf(pages,w,h,n,cols){
  let [x,y]=position(i,w,h,cols,k);y=ph.value-y-h
  stream+='q '+pt(w)+' 0 0 '+pt(h)+' '+pt(x)+' '+pt(y)+' cm /Photo Do Q\n'
  for(const a of [-1,1])for(const b of [-1,1]){
- const u=x+(a===1?w:0),v=y+(b===1?h:0)
+ const u=x+(a===1?w:0)-a*inset,v=y+(b===1?h:0)-b*inset
  stream+=pt(u+a*.5)+' '+pt(v)+' m '+pt(u+a*1.9)+' '+pt(v)+' l '+pt(u)+' '+pt(v+b*.5)+' m '+pt(u)+' '+pt(v+b*1.9)+' l S\n'
  }
  }
@@ -68,7 +68,7 @@ async function exportPDF(two){
  try{
  if(!ECC_APP.render()||two&&$('format').value!=='card')throw Error()
  if($('text-overflow')&&!confirm($('text-overflow').textContent))return
- const front=$('card-preview').firstElementChild,back=two&&ECCBack()
+ const front=$('card-preview').firstElementChild,back=two&&ECCBack();if(window.Pro&&!await Pro.before(ECC_APP.current()))return
  if(two&&!back)throw Error()
  const w=parseFloat(front.getAttribute('width')),h=parseFloat(front.getAttribute('height')),{cols,rows}=grid(w,h),n=Number($('printCopies').value)
  if(dims.some(d=>!d.checkValidity())||cols<1||rows<1||!Number.isInteger(n)||n<1||n>10||n>cols*rows||!X.checkValidity()||!Y.checkValidity())throw Error()
@@ -79,5 +79,5 @@ async function exportPDF(two){
  finally{for(const e of [X,Y,mode,go,both,...dims])e.disabled=false}
 }
 go.onclick=()=>exportPDF(false);both.onclick=()=>exportPDF(true)
-return {grid,position,data:()=>[mode.selectedIndex,Number(X.value),Number(Y.value),...dims.map(d=>+d.value)],restore(a){dims.forEach((d,i)=>{const v=a?.[3+i];d.value=Number.isFinite(v)&&v>=+d.min&&v<=+d.max?v:[210,297,4,10][i]});const [m,x,y]=Array.isArray(a)&&a.length>=3&&[0,1,2].includes(a[0])&&a.slice(1,3).every(v=>Number.isFinite(v)&&Math.abs(v)<=5)?a:[1,0,0];mode.selectedIndex=m;X.value=x;Y.value=y}}
+return {pdf,grid,position,data:()=>[mode.selectedIndex,Number(X.value),Number(Y.value),...dims.map(d=>+d.value)],restore(a){dims.forEach((d,i)=>{const v=a?.[3+i];d.value=Number.isFinite(v)&&v>=+d.min&&v<=+d.max?v:[210,297,4,10][i]});const [m,x,y]=Array.isArray(a)&&a.length>=3&&[0,1,2].includes(a[0])&&a.slice(1,3).every(v=>Number.isFinite(v)&&Math.abs(v)<=5)?a:[1,0,0];mode.selectedIndex=m;X.value=x;Y.value=y}}
 })();

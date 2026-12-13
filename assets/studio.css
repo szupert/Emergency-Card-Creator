@@ -14,3 +14,16 @@
 #install{font-size:13px;width:auto;padding:8px 12px}
 @media print{.studio,#install{display:none!important}}
 
+
+#actualContent{white-space:pre-wrap;overflow-wrap:anywhere;max-height:19rem;overflow:auto}
+#calLine{width:50mm;border:solid currentColor;border-width:0 2px 2px;text-align:center;margin:10px auto}
+.paint-panel:fullscreen{overflow:auto;padding:20px;background:#fff}
+.ruled:after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(90deg,#00ebff70 0 1px,transparent 1px 5.841%),repeating-linear-gradient(#00ebff70 0 1px,transparent 1px 9.263%)}
+.ruled:before{content:"";position:absolute;inset:5.56% 3.505%;border:1px dashed #ff6347;pointer-events:none;z-index:2}
+.roundedPreview{border-radius:4% / 6.35%;overflow:hidden}
+.strongUI .panel,.strongUI details,.strongUI label,.strongUI summary,.strongUI small,.strongUI p,.strongUI input,.strongUI select{background:#fff!important;color:#000!important;border-color:#000!important}
+.strongUI button{background:#071529!important;color:#fff!important;border:2px solid #ffc42c!important}
+.studio select,.studio input,.studio button{max-width:100%;min-width:0}
+.studio button{margin:4px 3px 4px 0}
+#proof small,#library small{overflow-wrap:anywhere}
+
