@@ -47,3 +47,8 @@ A QR nem függ ezektől. Ne tárolj személyes vészadatot GitHub Pages-en.
 - [x] Tematikus kereső, négy nyelv, négy forma, 40 mm QR és saját háttér támogatása.
 - [x] 1440/1440 SVG ellenőrzés, 360/360 ajánlott alak visszaolvasása, 72 katalógusminta.
 - [ ] Teljes új integrációs regresszió és fizikai beolvasás/nyomtatás. A korábbi NFC hardveres feladat változatlan.
+
+## v1.8 — karakteres, formavágott matricák
+- [x] 8 külön kompozíció és saját körvonal, 508 matricastílus; 40 mm QR, átlátszó SVG/PNG, helyi háttér.
+- [x] Célzott 8/8 digitális QR-visszaolvasás/kontúr, .ecc és NFC tesztek.
+- [ ] Teljes integrációs regresszió, fizikai nyomtatás és vágás. Következő kreatív bővítés: egyedi illusztráció, ne színvariációk szaporítása.

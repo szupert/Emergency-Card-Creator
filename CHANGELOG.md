@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.8 — 2026-12-13
+- Eight independent full-character/scene die-cut illustrations, each with a distinct physical outline and composition; the original 500 sticker IDs and 20 card styles are retained.
+- Real 40 mm QR drawn last; transparent outside contour in SVG and 600 DPI PNG, local artwork, four locales, .ecc restore. New designs use their own fixed dimensions rather than the old shape selector.
+- Scoped browser QA: 8/8 complete artwork QR round trips and outline containment, actual PNG/SVG export, custom background and project restore; NFC tests PASS. Full legacy integrated regression and physical cut/print/readback pending.
+- No changes to QR/NFC encoders or old renderers; original unofficial artwork only. No machine-specific cutter job.
+
 ## v1.7 — 2026-12-13
 - 360 additional original SVG designs in 18 multilingual groups: 90 distinct motifs × cover/poster, comic, neon and monochrome engraving treatments; total 500 stickers and 20 wallet cards.
 - Added local thematic sticker search without changing existing project format.

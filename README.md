@@ -14,7 +14,7 @@
 - Bankkártyaméretű (**85,60 × 53,98 mm**) vészhelyzeti kártyák készítése.
 - A QR-kód **több soros, olvasható szöveget** tartalmaz, **nem webcímet**.
 - Helyben futó, külön szerver és regisztráció nélküli generátor.
-- 20 bankkártya- és 500 matricaváltozat, 40 × 40 mm-es QR-kóddal.
+- 20 bankkártya- és 508 matricaváltozat, 40 × 40 mm-es QR-kóddal.
 - SVG, 600 DPI PNG, csak QR PNG, TXT export és 1:1 méretű nyomtatás.
 - 10 további vészadatmező, külön QR/NFC kapcsolók, saját helyi háttérkép, négy matricaforma és 1080 × 1920 telefonháttér.
 - NFC-programozási export: NDEF, Type 2 TLV, HEX és íróprogram JSON; NTAG213/215/216 pontos kapacitásfigyeléssel. Az USB-s fizikai írás külön fejlesztés.
@@ -25,7 +25,13 @@
 - A4-es többpéldányos nyomtatás vágásjelekkel, külön elő-/hátlap és nagybetűs QR-adatlap.
 
 
-## Új v1.7 — 500 matricastílus
+## Új v1.8 — karakteres, formavágott matricák
+
+A felhasználói észrevétel alapján a darabszám helyett a kompozíciók változatossága a cél. A **Megjelenés → Matrica → Karakteres, formavágott matricák** csoportban nyolc önálló, teljes alakos illusztráció: QR-t tartó retro robot, ráülő matrózkacsa, QR-t ölelő tengeri szivacs, egykerekező motoros, zóna-túlélő gázmaszk, bakelit albumborító, képregénycsillag és UFO mentőfény. Minden sablonnak saját fizikai mérete és körvonala van; a 40 mm-es QR változatlan. Az SVG és az új sablonok 600 DPI PNG-je átlátszó a körvonalon kívül. A négy régi matricaforma továbbra is rendelkezésre áll a korábbi 500 sablonnál. Az új formák egyedi mérete nem változtatható a régi alakválasztóval. A grafika saját illusztráció, nem hivatalos vagy licencelt franchise-asset. A kontúr nem gépspecifikus vágóprogram.
+
+[Digitális tesztjegyzőkönyv](docs/TEST_RESULTS_V1.8.md).
+
+## v1.7 — 500 matricastílus
 
 360 új, eredeti vektorgrafikai változat, 18 új témacsoportban: rock/metal, elektronikus zene és hiphop, albumborító-koncepciók, rajzfilmes állatok, anime, fantasy, sci-fi, horror, sorozatok, játékok, utcai verseny, stunt, katonai/rendvédelmi hangulat, kozmikus és pszichedelikus művészet, vicces pop, retró és extrém szürrealizmus. 90 önálló új motívum × 4 grafikai feldolgozás (borító, képregény, neon, metszet). A 140 korábbi matrica megmarad, így összesen **500 matricastílus + 20 bankkártya-arculat**. Négy forma, 40 mm QR, többnyelvű kereső és saját, helyi háttérkép. A grafikák nem hivatalos műalkotások vagy licencelt albumborítók. [v1.7 ellenőrzési jegyzőkönyv](docs/TEST_RESULTS_V1.7.md).
 
@@ -51,7 +57,7 @@ A két generátor 48 választható NFC/HF RFID **exportprofilt** kezel (NTAG, Ul
 4. Generáld le, majd töltsd le SVG/PNG formátumban vagy nyomtasd ki 100%-os méretben.
 5. A QR-kódot ellenőrizd egy másik telefonnal, kikapcsolt internetkapcsolat mellett.
 
-Az összes szükséges statikus összetevő helyben található: `index.html`, `assets/app.js`, `assets/i18n.js`, `assets/style.css`, `assets/qrcode.min.js`, `assets/nfc.js`, `assets/extensions.js`, `assets/project-tools.js`, `assets/sticker-templates.js`, `assets/sticker-collection.js`, `assets/sticker-extreme.js`, `assets/nfc-ui.js`.
+Az összes szükséges statikus összetevő helyben található: `index.html`, `assets/app.js`, `assets/i18n.js`, `assets/style.css`, `assets/qrcode.min.js`, `assets/nfc.js`, `assets/extensions.js`, `assets/project-tools.js`, `assets/sticker-templates.js`, `assets/sticker-collection.js`, `assets/sticker-extreme.js`, `assets/sticker-characters.js`, `assets/nfc-ui.js`.
 
 ## Adatvédelem és biztonság
 
@@ -95,8 +101,9 @@ python tests/test_tags.py
 python tests/test_stickers.py
 python tests/test_collection.py
 python tests/test_extreme.py
+python tests/test_diecut.py
 ```
 
-**Projektállapot:** v1.7 — 500 matrica, 20 bankkártya, 7 bilétaméret, 48 NFC exportprofil. 1440/1440 új SVG geometriai ellenőrzés, 360/360 ajánlott alak QR-visszaolvasás (célzott javítás után), 72/72 katalógusminta. A teljes új integrációs regresszió és fizikai tesztek még hátravannak.
+**Projektállapot:** v1.8 — 508 matrica (500 korábbi + 8 különleges formavágott), 20 bankkártya, 7 bilétaméret, 48 NFC exportprofil. 8/8 új teljes képes QR és körvonal ellenőrzés, átlátszó SVG/600 DPI PNG, saját háttér, négy nyelv és .ecc visszatöltés: célzott PASS. Teljes korábbi integrációs regresszió, fizikai nyomtatás/vágás és NFC-írás függőben.
 
 **Licenc:** a QRCode.js MIT-licencű; a saját projekt forráskódjához még nincs kiválasztott nyílt forrású licenc.

@@ -50,3 +50,6 @@ Insgesamt 140 Aufkleberdesigns in Themengruppen: Spiele, Militär, Dienst, Carto
 
 ## v1.7: 500 Aufkleberdesigns
 360 neue eigene Vektordesigns in 18 Gruppen: 90 Motive mit vier Gestaltungen (Cover/Poster, Comic, Neon, Schwarzweiß-Gravur). Musik, Cover-Konzepte, Animation, Film, Serien, Fantasy, Spiele, Motorsport, Taktik und Surrealismus. 500 Aufkleber-, 20 Kartendesigns, vier Formen, 40-mm-QR, lokale Suche und eigene Hintergrundbilder. Keine offiziellen Cover oder lizenzierten Bilder enthalten. 1.440 SVG-Struktur-/Maßprüfungen und 360 QR-Rücklesetests in der empfohlenen Form; vollständige Integration und physische Tests ausstehend. [QA](TEST_RESULTS_V1.7.md).
+
+## v1.8: Figuren und Konturaufkleber
+Acht neue eigenständige Illustrationen mit individuellen Konturen und festen Maßen, insgesamt 508 Aufkleberdesigns; 20 Karten unverändert. Auswahl unter Figuren & Konturaufkleber. 40-mm-QR, transparenter Außenbereich im SVG/600-DPI-PNG, lokale Hintergründe und Projektdateien. Eigene inoffizielle Grafiken, keine Schneidemaschinendatei. Gezielte 8/8 QR-Tests bestanden; vollständige Regression und physische Prüfung offen. [QA](TEST_RESULTS_V1.8.md).

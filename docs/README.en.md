@@ -51,3 +51,6 @@ Select Appearance → Sticker → New sticker designs. There are now 40 sticker 
 
 ## v1.7: 500 sticker designs
 360 new original vector styles in 18 groups, comprising 90 motifs with four graphic treatments: cover/poster, comic, neon and monochrome engraving. Music, album-cover concepts, cartoons, animation, film, series, fantasy, games, motorsport, tactical and surreal themes. The original 140 remain; 500 sticker styles, 20 card styles, four shapes, 40 mm QR, local search and custom background. No official covers or licensed artwork bundled. Independent renderer QA: 1,440 SVG structure/size checks and 360 recommended-shape QR round trips; full integration/physical validation pending. [QA](TEST_RESULTS_V1.7.md).
+
+## v1.8: character and die-cut designs
+Eight new full-scene illustrations with independent contours and fixed physical sizes, retaining the original 500 stickers and 20 wallet cards. Select Character & die-cut stickers. True 40 mm QR, transparent exterior in SVG/600 DPI PNG, local backgrounds and editable projects. Original unofficial artwork, not a cutter job. Scoped 8/8 image read-back PASS; full legacy regression and physical validation pending. [QA](TEST_RESULTS_V1.8.md).
