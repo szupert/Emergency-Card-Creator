@@ -58,6 +58,7 @@ function prepFront(){
  let ti=0,pi=0;
  const kind=$('style').value.startsWith('zone-');
  for(const e of [...main.children]){
+  if(e.hasAttribute('data-brand'))continue;
   let id;
   if(e.localName==='text'){
    id='text'+ti++;

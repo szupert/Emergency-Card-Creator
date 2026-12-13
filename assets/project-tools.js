@@ -145,7 +145,7 @@ function buildBack(){
   if(label)s+='<g font-family="Arial,sans-serif" paint-order="stroke" stroke="#0a1116" stroke-width="3">'+line(label,x+size/2,y+size+24,fitText(label,size,20,10))+'</g>';
   s+='</g>';
  });
- return s+'</g>'+ECCMark(818,520,'end')+'</svg>';
+ return s+'</g>'+ECCCardMark()+'</svg>';
 }
 let incomplete=false;
 
