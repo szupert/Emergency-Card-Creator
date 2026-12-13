@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.9 — 2026-12-13
+- Six-language editor, character-card details and live QR dimensions.
+- Selective import preserving layouts, bundled jsQR and local NDEF text import with optional Web NFC reading.
+- Optional PBKDF2-SHA256 / AES-GCM project protection, A4 PDF export and duplex alignment.
+- Small lowercase credit on card artwork.
+
 ## v1.8 — 2026-12-13
 - Eight independent full-character/scene die-cut illustrations, each with a distinct physical outline and composition; the original 500 sticker IDs and 20 card styles are retained.
 - Real 40 mm QR drawn last; transparent outside contour in SVG and 600 DPI PNG, local artwork, four locales, .ecc restore. New designs use their own fixed dimensions rather than the old shape selector.

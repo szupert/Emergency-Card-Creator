@@ -5,7 +5,7 @@
 **Dokumentáció nyelve / README language:**
 🇭🇺 **Magyar (alapértelmezett)** · 🇬🇧 [English](docs/README.en.md) · 🇩🇪 [Deutsch](docs/README.de.md) · 🇨🇳 [简体中文](docs/README.zh-CN.md)
 
-**A weboldal alapnyelve magyar.** A jobb felső nyelvválasztóval angol, német vagy egyszerűsített kínai felületre lehet váltani. Az így készülő QR szövege és a kártyafeliratok is a kiválasztott nyelvet használják.
+**A weboldal alapnyelve magyar.** A jobb felső nyelvválasztóval orosz, ukrán, angol, német vagy egyszerűsített kínai felületre lehet váltani. Az így készülő QR szövege és a kártyafeliratok is a kiválasztott nyelvet használják.
 
 **Készítői jelzés:** Powered by Kisstontour.
 
@@ -14,7 +14,7 @@
 - Bankkártyaméretű (**85,60 × 53,98 mm**) vészhelyzeti kártyák készítése.
 - A QR-kód **több soros, olvasható szöveget** tartalmaz, **nem webcímet**.
 - Helyben futó, külön szerver és regisztráció nélküli generátor.
-- 20 bankkártya- és 508 matricaváltozat, 40 × 40 mm-es QR-kóddal.
+- 406 jelenetes kártya és 38 figurás minta kártyához vagy matricához. A QR mérete az elrendezéstől függ.
 - SVG, 600 DPI PNG, csak QR PNG, TXT export és 1:1 méretű nyomtatás.
 - 10 további vészadatmező, külön QR/NFC kapcsolók, saját helyi háttérkép, négy matricaforma és 1080 × 1920 telefonháttér.
 - NFC-programozási export: NDEF, Type 2 TLV, HEX és íróprogram JSON; NTAG213/215/216 pontos kapacitásfigyeléssel. Az USB-s fizikai írás külön fejlesztés.
@@ -25,7 +25,17 @@
 - A4-es többpéldányos nyomtatás vágásjelekkel, külön elő-/hátlap és nagybetűs QR-adatlap.
 
 
-## Új v1.8 — karakteres, formavágott matricák
+## v1.9 · Mentés, beolvasás és nyomtatás
+
+Nyisd meg a kicsomagolt mappa index.html fájlját. A Haladó és az Advanced nézetben a QR-képet a csomag helyben olvassa. A beolvasott szövegből csak a jóváhagyott mezőket veszi át. A hátlap és a vászon megmarad. NDEF szövegrekord fájlból vagy támogatott Web NFC böngészővel olvasható.
+
+A mentéshez megadott jelszó az .ecc fájlt védi. A jelszó nem állítható vissza. Jelszó nélkül a projekt olvasható marad. A nyomat, a QR és az NDEF külön kimenet. A kétoldalas A4 PDF nyomtatásakor válaszd ugyanazt a lapfordítást és 100% méretet, majd egy próbalapon állítsd be az X és Y korrekciót.
+
+A korábbi sablonok csak régi projektekhez maradtak meg.
+
+## Korábbi változatok
+
+### v1.8 — karakteres, formavágott matricák
 
 A felhasználói észrevétel alapján a darabszám helyett a kompozíciók változatossága a cél. A **Megjelenés → Matrica → Karakteres, formavágott matricák** csoportban nyolc önálló, teljes alakos illusztráció: QR-t tartó retro robot, ráülő matrózkacsa, QR-t ölelő tengeri szivacs, egykerekező motoros, zóna-túlélő gázmaszk, bakelit albumborító, képregénycsillag és UFO mentőfény. Minden sablonnak saját fizikai mérete és körvonala van; a 40 mm-es QR változatlan. Az SVG és az új sablonok 600 DPI PNG-je átlátszó a körvonalon kívül. A négy régi matricaforma továbbra is rendelkezésre áll a korábbi 500 sablonnál. Az új formák egyedi mérete nem változtatható a régi alakválasztóval. A grafika saját illusztráció, nem hivatalos vagy licencelt franchise-asset. A kontúr nem gépspecifikus vágóprogram.
 
@@ -104,6 +114,6 @@ python tests/test_extreme.py
 python tests/test_diecut.py
 ```
 
-**Projektállapot:** v1.8 — 508 matrica (500 korábbi + 8 különleges formavágott), 20 bankkártya, 7 bilétaméret, 48 NFC exportprofil. 8/8 új teljes képes QR és körvonal ellenőrzés, átlátszó SVG/600 DPI PNG, saját háttér, négy nyelv és .ecc visszatöltés: célzott PASS. Teljes korábbi integrációs regresszió, fizikai nyomtatás/vágás és NFC-írás függőben.
+**Projektállapot** · v1.9 · [Ellenőrzések és nyitott tételek](docs/ROADMAP.md)
 
 **Licenc:** a QRCode.js MIT-licencű; a saját projekt forráskódjához még nincs kiválasztott nyílt forrású licenc.

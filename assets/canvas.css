@@ -24,3 +24,7 @@
 @media(max-width:850px){#paint-panel{position:static;max-height:none;overflow:visible}#back-editor{display:block}}
 @media print{.paint-panel>:not(.paint-host),.paint-box,#canvas-toggle,.paint-resize{display:none!important}.paint-host{outline:none!important;background:none!important;position:static!important}#front-paint.editing #card-preview{position:absolute;width:var(--print-width);height:var(--print-height)}}
 
+
+.offline-tools{display:grid;gap:8px;margin:12px 0}.offline-tools[hidden],.offline-tools [hidden]{display:none!important}.offline-tools label{overflow-wrap:anywhere}.offline-tools input[type=checkbox],#photoData{width:18px;height:18px;min-height:18px;vertical-align:middle;margin:0 6px}.offline-tools:has(input[type=checkbox]) label:has(input[type=checkbox]){display:flex;align-items:center;gap:6px}#text-overflow{color:#932f17;overflow-wrap:anywhere}#importPreview{background:#fff8df;padding:14px}#front-paint select{max-width:100%}
+
+label[hidden]:has(#photoData){display:none!important}.offline-tools label span{min-width:0}.offline-tools button{white-space:normal}.offline-tools input{max-width:100%}

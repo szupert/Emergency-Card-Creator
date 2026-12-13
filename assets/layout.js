@@ -24,7 +24,7 @@ function control(parent,id,name,options,initial){
  return e;
 }
 const face='Betűtípus|Font|Schrift|字体|Шрифт|Шрифт',size='Betűméret|Type size|Schriftgröße|字号|Размер шрифта|Розмір шрифту',pos='Szöveg helye|Text alignment|Textposition|文字位置|Положение текста|Положення тексту';
-const fontLabels=fonts.map(f=>f.split(',')[0]);
+const dataBlock=document.createElement('label');dataBlock.innerHTML='<input type="checkbox" id="photoData" checked> <span></span>';document.getElementById('style').closest('label').after(dataBlock);function dataLabel(){dataBlock.lastChild.textContent=W('Figurás kártyán is látszódjanak az adatok|Show details on character cards|Daten auf Motivkarten anzeigen|角色卡显示资料|Показывать данные на картах с персонажами|Показувати дані на картках із персонажами')}dataLabel();window.addEventListener('ecc:languagechange',dataLabel);$('photoData').onchange=()=>ECC_APP.render();const fontLabels=fonts.map(f=>f.split(',')[0]);
 function grid(parent){const g=add(parent,'div');g.className='edit-grid';return g}
 const f=grid(front);
 control(f,'frontFont',face,fontLabels,0);
@@ -132,7 +132,7 @@ file.onchange=async()=>{
  finally{img?.close();if(key===ticket)file.value=''}
 };
 $('format').addEventListener('change',sync);window.addEventListener('ecc:languagechange',sync);sync();
-function data(){return {frontEnabled:$('frontCanvas').checked,backPieces:ECCCanvas.snapshot(),frontPieces:ECCFront.snapshot(),values:Object.fromEntries(Object.keys(defaults).map(k=>[k,v(k)])),photo}}
+function data(){return {photoData:$('photoData').checked,frontEnabled:$('frontCanvas').checked,backPieces:ECCCanvas.snapshot(),frontPieces:ECCFront.snapshot(),values:Object.fromEntries(Object.keys(defaults).map(k=>[k,v(k)])),photo}}
 async function check(d){
  if(d===undefined)return;
  if(!d||!d.values||typeof d.photo!=='string')throw Error();
@@ -152,7 +152,7 @@ async function check(d){
 }
 function restore(d){
  reset('front');reset('back');
- if(d){for(const k of Object.keys(defaults))$(k).value=d.values[k];photo=d.photo;ratio=d.ratio||1;ECCCanvas.resetAll(d.backPieces);ECCFront.resetAll(d.frontPieces);$('frontCanvas').checked=!!d.frontEnabled}
+ $('photoData').checked=d?.photoData!==false;if(d){for(const k of Object.keys(defaults))$(k).value=d.values[k];photo=d.photo;ratio=d.ratio||1;ECCCanvas.resetAll(d.backPieces);ECCFront.resetAll(d.frontPieces);$('frontCanvas').checked=!!d.frontEnabled}
  sync();
 }
 const clamp=(x,min,max)=>Math.max(min,Math.min(x,max));

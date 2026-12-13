@@ -62,5 +62,37 @@
     "offlineNotice": "无需网络即可直接读取二维码中的信息。",
     "unknown": "未知",
     "language": "语言"
+  },
+  "ru": {
+    "appTitle": "Emergency Card Creator",
+    "tagline": "Бесплатный автономный редактор экстренных карт",
+    "name": "Полное имя",
+    "birthDate": "Дата рождения",
+    "socialSecurity": "TAJ",
+    "bloodType": "Группа крови",
+    "allergies": "Аллергия",
+    "country": "Страна",
+    "scanMe": "Сканируйте",
+    "download": "Скачать",
+    "print": "Печать",
+    "offlineNotice": "Данные QR читаются без интернета.",
+    "unknown": "Неизвестно",
+    "language": "Язык"
+  },
+  "uk": {
+    "appTitle": "Emergency Card Creator",
+    "tagline": "Безкоштовний автономний редактор екстрених карток",
+    "name": "Повне ім’я",
+    "birthDate": "Дата народження",
+    "socialSecurity": "TAJ",
+    "bloodType": "Група крові",
+    "allergies": "Алергія",
+    "country": "Країна",
+    "scanMe": "Скануйте",
+    "download": "Завантажити",
+    "print": "Друк",
+    "offlineNotice": "Дані QR можна читати без інтернету.",
+    "unknown": "Невідомо",
+    "language": "Мова"
   }
 }

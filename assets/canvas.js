@@ -39,7 +39,8 @@ function warn(){
  }));
  note.textContent=overlap?tr('Egy QR-kód másik elemet takarhat. Húzd távolabb, és próbáld beolvasni.|Possible QR overlap. Move it and test scanning.|QR-Überlappung prüfen.|检查二维码重叠。|QR может перекрывать другой элемент. Переместите и проверьте сканирование.|QR може перекривати інший елемент. Перемістіть і перевірте сканування.'):'';
 }
-function update(){
+function measure(){if(!front)return;const q=items.find(a=>a.key==='qr0'),hint=document.querySelector('.preview-panel .hint');if(q&&hint)hint.textContent=hint.textContent.replace(/· [0-9.]+ mm$/,'· '+Number((q.w*q.pos.s/10).toFixed(1))+' mm')}
+function update(){measure();
  const a=current();box.hidden=!a;reset.disabled=zoom.disabled=!a;choose.value=active;warn();
  if(!a){out.textContent='';return}
  const {x,y,s}=a.pos,w=a.w*s,h=a.h*s;
@@ -145,6 +146,6 @@ function forget(id){
  if(['backOrder','backQrAlign','backCount'].includes(id))for(let i=0;i<3;i++)delete poses['qr'+i];
  if(['backAlign','backOffset'].includes(id))for(const k of ['info','title','extra','third','warning'])delete poses[k];
 }
-return {mount,snapshot,resetAll,check,forget};
+return {measure,mount,snapshot,resetAll,check,forget};
 }
 window.ECCCanvas=createCardCanvas(false);window.ECCFront=createCardCanvas(true);

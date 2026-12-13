@@ -41,3 +41,5 @@ if([...sel.options].some(o=>o.value===l)){sel.value=l;sel.dispatchEvent(new Even
 });
 return tr;
 })();
+
+window.ECCMark=(x,y,anchor='start')=>'<text x="'+x+'" y="'+y+'" text-anchor="'+anchor+'" font-family="Arial,sans-serif" font-weight="400" font-size="10" opacity=".42" fill="#ffffff" stroke="#151a20" stroke-width=".65" paint-order="stroke">Powered by kisstontour</text>';

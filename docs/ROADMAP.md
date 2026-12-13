@@ -1,19 +1,24 @@
-# Roadmap — v1.7
+# Roadmap · v1.9
 
-## Megvalósított offline generátor
-- [x] 20 kártya + 20 matrica téma, 40 mm QR, négy nyelv, SVG/PNG/TXT/1:1 print.
-- [x] QR/NFC mezőválasztás, 10 további vészadatmező, helyi háttérkép, matricaforma, telefonháttér.
-- [x] NDEF/TLV/HEX/JSON export, NTAG213/215/216 kapacitás, regressziós teszt.
-- [x] Szerkeszthető, explicit helyi .ecc projektfájl, háttérképpel és beállításokkal.
-- [x] Beolvasott szöveg importja és ellenőrzése; natív képdekóder ha a böngésző támogatja.
-- [x] Külön hátoldal (kritikus felirat, három HTTPS QR), A4 többpéldányos elő-/hátlap nyomtatás vágásjelekkel, A4 QR-adatlap.
+## Elkészült és szoftveresen ellenőrzött
 
-## Következő mérföldkövek (jóváhagyott fejlesztési irány, még nem kész)
-- [ ] Univerzális, csomagolt offline QR-képdekóder; NFC-adatok importja.
-- [ ] Külön print/QR/NFC láthatóság, nyomtatott kritikus mezők, egyedi logó/elhelyezés, szabad matricaméret, külön QR/gravír formák.
-- [ ] Külön szabadon méretezhető QR nélküli kártya; nyomdai PDF közvetlen export, duplex kalibráció, lézergravírozás, Code 128 méretvizsgálat.
-- [ ] Családi projektek, opcionális titkosított helyi mentés, vCard, frissítési emlékeztető, többnyelvű QR kapacitásvizsgálat, PWA.
-- [ ] Fizikai nyomat és telefonos QR olvasás, CJK glyph, több böngésző, GitHub Pages live QA.
+- [x] Hat nyelv, 20 × 20 tematikus jelenet, 6 kiemelt jelenet és 38 figurás minta.
+- [x] Elő- és hátlapi vászon, átlátszó hátlap, 0–3 gyorslink. QR-méret frissítése és hosszú adat jelzése.
+- [x] Offline QR-képbeolvasás a csomagolt jsQR-rel, NDEF szövegfájl, választható mezőimport a meglévő elrendezés megtartásával.
+- [x] Opcionális jelszavas .ecc projekt, külön ellenőrzött téves jelszóval.
+- [x] Közvetlen PDF-export képalapú A4 oldalakkal, hosszú vagy rövid él szerinti fordítás és kétirányú eltolás.
+- [x] 48 NFC-profil és NDEF szoftverteszt.
+
+## Ellenőrizendő
+
+- [ ] Fizikai nyomat, kétoldalas illesztés, kínai betűk, telefonos beolvasás.
+- [ ] Valódi NFC-írás és visszaolvasás. Web NFC hiányában az NDEF fájl használható.
+- [ ] Valódi Android és iOS, Safari, Firefox, érintéses vászon.
+
+## További ötletek
+
+- [ ] Több családtag egy projektben, vCard, PWA és emlékeztető.
+- [ ] Külön nyomtatási mezőválasztás, saját logó, szabad matricaméret és Code 128 méretvizsgálat.
 
 ## NFC kisüzem
 - [ ] ACR122U PC/SC hardver próba + NTAG216 CC ellenőrzés.

@@ -42,7 +42,7 @@ ${index>=ECCGallery.start?ECCGallery.frame(index,diameter+(n>49?20:0)):` <rect x
  ${label(470,59,'ICE / '+(demo?W('MINTA|SAMPLE|MUSTER|样例|ОБРАЗЕЦ|ЗРАЗОК'):W('OFFLINE|OFFLINE|OFFLINE|离线|ОФЛАЙН|ОФЛАЙН')),19,gold,3)}
  ${label(468,96,W.header(),ru?27:36,white,1)}
  ${body}
- ${label(470,504,'Powered by Kisstontour',15,'#eadcc3',.6)}
+ ${ECCMark(470,504)}
 
  ${window.ECC_CODES.svg({type,n,isDark:q.isDark},cx-(diameter+(n>49?(index===1?36:20):0))/2,cy-(diameter+(n>49?(index===1?36:20):0))/2,diameter+(n>49?(index===1?36:20):0))}
  </svg>`

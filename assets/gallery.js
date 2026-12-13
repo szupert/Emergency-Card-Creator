@@ -8,7 +8,7 @@ window.ECCGallery = (() => {
     for(let n=1;n<=20;n++){
       const label=' · '+pad(n);
       const x=[0,1,2,8,11,12,13,14,17,18,19].includes(i)?331:i===10?249:178;
-      rows.push(['art-'+pad(i+1)+'-'+pad(n),hu+label,en+label,en+label,en+label,x,384,204,c,null]);
+      rows.push(['art-'+pad(i+1)+'-'+pad(n),hu+label,en+label,en+label,en+label,i===0&&n===1?319:x,i===0&&n===1?280:384,i===0&&n===1?157:204,c,null]);
     }
   });
   const group = index => Math.floor((index-start)/20);
