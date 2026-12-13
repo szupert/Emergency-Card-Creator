@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.5 — 2026-12-13
+- 20 new sticker-only original SVG styles inspired by international emergency-label use cases; 40 sticker styles in total, 20 wallet-card styles unchanged.
+- Four shape choices, recommended shape per new design, local background and protected QR/text contrast; 40 mm QR unchanged.
+- Format-dependent style selector, four locales, .ecc project restore with new sticker-only styles and old schema compatibility.
+- 80/80 new style/shape combinations decoded from complete sticker images; old browser regression and 48 NFC profiles PASS. Physical verification pending.
+- No change to QR/NFC engine or tag creator.
+
 ## v1.4 — 2026-12-13
 - Separate pet/luggage tag creator: seven nominal sizes, engraving/print/QR/NDEF, four languages.
 - 48 NFC/HF RFID export profiles; Type 4 NLEN and logical NDEF, explicit capacity; unchanged legacy NTAG output.

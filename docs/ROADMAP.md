@@ -1,4 +1,4 @@
-# Roadmap — v1.3
+# Roadmap — v1.5
 
 ## Megvalósított offline generátor
 - [x] 20 kártya + 20 matrica téma, 40 mm QR, négy nyelv, SVG/PNG/TXT/1:1 print.
@@ -31,3 +31,8 @@ A QR nem függ ezektől. Ne tárolj személyes vészadatot GitHub Pages-en.
 - [x] Pet és csomagbiléta, hét kereskedelmi névleges méret, gravír és nyomtatási SVG/PNG, külön QR, 4 nyelv.
 - [x] 48 NFC/HF RFID logikai exportprofil, Type 4 NLEN, manuális kapacitás, régi v1 NTAG TLV/job kompatibilitás, digitális regresszió.
 - [ ] Fizikai bilétaméret/furat/gravír és NFC antenna teszt. A választott ACR122U + NTAG216 első writer prototípus. Új kártyacsaládokhoz adapter és fizikai read-back, csak szükség szerint. LF/UHF nem támogatott NDEF-ként.
+
+## v1.5 — matricakatalógus
+- [x] 20 új, matrica-specifikus arculat; 40 matricaválasztás és 20 bankkártyaválasztás. Négy forma, saját háttér, négy nyelv, régi projektek betöltése.
+- [x] 80 új alak/stílus digitális QR-visszaolvasás és korábbi regresszió PASS; kutatási és gyártási jegyzetek: `STICKERS.md`, `TEST_RESULTS_V1.5.md`.
+- [ ] Fizikai matrica, ragasztó/anyag, QR-olvasás készüléken; továbbra is következő önálló fejlesztési egység az NFC writer.

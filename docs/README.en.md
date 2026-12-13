@@ -42,3 +42,6 @@ Local editable `.ecc` project import/export (unencrypted; keep private), QR text
 ## v1.4: pet and luggage tags
 
 Open [tags.html](../tags.html) from the header. Seven nominal blank sizes, owner's name/phone plus pet name (pet only), separate QR, 1:1 print, SVG and 600 DPI PNG. 48 NFC/HF RFID **export profiles**, not hardware drivers; measured capacity for non-default tags. Type 4 NLEN and logical NDEF; old NTAG output remains compatible. LF/UHF/implanted animal chips are not supported. [Technical details](NFC_EXPORT.md) · [QA](TEST_RESULTS_V1.4.md).
+
+## v1.5: 20 additional sticker designs
+Select Appearance → Sticker → New sticker designs. There are now 40 sticker styles and 20 unchanged wallet-card styles. The 20 new designs work with four shapes, locally processed custom backgrounds, and a 40 mm QR area. Existing .ecc format retained. 80/80 new combinations passed digital QR read-back; physical printing and phone verification are pending. [Design research](STICKERS.md) · [QA](TEST_RESULTS_V1.5.md).

@@ -41,3 +41,6 @@ Lokaler Import/Export bearbeitbarer `.ecc`-Dateien (unverschlüsselt; privat auf
 ## v1.4: Tier- und Gepäckanhänger
 
 Öffne [tags.html](../tags.html). Sieben Nennmaße, Haltername/Telefon und Tiername (nur Tiermarke), separater QR, SVG/PNG mit 600 DPI, Druck 1:1. 48 NFC/HF-RFID-Exportprofile, keine Hardwaretreiber; tatsächliche Kapazität bei anderen Tags angeben. Type-4-NLEN/logisches NDEF. LF/UHF/Tierimplantate werden nicht unterstützt. [NFC](NFC_EXPORT.md) · [QA](TEST_RESULTS_V1.4.md).
+
+## v1.5: 20 zusätzliche Aufkleberdesigns
+Unter Gestaltung → Aufkleber → Neue Aufkleberdesigns stehen jetzt insgesamt 40 Aufkleberdesigns zur Verfügung. 20 Kartendesigns bleiben unverändert. Die neuen Vorlagen unterstützen vier Formen, lokale Hintergrundbilder und einen 40-mm-QR-Bereich. .ecc bleibt kompatibel. 80/80 Kombinationen digital ausgelesen; physische Druck- und Handytests stehen aus. [Recherche](STICKERS.md) · [QA](TEST_RESULTS_V1.5.md).

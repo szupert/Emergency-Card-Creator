@@ -1,6 +1,6 @@
 # START HERE — Emergency Card Creator
 
-Repo: `szupert/Emergency-Card-Creator` · v1.3 / 2026-12-12. v1.1 alap: `a496973a54b8`.
+Repo: `szupert/Emergency-Card-Creator` · v1.5 / 2026-12-13. v1.1 alap: `a496973a54b8`.
 
 ## Lezárt alapelvek
 Ingyenes, statikus, offline generátor. Nincs regisztráció, adatküldés, tracker. HU alapnyelv, EN, DE, zh-CN. Nyomtatott QR = olvasható többsoros szöveg, online URL nélkül. M  hibajavítás, 40 mm QR védősávval, 300 UTF-8 byte felső határ. Nincs logó a kódban, nincs néma csonkolás. Valós egészségügyi adatok és más személy kártyája nem kerülhet a publikus GitHubra. Csak a korábbi Kisstontour saját illusztráció megengedett. A felhasználó által kitöltött adatok önbevallásként kezelendők.
@@ -30,3 +30,9 @@ A GitHub-publikáció és a digitális tesztek nem fizikai vagy orvostechnikai m
 - `assets/nfc-ui.js` és kibővített `assets/nfc.js`: 48 exportprofil. A régi 3 NTAG `ecc-nfc-job/v1` raw TLV változatlan. Új `v2`: Type 4 NLEN16, Type 1/2/3/5/Classic logikai NDEF, manuális mért kapacitás (kivéve gyári 424 NDEF-fájl). Nincs hardverdriver, UID/EPC/config/lock írás. A 125/134 kHz és UHF nem NDEF. Type 5 külön ISO15693 olvasó. NTAG216 + ACR122U lezárt alap hardverdöntés. A `.ecc` v1 schema új opcionális `nfc-size` mező, régi fájlokat üres értékkel migráljuk. A v1.3 app.js/QR motor/i18n blobok érintetlenek.
 - Regresszió: `node tests/nfc.test.js`, `node tests/nfc-profiles.test.js`, `python test_browser.py`, `python tests/test_tags.py` PASS. Lásd `TEST_RESULTS_V1.4.md`. Digitális eredmény, nem hardver- vagy orvostechnikai tanúsítás.
 - Következő: a kiválasztott ACR122U + NTAG216 PC/SC writer saját üres kártyán; NFC export v1 olvasása, CC és jogosultság ellenőrzése, célzott írás/visszaolvasás. v2 profilokhoz külön adapter a fizikai kártya/protokoll ismeretében. Egy konkrét bilétanyomat fizikai méret- és telefonos próba. GitHub Pages, fizikai NFC, univerzális offline QR-képdekóder továbbra is nyitott.
+
+## v1.5 checkpoint — 20 új matricastílus (2026-12-13)
+- `assets/sticker-templates.js`: 20 eredeti, csak matricához választható SVG-minta; a korábbi 20 matrica és 20 bankkártya megmaradt. Új stílusok: 40 matricaválasztás, 20 bankkártyaválasztás. 4 fizikai forma (65 mm kör, 60×60, 70×45, 80×80); automatikus ajánlott forma. 40 mm QR teljes védősávval, fehér/fekete, max 300 UTF-8 byte. Saját háttér lokális, a feliratok és QR kontrasztja védett.
+- `assets/app.js`: formátumtól függő stíluslista, külön renderadapter; meglévő kártya- és régi matrica-renderelők érintetlenek. `project-tools.js`: új, matrica-specifikus stílus visszatöltése a formátum előzetes beállításával; nincs új .ecc schema. A QR- és NFC-motor, az i18n forrás, a biléta és a régi háttérkezelő változatlan.
+- Célzott globális inspiráció és méretek: `STICKERS.md`. Digitális tesztek: `TEST_RESULTS_V1.5.md`: 80/80 új alak-stílus QR és teljes matrica; teljes korábbi Chromium regresszió, 48 NFC profil PASS. Fizikai tesztek továbbra is nyitottak. Katalógus a felhasználónak helyi, fiktív adatokkal, nem személyes példa a repóban.
+- Következő: a kiválasztott NTAG216/ACR122U writer prototípus és fizikai read-back (valós hardveren); kinyomtatott kártya és matrica beolvasása külön készülékeken. Az új stílusok miatt a hardver nem változik. Kérdés nélkül ne módosítsd a működő renderelőket.
