@@ -56,7 +56,7 @@ function refreshStyles(force=false){
  function group(label,rows){const g=document.createElement('optgroup');g.label=label;for(const a of rows)g.append(new Option(W.style(a),a[0]));return g;}
  const label=['Fotóhatású figurák','Photo characters','Fotomotive','摄影风格',"Фотоперсонажи","Фотоперсонажі"][idx-1];
  const visible=format==='card'?[...zones,...photos]:photos;list.replaceChildren(group(label,format==='card'?[...zones.slice(0,6),...photos]:photos));
- if(format==='card') ECCGallery.topics.forEach((topic,i)=>list.append(group(W.topic(i),zones.slice(6+i*20,26+i*20))));
+ if(format==='card') ECCGallery.topics.forEach((topic,i)=>list.append(group(W.topic(i),zones.slice(...ECCGallery.range(i)))));
  // Hidden values allow older .ecc files to be restored.
  const legacy=group(W('Korábbi tervek|Legacy|Frühere Designs|旧设计|Ранние стили|Попередні стилі'),format==='sticker'?allThemes:themes);
  legacy.hidden=true;

@@ -15,7 +15,8 @@ const photos=[
 '区域守卫|研究员|极地探险|瘟疫医生|机器人|宇航员|摩托骑手|狼人|龙|小熊猫|维京人|雪鸮|巴斯特|蒸汽技师|外星人|消防员|搜救犬|章鱼|应急头盔|运动骑手|反光背心|旅行骑手|复古骑手|越野摩托|单车快递员|山地骑手|公路骑手|滑雪者|徒步者|跑者|皮艇选手|飞行员|赛车手|工程师|旅行者|急救员|家|银框',
 'Страж Зоны|Исследователь|Полярная экспедиция|Чумной доктор|Робот|Космонавт|Байкер|Оборотень|Дракон|Малая панда|Викинг|Полярная сова|Бастет|Машинист|Пришелец|Пожарный|Собака-спасатель|Осьминог|Шлем ICE|Мотогонщик|Сигнальный жилет|Мототурист|Ретробайкер|Мотокросс|Велокурьер|Горный велосипедист|Шоссейный велосипедист|Лыжник|Турист|Бегун|Байдарочник|Пилот|Автогонщик|Инженер|Путешественник|Фельдшер|Дом|Серебряная рамка',
 'Вартовий Зони|Дослідник|Полярна експедиція|Чумний лікар|Робот|Космонавт|Байкер|Перевертень|Дракон|Мала панда|Вікінг|Полярна сова|Бастет|Машиніст|Прибулець|Пожежник|Собака-рятувальник|Восьминіг|Шолом ICE|Мотогонщик|Сигнальний жилет|Мототурист|Ретробайкер|Мотокрос|Велокур’єр|Гірський велосипедист|Шосейний велосипедист|Лижник|Турист|Бігун|Веслувальник|Пілот|Автогонщик|Інженер|Мандрівник|Парамедик|Дім|Срібна рамка'].map(s=>s.split('|'));
-tr.topic=(i,k=index())=>k<2?ECCGallery.topics[i][k]:topics[k-2][i];
+const titlesHD=[["Futurama","Futurama","Futurama","飞出个未来","Футурама","Футурама"],["Amerikai fater","American Dad!","American Dad!","美国老爸","Американский папаша","Американський тато"],["South Park","South Park","South Park","南方公园","Южный Парк","Південний Парк"],["Rick és Morty","Rick and Morty","Rick and Morty","瑞克和莫蒂","Рик и Морти","Рік та Морті"],["Avatar","Avatar","Avatar","阿凡达","Аватар","Аватар"],["Jégvarázs","Frozen","Die Eiskönigin","冰雪奇缘","Холодное сердце","Крижане серце"],["TRON","TRON","TRON","创：战纪","ТРОН","ТРОН"],["Star Wars","Star Wars","Star Wars","星球大战","Звёздные войны","Зоряні війни"]];
+tr.topic=(i,k=index())=>i>=20?titlesHD[i-20][Math.max(0,k)]:k<2?ECCGallery.topics[i][k]:topics[k-2][i];
 tr.scene=(r,k=index())=>r[0].startsWith('art-')?tr.topic(+r[0].slice(4,6)-1,k)+' · '+r[0].slice(-2):k<4?r[k+1]:scenes[k-4][ECC_ZONES.indexOf(r)];
 tr.style=a=>a[8]==='orb'?tr.scene(ECC_ZONES[a[9]]):a[8]==='photo'&&index()?photos[index()-1][a[9]]:a[index()+1]&&index()<4?a[index()+1]:a[2];
 function sync(){
@@ -25,7 +26,7 @@ $('.lang-label').textContent=tr('Nyelv|Language|Sprache|语言|Язык|Мова
 for(const a of document.querySelectorAll('a[href^="zona.html"],#tag-link'))a.href=a.getAttribute('href').split('?')[0]+'?lang='+sel.value;
 if(!$('#locale')){$('#tag-job').textContent=tr('Íróprogram JSON|Writer JSON|Schreibprogramm JSON|写入器 JSON|JSON для записи|JSON для запису');document.title=$('h1').textContent;return}
 const footer=$('footer strong');if(footer)footer.textContent=tr.header();$('#name').placeholder=ECC_I18N.messages.labels[0];
-$('a[href^="zona.html"]').textContent=tr('406 fotókártya|406 photo cards|406 Fotokarten|406 张照片卡|406 фотокарт|406 фотокарток');
+$('a[href^="zona.html"]').textContent=tr('416 fotókártya|416 photo cards|416 Fotokarten|416 张照片卡|416 фотокарт|416 фотокарток');
 $('#code-tools summary').textContent=tr('Micro QR és rMQR próba|Micro QR and rMQR test|Micro QR und rMQR testen|测试 Micro QR 和 rMQR|Проверка Micro QR и rMQR|Перевірка Micro QR і rMQR');
 $('#demo-kind').parentNode.firstChild.nodeValue=tr('Próba a kártya adatai nélkül|Test without card details|Test ohne Kartendaten|不使用卡片数据测试|Тест без данных карты|Тест без даних картки');
 $('#code-string').parentNode.firstChild.nodeValue=tr('Próbaszöveg|Test text|Testtext|测试文字|Пробный текст|Тестовий текст');

@@ -1,27 +1,34 @@
 'use strict';
 window.ECCGallery = (() => {
   const topics = [["Zóna · Anomáliák","Zone anomalies","#ffce76"],["Motoros túrák","Motorcycle touring","#ffd784"],["Terep és quad","Off-road adventures","#ffbc88"],["Versenypálya","Motorsport","#ffb39e"],["Veterán autók","Classic cars","#ffe6b4"],["Vasút","Railways","#a3e6ff"],["Repülés","Aviation","#abeaff"],["Vízi világ","Sailing","#85ebff"],["Kerékpártúra","Cycling","#c6fda3"],["Hegyi expedíció","Mountain expeditions","#aff8ff"],["Tábortűz","Campfire stories","#ffcc86"],["Vadvilág","Wildlife","#ffe991"],["Kutyák","Dogs","#ffdba8"],["Macskák","Cats","#ffe3c3"],["Ló és lovas","Horses","#ffdaac"],["Mélytenger","Deep ocean","#88ffec"],["Űrutazás","Space travel","#c3c6ff"],["Neonváros","Neon city","#fcaff6"],["Sárkányok","Dragons","#ffd78d"],["Mesebeli erdő","Enchanted forest","#ffcdf9"]];
+  topics.push(...[["Futurama","Futurama","#6ce8bc"],["Amerikai fater","American Dad!","#ffc76d"],["South Park","South Park","#91e1ff"],["Rick és Morty","Rick and Morty","#bbfa79"],["Avatar","Avatar","#73ecff"],["Jégvarázs","Frozen","#a1dfff"],["TRON","TRON","#63eaff"],["Star Wars","Star Wars","#ffe779"]]);
   const rows = window.ECC_ZONES, start = rows.length;
   const pending = new Map();
   const pad = n => String(n).padStart(2,'0');
+  const offsets=[], counts=[20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,1,1,1,1,1,1,2,2];
   topics.forEach(([hu,en,c],i) => {
-    for(let n=1;n<=20;n++){
+    offsets.push(rows.length);
+    for(let n=1;n<=counts[i];n++){
       const label=' · '+pad(n);
-      const x=[0,1,2,8,11,12,13,14,17,18,19].includes(i)?331:i===10?249:178;
+      const x=i>=20?245:[0,1,2,8,11,12,13,14,17,18,19].includes(i)?331:i===10?249:178;
       rows.push(['art-'+pad(i+1)+'-'+pad(n),hu+label,en+label,en+label,en+label,i===0&&n===1?319:x,i===0&&n===1?280:384,i===0&&n===1?157:204,c,null]);
     }
   });
-  const group = index => Math.floor((index-start)/20);
+  const focalPoints={"0":[319,280,157],"1":[355,300,169],"2":[363,317,178],"3":[300,290,172],"4":[325,271,173],"5":[284,283,174],"6":[293,254,163],"7":[281,224,163],"8":[300,329,176],"9":[293,215,164],"10":[300,236,163],"11":[270,269,169],"12":[291,274,167],"13":[319,198,160],"14":[263,248,172],"15":[284,241,163],"16":[300,298,180],"17":[350,255,162],"18":[302,266,167],"19":[275,229,168],"400":[154,326,174],"401":[235,389,183],"402":[318,393,182],"403":[225,370,188],"404":[225,370,192],"405":[270,384,185],"406":[234,235,208],"407":[208,312,177],"408":[213,385,190],"409":[203,257,220]};
+  for(const [id,xyz] of Object.entries(focalPoints))rows[start+Number(id)].splice(5,3,...xyz);
+  rows[start+264][7]+=20;
+  const group = index => index<start?-1:offsets.findIndex((first,i)=>index>=first&&index<first+counts[i]);
+  const range = i => [offsets[i],offsets[i]+counts[i]];
   function install(i,images) {
-    if(images.length!==20)throw Error('Missing artwork');
-    images.forEach((url,j)=>{rows[start+i*20+j][9]=url});
+    if(images.length!==counts[i])throw Error('Missing artwork');
+    images.forEach((url,j)=>{rows[offsets[i]+j][9]=url});
   }
   function load(i){
-    if(i<0||rows[start+i*20][9])return Promise.resolve();
+    if(i<0||rows[offsets[i]][9])return Promise.resolve();
     if(!pending.has(i)){
       pending.set(i,new Promise((resolve,reject)=>{
         const script=document.createElement('script');
-        script.onload=()=>rows[start+i*20][9]?resolve():reject();
+        script.onload=()=>rows[offsets[i]][9]?resolve():reject();
         script.onerror=()=>{pending.delete(i);script.remove();reject()};
         script.src='assets/gallery/'+i+'.js';
         document.head.append(script);
@@ -41,7 +48,7 @@ window.ECCGallery = (() => {
     const index=()=>studio?Number(select.value):rows.findIndex(r=>'zone-'+r[0]===select.value);
     const hu=()=>studio||window.ECC_I18N.language==='hu';
     function localize(){
-      title.textContent=W('Képes választó|Photo gallery|Galerie|图库|Галерея|Галерея')+' · 20 × 20';
+      title.textContent=W('Képes választó|Photo gallery|Galerie|图库|Галерея|Галерея')+' · '+rows.length;
       menu.setAttribute('aria-label',W('Téma|Theme|Thema|主题|Тема|Тема'));
       const old=menu.value;
       menu.replaceChildren(new Option(W('Zónaőr|Zone|Zone|区域|Зона|Зона')+' · 6','-1'),...topics.map((t,i)=>new Option(W.topic(i),i)));
@@ -55,14 +62,14 @@ window.ECCGallery = (() => {
       try{await load(i)}catch{if(ticket===epoch)grid.textContent=W('Nyisd meg újra.|Reopen to retry.|Erneut öffnen.|请重新打开。|Откройте снова.|Відкрийте знову.');return}
       if(ticket!==epoch)return;
       grid.replaceChildren();
-      const first=i<0?0:start+i*20;
-      rows.slice(first,i<0?start:first+20).forEach((row,n)=>{
+      const first=i<0?0:offsets[i];
+      rows.slice(first,i<0?start:first+counts[i]).forEach((row,n)=>{
         const button=document.createElement('button'),img=document.createElement('img');
         button.type='button';
         button.style.cssText='position:relative;display:block;padding:0;border:0;border-radius:6px;overflow:hidden;margin:0;width:100%;cursor:pointer;min-height:0';
         button.title=img.alt=W.scene(row);
         button.dataset.scene=first+n;
-        img.src=row[9];img.style.cssText='width:100%;display:block;aspect-ratio:1.586;object-fit:cover';
+        img.loading="lazy";img.decoding="async";img.src=row[9];img.style.cssText='width:100%;display:block;aspect-ratio:1.586;object-fit:cover';
         const tag=document.createElement('span');
         tag.textContent=pad(n+1);tag.style.cssText='position:absolute;bottom:0;right:0;background:#101722d9;color:white;font:600 11px system-ui;padding:2px 5px';
         button.append(img,tag);
@@ -99,7 +106,7 @@ window.ECCGallery = (() => {
   function frame(index,size){
   const [,,,,,x,y,,color]=window.ECC_ZONES[index];
   const r=size/2+8;
-  const style=[0,1,1,1,2,2,3,3,1,3,2,3,4,4,2,4,0,0,2,4][group(index)];
+  const style=[0,1,1,1,2,2,3,3,1,3,2,3,4,4,2,4,0,0,2,4,0,2,4,0,3,4,0,1][group(index)];
   const lines=[
     '<path d="M75 17H34L17 34V78M781 17h41l17 17v44M17 462v44l17 17h41M839 462v44l-17 17h-41M470 111h339M470 473h339"/><circle cx="'+x+'" cy="'+y+'" r="'+(r+6)+'" stroke-dasharray="3 9"/>',
     '<path d="M0 16h335l18 13h63M440 511h68l18 13h330M470 111h266m8 0h24m8 0h16m8 0h9M470 473h339" stroke-width="4"/>',
@@ -110,5 +117,5 @@ window.ECCGallery = (() => {
   return '<g stroke="'+color+'" stroke-width="2" fill="none" stroke-opacity=".92">'+lines[style]+'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" stroke-width="3"/></g>';
 }
 
-  return {frame,start,topics,install,load,group,mount};
+  return {range,frame,start,topics,install,load,group,mount};
 })();
