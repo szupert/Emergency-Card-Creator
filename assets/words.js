@@ -26,7 +26,7 @@ $('.lang-label').textContent=tr('Nyelv|Language|Sprache|语言|Язык|Мова
 for(const a of document.querySelectorAll('a[href^="zona.html"],#tag-link'))a.href=a.getAttribute('href').split('?')[0]+'?lang='+sel.value;
 if(!$('#locale')){$('#tag-job').textContent=tr('Íróprogram JSON|Writer JSON|Schreibprogramm JSON|写入器 JSON|JSON для записи|JSON для запису');document.title=$('h1').textContent;return}
 const footer=$('footer strong');if(footer)footer.textContent=tr.header();$('#name').placeholder=ECC_I18N.messages.labels[0];
-$('a[href^="zona.html"]').textContent=tr('416 fotókártya|416 photo cards|416 Fotokarten|416 张照片卡|416 фотокарт|416 фотокарток');
+$('a[href^="zona.html"]').textContent=tr('566 fotókártya|566 photo cards|566 Fotokarten|566 张照片卡|566 фотокарт|566 фотокарток');
 $('#code-tools summary').textContent=tr('Micro QR és rMQR próba|Micro QR and rMQR test|Micro QR und rMQR testen|测试 Micro QR 和 rMQR|Проверка Micro QR и rMQR|Перевірка Micro QR і rMQR');
 $('#demo-kind').parentNode.firstChild.nodeValue=tr('Próba a kártya adatai nélkül|Test without card details|Test ohne Kartendaten|不使用卡片数据测试|Тест без данных карты|Тест без даних картки');
 $('#code-string').parentNode.firstChild.nodeValue=tr('Próbaszöveg|Test text|Testtext|测试文字|Пробный текст|Тестовий текст');
