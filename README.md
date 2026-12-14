@@ -1,20 +1,40 @@
 # Emergency Card Creator
 
-**Ingyenes, offline működő vészkártya-készítő.**
+**Készíts vészkártyát a pénztárcádba vagy QR-kódos matricát a felszerelésedre.** A program ingyenes, regisztráció nélkül fut a böngésződben. Az előlapi QR-kód közvetlenül a kiválasztott szöveget tartalmazza, így internet nélkül is beolvasható.
 
-**Dokumentáció nyelve / README language:**
-🇭🇺 **Magyar (alapértelmezett)** · 🇬🇧 [English](docs/README.en.md) · 🇩🇪 [Deutsch](docs/README.de.md) · 🇨🇳 [简体中文](docs/README.zh-CN.md)
+**[⬇ A teljes program letöltése ZIP-ben](https://github.com/szupert/Emergency-Card-Creator/archive/refs/heads/main.zip)** · [Képes útmutató letöltése](https://github.com/szupert/Emergency-Card-Creator/raw/refs/heads/main/docs/Prohardver.html) · [A teljes felület nagyban](docs/ECC-felulet.png)
 
-**A weboldal alapnyelve magyar.** A jobb felső nyelvválasztóval orosz, ukrán, angol, német vagy egyszerűsített kínai felületre lehet váltani. Az így készülő QR szövege és a kártyafeliratok is a kiválasztott nyelvet használják.
+🇭🇺 **Magyar** · 🇬🇧 [English](docs/README.en.md) · 🇩🇪 [Deutsch](docs/README.de.md) · 🇨🇳 [简体中文](docs/README.zh-CN.md)
 
-**Készítői jelzés:** Powered by Kisstontour.
+## Hogyan működik?
+
+1. **Csomagold ki** a letöltött ZIP-et. A kicsomagolt mappában nyisd meg az `index.html` fájlt a böngésződdel. Az `assets` mappát hagyd mellette. A letöltés után a program hálózat nélkül is használható.
+2. **Próbáld ki az Alap módot.** Kattints a **Mintaadatok** gombra. A kártya előnézete alatt a **Telefonon ez a szöveg olvasható ki** részben látod a kód pontos tartalmát.
+3. **Készíts saját kártyát.** A próba után kattints a **Minden adat törlése** gombra. Írd be a neved, a születési dátumod és a kétbetűs országkódot (Magyarországon `HU`). A **Vészkontakt 1** mezőben megadhatod az értesítendő személy nevét és telefonszámát országhívóval, a beleegyezésével. A mellette lévő **QR** jelölőnégyzettel szabályozod, hogy bekerüljön-e a kódba.
+4. **Válassz megjelenést.** A **Kivitel** menüben válassz bankkártyát vagy matricát, majd nyisd meg a **Képes választót**. A képen látható példa a *Tábortűz · Esti pihenő* minta. A jobb felső nyelvválasztó a kezelőfelületet állítja át. Az **Adatvédelem és nyelvek** alatt külön nyelvet választhatsz az előlaphoz és a QR-kódhoz.
+5. **Ellenőrizd a kártyát.** Nézd meg, mi látható a nyomaton, és mi szerepel a QR-szövegben. A **Nyomtatási próba és adatnézet → Előlap vizsgálata** gombbal digitális próbát futtathatsz. Ha a kód nehezen olvasható, próbáld ki a normál, négyzetes QR-t.
+6. **Mentsd vagy nyomtasd ki.** A **PNG letöltése** képfájlt készít. A **Nyomtatás 1:1** használatakor válassz 100%-os méretet, oldalhoz igazítás nélkül. A bankkártya mérete 85,60 × 53,98 mm. A végleges nyomatot egy másik telefonnal is olvasd be, és ellenőrizd az adatokat.
+
+> **A nyomtatott kódot bárki elolvashatja, aki látja vagy lefotózza.** Csak olyan adatokat adj meg, amelyeket így is megosztanál. A jelszó a mentett `.ecc` projektet védi. A program nem értesít automatikusan senkit, és a rendszer nem ment helyetted.
+
+| Melyik módot válaszd? | Mire használhatod? |
+| --- | --- |
+| **Alap** | Az első kártya elkészítése, képmentés és nyomtatás. |
+| **Haladó** | Saját háttér, hátlap, később szerkeszthető `.ecc` projekt és PDF. A hátlap webes linkjeinek megnyitásához internet kellhet. |
+| **Advanced** | NFC-írás, chipbeállítások és kódpróbák. A közvetlen íráshoz kompatibilis eszköz, böngésző és írható címke szükséges. |
+
+## A teljes webfelület
+
+Az **Alap** mód magyarul, kitalált adatokkal. A képre kattintva az eredeti méretben is megnézheted.
+
+[![Az Emergency Card Creator teljes felülete a fejléc és a lábléc között, balra az adatmezőkkel, jobbra a tábortüzes kártya előnézetével és a QR szövegével](docs/ECC-felulet.png)](docs/ECC-felulet.png)
 
 ## Mire használható?
 
 - Bankkártyaméretű (**85,60 × 53,98 mm**) vészhelyzeti kártyák készítése.
 - A QR-kód **több soros, olvasható szöveget** tartalmaz, **nem webcímet**.
 - Helyben futó, külön szerver és regisztráció nélküli generátor.
-- 406 jelenetes kártya és 38 figurás minta kártyához vagy matricához. A QR mérete az elrendezéstől függ.
+- Tematikus jelenetek és 38 figurás minta kártyához vagy matricához. A QR mérete az elrendezéstől függ.
 - SVG, 600 DPI PNG, csak QR PNG, TXT export és 1:1 méretű nyomtatás.
 - 10 további vészadatmező, külön QR/NFC kapcsolók, saját helyi háttérkép, négy matricaforma és 1080 × 1920 telefonháttér.
 - NFC-programozási export: NDEF, Type 2 TLV, HEX és íróprogram JSON; NTAG213/215/216 pontos kapacitásfigyeléssel. Az USB-s fizikai írás külön fejlesztés.
@@ -71,23 +91,13 @@ A fejléc **Bilétakészítő** linkje a [tags.html](tags.html) oldalra visz. Ki
 
 A két generátor 48 választható NFC/HF RFID **exportprofilt** kezel (NTAG, Ultralight, DESFire, ICODE, ST25, Classic, FeliCa, generic). A régi NTAG213/215/216 v1 TLV-job változatlan; a többi chipnél logikai NDEF vagy Type4 NLEN + NDEF, ellenőrzött kapacitással. Nem közvetlen írás, nincs UID/EPC export. ISO15693-hoz megfelelő NFC-V olvasó szükséges; LF/UHF/állati implantátum nem támogatott NDEF-ként. [Biléták és méretek](docs/TAGS.md) · [NFC](docs/NFC_EXPORT.md) · [v1.4 tesztjegyzőkönyv](docs/TEST_RESULTS_V1.4.md).
 
-## Gyors indítás
-
-1. Töltsd le a GitHub-projektet.
-2. Nyisd meg az `index.html` fájlt böngészőben.
-3. Válassz nyelvet, és elsőként **kitalált tesztadatokkal** próbáld ki.
-4. Generáld le, majd töltsd le SVG/PNG formátumban vagy nyomtasd ki 100%-os méretben.
-5. A QR-kódot ellenőrizd egy másik telefonnal, kikapcsolt internetkapcsolat mellett.
-
-Az összes szükséges statikus összetevő helyben található: `index.html`, `assets/app.js`, `assets/i18n.js`, `assets/style.css`, `assets/qrcode.min.js`, `assets/nfc.js`, `assets/extensions.js`, `assets/project-tools.js`, `assets/sticker-templates.js`, `assets/sticker-collection.js`, `assets/sticker-extreme.js`, `assets/sticker-characters.js`, `assets/nfc-ui.js`.
-
 ## Adatvédelem és biztonság
 
 A QR-kódban található adatok **bárki számára kiolvashatók**, így a TAJ és az egészségügyi információk megadása opcionális. A saját megadású vércsoport nem helyettesíti az orvosi ellenőrzést. A natív telefonos QR-olvasók eltérően jeleníthetik meg a szöveges tartalmat, ezért minden kész kártyát fizikailag is tesztelni kell.
 
 ## Minta
 
-A GitHubon csak a tulajdonos **Kisstontour** motoros mintakártyája szerepel: `examples/Kisstontour_own_card.svg` (a korábban nyilvánosan megadott UPM-831 rendszámmal). A látványterven lévő QR nem ellenőrzött, éles vészhelyzeti QR-kód. Valódi más személy egészségügyi adatait nem tároljuk a nyilvános repositoryban.
+A tulajdonos motoros mintakártyája itt található: `examples/Kisstontour_own_card.svg` (a korábban nyilvánosan megadott UPM-831 rendszámmal). A látványterven lévő QR nem ellenőrzött, éles vészhelyzeti QR-kód. Valódi más személy egészségügyi adatait nem tároljuk a nyilvános repositoryban.
 
 ## Fejlesztői dokumentáció
 
