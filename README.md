@@ -6,6 +6,16 @@
 
 🇭🇺 **Magyar** · 🇬🇧 [English](docs/README.en.md) · 🇩🇪 [Deutsch](docs/README.de.md) · 🇨🇳 [简体中文](docs/README.zh-CN.md)
 
+## S.T.A.L.K.E.R. – Renegát
+
+A kicsomagolt program főoldalán nyisd meg a **S.T.A.L.K.E.R. · Renegát** hivatkozást, vagy indítsd el közvetlenül a `renegat/index.html` fájlt. A magyar nyelvű szerkesztőben tíz előlaphoz tíz skorpiós és tíz frakciójelvényes hátlap közül választhatsz. A két oldalt külön mentheted PNG-ként (2022 × 1275 képpont, 85,6 × 53,98 mm).
+
+A képen kitalált adatok szerepelnek. Válaszd az **Adatok törlése** gombot, majd töltsd ki a kívánt mezőket. A kódot bárki elolvashatja, aki hozzáfér a kártyához. Nyomtatás előtt olvasd be a saját telefonoddal is.
+
+![Renegát – tíz előlap a matricás hátlapokkal](docs/Renegat-matricak.jpg)
+
+Rajongói összeállítás. A jelvények forrása u/WhiteWolf1010 frakciótablója (v2.0, 2025. január 14.).
+
 ## Hogyan működik?
 
 1. **Csomagold ki** a letöltött ZIP-et. A kicsomagolt mappában nyisd meg az `index.html` fájlt a böngésződdel. Az `assets` mappát hagyd mellette. A letöltés után a program hálózat nélkül is használható.
