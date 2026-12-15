@@ -1,0 +1,97 @@
+const {chromium}=require('playwright'),assert=require('node:assert/strict'),path=require('path'),fs=require('fs')
+const root=path.resolve(__dirname,'..'),folder=fs.mkdtempSync(path.join(require('os').tmpdir(),'ecc-29-'))
+;(async()=>{
+ const b=await chromium.launch({channel:'msedge',headless:true,args:['--disable-background-networking']})
+ try{
+ const p=await b.newPage({viewport:{width:1450,height:940},hasTouch:true})
+ p.setDefaultTimeout(7500)
+ const errors=[];p.on('pageerror',e=>{errors.push(e.message);console.log(e.stack.slice(0,200))});p.on('dialog',d=>d.accept());await p.route(/^https?:/,r=>{errors.push('network');return r.abort()})
+ const open=base=>p.goto(require('url').pathToFileURL(path.resolve(base,'index.html')).href)
+ const click=id=>p.locator('#'+id).evaluate(e=>e.click())
+ const set=(key,v)=>p.locator('#'+key).evaluate((el,val)=>{el.value=val;el.dispatchEvent(new Event('input',{bubbles:true}))},v)
+ const download=async(id,f)=>{const wait=p.waitForEvent('download');await click(id);await (await wait).saveAs(path.join(folder,f));return path.join(folder,f)}
+ if(process.env.ECC_PREVIOUS){
+ await open(process.env.ECC_PREVIOUS);await click('demoBtn');await click('faction-link')
+ await set('frontPaper','#ffddaa')
+ const f=await download('projectSave','v28.ecc')
+ await open(root);await p.setInputFiles('#projectFile',f)
+ await p.waitForFunction(()=>document.querySelector('#frontPaper').value==='#ffddaa')
+ assert.equal(await p.inputValue('#frontGuard'),'0')
+ console.log('v2.8 project OK')
+ }
+ await open(root);await click('demoBtn');await click('faction-link')
+ await p.selectOption('#style','zone-fac-27')
+ await p.selectOption('#code-kind','bullseye')
+ await set('frontQrInk','#14293c');await set('backQrInk','#19442e')
+ await set('backCount','2');await set('backFacebook','https://example.com/')
+ async function scan(){
+ return p.evaluate(async()=>{
+ const a=ECC_APP.current(),back=ECCBack(),out=[]
+ for(const [svg,text,color] of [[a.svg,a.text,'#14293c'],[back,'https://example.com/','#19442e']]){
+ if(!svg||!svg.includes(color))return [false]
+ const im=await createImageBitmap(await ECC_APP.pngFromSVG(svg,2022,1275))
+ const read=await ECCOffline.decode(im);im.close();out.push(read.some(v=>v.rawValue===text))
+ }return out
+ })}
+ assert.deepEqual(await scan(),[true,true])
+ await set('frontQrInk','#ffffee');await set('frontPaper','#211100')
+ assert.deepEqual(await p.evaluate(()=>[ECC_APP.current().q.ink,ECC_APP.current().q.paper]),['#000000','#ffffff'])
+ await set('frontGuard','0')
+ assert.equal(await p.evaluate(()=>ECC_APP.current().q.ink),'#ffffee')
+ await set('frontGuard','1');await set('frontPaper','#ffffff');await set('frontQrInk','#14293c')
+ await click('showProof')
+ await p.waitForFunction(()=>document.querySelectorAll('#proofPages img').length===2&&Array.from(document.querySelectorAll('#proofPages img')).every(i=>i.naturalWidth))
+ const width=()=>p.locator('#proofPages img').first().evaluate(e=>e.getBoundingClientRect().width)
+ const w=await width();assert(Math.abs(w-85.6*96/25.4)<.1)
+ await set('proofLength',40);assert(Math.abs(await width()-1.25*w)<.1)
+ if(process.env.ECC_SHOTS)await p.locator('#sizeProof').screenshot({path:path.join(root,'docs/v29-proof.jpg'),quality:92})
+ await click('closeProof');console.log('ink, auto, scan, proof OK')
+ await p.selectOption('#front-paint-layer','qr0')
+ const pos=()=>p.evaluate(()=>ECCFront.current().pos.s)
+ const start=await pos()
+ const loc=p.locator('#front-paint-host')
+ await loc.scrollIntoViewIfNeeded()
+ const box=await loc.boundingBox()
+ await p.mouse.move(box.x+box.width*.34,box.y+box.height*.68)
+ await p.mouse.wheel(0,-100);await p.waitForTimeout(120)
+ assert(await pos()>start)
+ await click('front-layer-undo');assert.equal(await pos(),start)
+ const session=await p.context().newCDPSession(p)
+ const pinch=async(type,w)=>session.send('Input.dispatchTouchEvent',{type,touchPoints:w?[{id:1,x:box.x+box.width*.34-w,y:box.y+box.height*.68},{id:2,x:box.x+box.width*.34+w,y:box.y+box.height*.68}]:[]})
+ await pinch('touchStart',12);await pinch('touchMove',20);await pinch('touchEnd',0)
+ assert(await pos()>start*1.3);await click('front-layer-undo')
+ assert.equal(await pos(),start)
+ await click('snapping')
+ await p.mouse.move(box.x+box.width*298/856,box.y+box.height*364/539.8);await p.mouse.down()
+ await p.mouse.move(box.x+box.width*.501,box.y+box.height*.501)
+ assert(await p.locator('#front-axis-x').isVisible());assert(await p.locator('#front-axis-y').isVisible())
+ await p.mouse.up()
+ assert(!await p.locator('#front-axis-x').isVisible())
+ await click('front-layer-undo');console.log('wheel, pinch, undo, guides OK')
+ await click('star');await click('saveLook')
+ const lib=await download('exportLooks','library.json'),raw=fs.readFileSync(lib,'utf8')
+ assert(!raw.includes('https:')&&!raw.includes('data:image')&&!raw.includes(await p.inputValue('#name')))
+ await click('deleteLook');await click('removeStar');await set('frontQrInk','#555555')
+ for(let i=0;i<2;i++){await p.setInputFiles('#importLooks',lib);await p.waitForFunction(()=>!document.querySelector('#importLooks').value)}
+ assert.equal(await p.locator('#savedLooks option').count(),1)
+ await click('useLook');assert.equal(await p.inputValue('#frontQrInk'),'#14293c')
+ await p.setInputFiles('#importLooks',{name:'invalid.json',mimeType:'application/json',buffer:Buffer.from('{}')})
+ assert.equal(await p.locator('#savedLooks option').count(),1)
+ const f=await download('projectSave','roundtrip.ecc')
+ await click('clearBtn');await p.setInputFiles('#projectFile',f)
+ await p.waitForFunction(()=>document.querySelector('#frontQrInk').value==='#14293c')
+ assert.equal(await p.inputValue('#backQrInk'),'#19442e')
+ console.log('library, project OK')
+ for(const lang of ['ru','uk','en','de','zh-CN','hu']){
+ await p.selectOption('#locale',lang);assert(!(await p.locator('#showProof').textContent()).includes('|'))
+ }
+ if(process.env.ECC_SHOTS){
+ await p.selectOption('#style','zone-fac-28')
+ await p.locator('#card-preview').screenshot({path:path.join(root,'docs/v29-front.jpg'),quality:94})
+ }
+ await p.selectOption('#format','sticker');await p.locator('#front-layout').evaluate(e=>e.open=true);assert(await p.locator('#frontQrInk').isVisible());assert(!await p.locator('#frontFont').isVisible());await set('frontQrInk','#241337');assert(await p.evaluate(()=>ECC_APP.current().svg.includes('#241337')));await click('showProof')
+ await p.waitForFunction(()=>document.querySelector('#proofPages img')?.naturalWidth)
+ assert.equal(await p.locator('#proofPages img').count(),1)
+ assert.deepEqual(errors,[]);console.log('PASS')
+ }finally{await b.close()}
+})()

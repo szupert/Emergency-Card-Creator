@@ -20,7 +20,7 @@ file.onchange=async()=>{
 function decorate(s){return s.replace(/<\/svg>$/,'<rect x="43" y="43" width="14" height="14" rx="1" fill="white"/><image x="44" y="44" width="12" height="12" href="'+logo+'"/></svg>')}
 function withLogo(q,text){
  if(!logo)return
- const k=JSON.stringify([text,q.type,q.dot,ECC_I18N.language])
+ const k=JSON.stringify([text,q.type,q.dot,q.ink,q.paper,q.transparency,ECC_I18N.language])
  const message=()=>accepted?W('A logós QR visszaolvasható. Teszteld a nyomatot is.|Logo QR verified. Test the print too.|Logo-QR geprüft. Auch Ausdruck testen.|带标志的二维码已验证，请测试打印件。|QR проверен. Проверьте печать.|QR перевірено. Перевірте друк.'):W('A logó nélkül készül a kód. Próbálj négyzetes QR-t.|Using a plain code. Try square QR.|Code ohne Logo. Quadratischen QR versuchen.|使用无标志码。请尝试方形二维码。|Код без логотипа. Выберите квадрат.|Код без логотипа. Виберіть квадрат.')
  if(tested!==k){
  tested=k;accepted=false;const id=++ticket

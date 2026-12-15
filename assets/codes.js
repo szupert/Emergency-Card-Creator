@@ -85,5 +85,25 @@ function svg(q,x,y,size){
  const backing=q.type==='rmqr'?'<rect transform="'+transform+'" width="'+(q.n+8)+'" height="'+(h+8)+'"/>':bg
  return start+'<g '+paper(q)+'>'+backing+'</g><g transform="'+transform+'"><g fill="black"><path d="'+path+'"/>'+dots+'</g></g></svg>'
 }
-return {prepare,labels,kinds,shape,svg(q,...rest){const plain=svg(q,...rest);return q.logo?plain.replace(/<\/svg>$/,'<rect x="43" y="43" width="14" height="14" rx="1" fill="white"/><image x="44" y="44" width="12" height="12" href="'+q.logo+'"/></svg>'):plain}};
+// Assess selected colours only. The actual composited image is checked separately.
+function tone(side){
+ const field=k=>document.getElementById(side+k)
+ let ink=field('QrInk').value,paper=field('Paper').value,transparency=field('Transparency').value
+ const light=hex=>hex.slice(1).match(/../g).reduce((sum,v,i)=>{
+  const x=parseInt(v,16)/255
+  return sum+[.2126,.7152,.0722][i]*(x<=.04045?x/12.92:((x+.055)/1.055)**2.4)
+ },0)
+ const weak=()=> (light(paper)+.05)/(light(ink)+.05)<4.5
+ const guard=field('Guard').value==='1',risk=weak()
+ if(guard&&risk){
+  ink='#000000'
+  if(weak())paper='#ffffff'
+ }
+ const note=field('InkNote')
+ note.hidden=!risk
+ if(risk)note.textContent=guard?W('Javított színpár|Adjusted colours|Korrigierte Farben|已校正颜色|Исправленные цвета|Скориговані кольори')+' · '+ink+' / '+paper:
+ W('⚠ Gyenge kontraszt. Kapcsold be a javítást.|⚠ Low contrast. Enable correction.|⚠ Geringer Kontrast. Korrektur einschalten.|⚠ 对比度低，请启用校正。|⚠ Слабый контраст. Включите коррекцию.|⚠ Слабкий контраст. Увімкніть корекцію.')
+ return {ink,paper,transparency}
+}
+return {tone,prepare,labels,kinds,shape,svg(q,...rest){const ink=/^#[0-9a-f]{6}$/i.test(q.ink)?q.ink:"#000000";const plain=svg(q,...rest).replace(/(fill|stroke)="black"/g,'$1="'+ink+'"');return q.logo?plain.replace(/<\/svg>$/,'<rect x="43" y="43" width="14" height="14" rx="1" fill="white"/><image x="44" y="44" width="12" height="12" href="'+q.logo+'"/></svg>'):plain}};
 })();

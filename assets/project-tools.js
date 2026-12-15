@@ -59,7 +59,7 @@ const NS='http://www.w3.org/2000/svg',ctx=document.createElement('canvas').getCo
 function qrMarkup(value,x,y,size){
  const raw=new QRCode(document.createElement('div'),{text:value,width:240,height:240,correctLevel:QRCode.CorrectLevel.M})._oQRCode
  const n=raw.getModuleCount(),type=['square','bullseye','rim','round'][+$('backKind').value],dot=['block','soft','dot','stripe'][+$('backPattern').value]
- const q={n,type,dot,paper:$('backPaper').value,transparency:$('backTransparency').value,isDark:(r,c)=>raw.isDark(r,c)}
+ const q={n,type,dot,...ECC_CODES.tone('back'),isDark:(r,c)=>raw.isDark(r,c)}
  const pitch=type==='bullseye'||type==='rim'?Math.ceil(Math.SQRT2*n)+5.2:(n+8)*100/ECC_CODES.shape(type)[0]
  const minimum=4*pitch/size
  if(minimum>1)throw Error('dense')

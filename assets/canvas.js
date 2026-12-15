@@ -20,7 +20,7 @@ function localize(){for(const [e,v] of buttons)e.textContent=tr(v);
  hint.textContent=tr('Kattints egy elemre, majd húzd a helyére. A sarkával méretezheted. A nyílbillentyűkkel finomíthatsz.|Select and drag an item. Resize with its corner. Use arrow keys for small moves.|Element ziehen, an der Ecke skalieren. Pfeiltasten zur Feinabstimmung.|拖动元素，拉动角点缩放，用方向键微调。|Выберите элемент и перетащите. Тяните за угол для изменения размера. Стрелки для точной настройки.|Виберіть елемент і перетягніть. Тягніть за кут для зміни розміру. Стрілки для точного налаштування.');
  reset.textContent=tr('Visszaállítás|Reset item|Zurücksetzen|重置元素|Сбросить|Скинути');
  choose.setAttribute('aria-label',tr('Kijelölt elem|Selection|Auswahl|选择元素|Выбранный элемент|Вибраний елемент'));zoom.setAttribute('aria-label',tr('Méret|Scale|Größe|大小|Размер|Розмір'));handle.setAttribute('aria-label',zoom.getAttribute('aria-label'));
- stage.setAttribute('aria-label',hint.textContent);
+ hint.textContent+=' '+tr('Nagyítás görgővel vagy két ujjal.|Zoom with the wheel or pinch.|Mit Mausrad oder zwei Fingern zoomen.|滚轮或双指缩放。|Масштаб колёсиком или двумя пальцами.|Масштаб коліщатком або двома пальцями.');stage.setAttribute('aria-label',hint.textContent);
 }
 function range(a){
  if(a.key.startsWith('photo'))return [.1,5];
@@ -46,7 +46,7 @@ function update(){window.eccDensity?.(front);window.eccProof?.(front);measure();
  if(!a){out.textContent='';return}
  const {x,y,s}=a.pos,w=a.w*s,h=a.h*s;
  const left=Math.max(x,0),top=Math.max(y,0);
- Object.assign(box.style,{left:left/W*100+'%',top:top/H*100+'%',width:(Math.min(W,x+w)-left)/W*100+'%',height:(Math.min(H,y+h)-top)/H*100+'%'});
+ const wRatio=stage.offsetWidth/(host.clientWidth||1),hRatio=stage.offsetHeight/(host.clientHeight||1);Object.assign(box.style,{left:left/W*wRatio*100+'%',top:top/H*hRatio*100+'%',width:(Math.min(W,x+w)-left)/W*wRatio*100+'%',height:(Math.min(H,y+h)-top)/H*hRatio*100+'%'});
  const [lo,hi]=range(a);zoom.min=lo;zoom.max=hi;zoom.value=s;out.textContent=Math.round(100*s)+'%';
 }
 function prepFront(){
@@ -138,7 +138,7 @@ function arrange(svg){
 
 function mount(){
  prepFront();if(front)toggle.nextElementSibling.textContent=tr("Előlap · Vászon bekapcsolása|Front · Enable canvas|Vorderseite · Leinwand aktivieren|正面 · 启用画布|Лицевая сторона · Включить холст|Лицьовий бік · Увімкнути полотно");
- drag=null;localize();items=[];choose.replaceChildren(new Option(tr('Elem kiválasztása|Select item|Element wählen|选择元素|Выбрать элемент|Вибрати елемент'),''));
+ endGesture();localize();items=[];choose.replaceChildren(new Option(tr('Elem kiválasztása|Select item|Element wählen|选择元素|Выбрать элемент|Вибрати елемент'),''));
  const svg=stage.querySelector(':scope > svg');
  host.classList.toggle('alpha',!front&&$('backBase').value==='1');
  if(svg&&(!front||toggle.checked))arrange(svg);if(svg)for(const node of svg.querySelectorAll('[data-piece]')){
@@ -153,7 +153,7 @@ function mount(){
 }
 function snapshot(){return JSON.parse(JSON.stringify(poses))}
 function remember(){redoStack=[];undoStack.push(snapshot());if(undoStack.length>40)undoStack.shift()}
-function change(a,p){if(Design.locked(a.key,front))return;const old=a.pos;const next=Design.snap(a,p,items);apply(a,{...old,...next});poses[a.key]=a.pos;for(const b of items)if(b!==a&&Design.group(a.key,b.key,front)){apply(b,{...b.pos,x:b.pos.x+a.pos.x-old.x,y:b.pos.y+a.pos.y-old.y});poses[b.key]=b.pos}update()}
+function change(a,p,magnet=true){if(Design.locked(a.key,front))return;const old=a.pos;const next=magnet?Design.snap(a,p,items):p;apply(a,{...old,...next});poses[a.key]=a.pos;for(const b of items)if(b!==a&&Design.group(a.key,b.key,front)){apply(b,{...b.pos,x:b.pos.x+a.pos.x-old.x,y:b.pos.y+a.pos.y-old.y});poses[b.key]=b.pos}update()}
 function scale(a,s){
  const p=a.pos;change(a,{x:p.x+(p.s-s)*a.w/2,y:p.y+(p.s-s)*a.h/2,s})
 }
@@ -161,26 +161,62 @@ choose.onchange=()=>{active=choose.value;update()};
 zoom.onpointerdown=remember;
 zoom.oninput=()=>{if(current())scale(current(),Number(zoom.value))};
 reset.onclick=()=>{const a=current();if(!a||Design.locked(a.key,front))return;remember();delete poses[a.key];redraw()};
+const vertical=el(host,'div','axis-x'),horizontal=el(host,'div','axis-y')
+let wheelAt=-Infinity,wheelItem,guideTimer
+function endGesture(){drag=null;vertical.hidden=horizontal.hidden=true;wheelAt=-Infinity}
+function guides(a){
+ const {x,y,s}=a.pos
+ const on=$('snapping')?.checked
+ vertical.hidden=!on||Math.abs(x+a.w*s/2-W/2)>.1
+ horizontal.hidden=!on||Math.abs(y+a.h*s/2-H/2)>.1
+ vertical.style.left=stage.offsetWidth/2+'px';horizontal.style.top=stage.offsetHeight/2+'px'
+ clearTimeout(guideTimer);guideTimer=setTimeout(()=>{vertical.hidden=horizontal.hidden=true},850)
+}
+function enabled(){return !front||panel.classList.contains('editing')}
+host.addEventListener('wheel',e=>{
+ const a=current()
+ if(!enabled()||!a||drag||e.ctrlKey||e.metaKey||!e.deltaY||Design.locked(a.key,front))return
+ e.preventDefault()
+ const now=performance.now()
+ if(wheelItem!==a||now-wheelAt>320)remember()
+ wheelItem=a;wheelAt=now
+ const step=limit(e.deltaY*(e.deltaMode===0?.0015:.04),-.2,.2)
+ scale(a,limit(a.pos.s*Math.exp(-step),...range(a)));guides(a)
+},{passive:false})
 host.onpointerdown=e=>{
- if(drag||e.button!==0)return;
+ if(!enabled()||e.button!==0)return
+ if(drag){
+  if(e.pointerType!=='touch'||drag.other!==undefined||drag.id===e.pointerId)return
+  e.preventDefault();host.setPointerCapture(e.pointerId)
+  drag.other=e.pointerId;drag.tx=e.clientX;drag.ty=e.clientY
+  drag.distance=Math.max(1,Math.hypot(drag.cx-drag.tx,drag.cy-drag.ty));drag.start=drag.a.pos.s
+  return
+ }
  const resize=handle.contains(e.target);
  if(!resize)active=e.target.closest('[data-piece]')?.dataset.piece||'';
  update();const a=current();if(!a)return;
  e.preventDefault();stage.focus({preventScroll:true});host.setPointerCapture(e.pointerId);
- remember();drag={a,id:e.pointerId,x:e.clientX,y:e.clientY,p:a.pos,resize}
+ remember();drag={a,id:e.pointerId,cx:e.clientX,cy:e.clientY,x:e.clientX,y:e.clientY,p:a.pos,resize}
 };
 host.onpointermove=e=>{
- if(!drag||drag.id!==e.pointerId)return;
+ if(!drag)return
+ if(e.pointerId===drag.id){drag.cx=e.clientX;drag.cy=e.clientY}
+ else if(e.pointerId===drag.other){drag.tx=e.clientX;drag.ty=e.clientY}
+ else return
+ if(drag.other!==undefined){
+  const k=Math.hypot(drag.cx-drag.tx,drag.cy-drag.ty)/drag.distance
+  scale(drag.a,limit(drag.start*k,...range(drag.a)));guides(drag.a);return
+ }
  const {a,p,x,y,resize}=drag,rect=stage.getBoundingClientRect(),dx=(e.clientX-x)*W/rect.width,dy=(e.clientY-y)*H/rect.height;
  if(resize)change(a,{...p,s:p.s+(dx*a.w+dy*a.h)/(a.w*a.w+a.h*a.h)});
- else change(a,{x:p.x+dx,y:p.y+dy,s:p.s})
+ else change(a,{x:p.x+dx,y:p.y+dy,s:p.s});guides(a)
 };
-host.onlostpointercapture=host.onpointercancel=host.onpointerup=e=>{if(e.pointerId===drag?.id)drag=null};
+host.onlostpointercapture=host.onpointercancel=host.onpointerup=e=>{if(e.pointerId===drag?.id||e.pointerId===drag?.other)endGesture()};
 stage.onkeydown=e=>{
  if(e.key==='Escape'){active='';update();return}
  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();undo(e.shiftKey);return}
  const a=current(),offset={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(!a||!offset)return;
- e.preventDefault();remember();const step=e.shiftKey?10:1;change(a,{x:a.pos.x+step*offset[0],y:a.pos.y+step*offset[1],s:a.pos.s})
+ e.preventDefault();remember();const step=e.shiftKey?10:1;change(a,{x:a.pos.x+step*offset[0],y:a.pos.y+step*offset[1],s:a.pos.s},false)
 };
 function check(data){
  if(data===undefined)return;
@@ -195,7 +231,7 @@ function forget(id){
  if(['backOrder','backQrAlign','backCount'].includes(id))for(let i=0;i<3;i++)delete poses['qr'+i];
  if(['backAlign','backOffset'].includes(id))for(const k of ['info','title','extra','third','warning'])delete poses[k];
 }
-return {measure,mount,snapshot,resetAll,check,forget,current,redraw,stage,host,panel,items:()=>items};
+return {update,measure,mount,snapshot,resetAll,check,forget,current,redraw,stage,host,panel,items:()=>items};
 }
 window.ECCCanvas=createCardCanvas(false);window.ECCFront=createCardCanvas(true);
 
@@ -251,8 +287,8 @@ function liveProof(front){
   clearTimeout(timer);const ticket=++revision
   status.hidden=true
   const root=$(front?'card-preview':'backPreview').querySelector(':scope > svg')
-  if(!root||$('format').value!=='card'&&front)return
-  const custom=$(side+'Paper').value!=='#ffffff'||+$(side+'Transparency').value>0
+  if(!root)return
+  const custom=$(side+'QrInk').value!=='#000000'||$(side+'Paper').value!=='#ffffff'||+$(side+'Transparency').value>0
   if(!custom&&front&&!$('style').value.startsWith('zone-fac-')&&$('code-dot').value!=='stripe')return
   const codes=front?[root.querySelector('[data-piece="qr0"] svg')||root.querySelector(':scope > g > svg')]:Array.from(root.querySelectorAll('[data-piece^="qr"] svg'))
   if(!codes.length||!codes[0])return
@@ -260,7 +296,7 @@ function liveProof(front){
    if(ticket!==revision||!root.isConnected)return
    const frame=root.getBoundingClientRect()
    if(!frame.width||!frame.height)return
-   const width=2022,height=1275
+   const ratio=front&&$('format').value==='sticker'?root.viewBox.baseVal.width/root.viewBox.baseVal.height:856/539.8;const width=Math.round(Math.min(2022,2022*ratio)),height=Math.round(width/ratio)
    function report(ok){
     if(revision!==ticket)return
     status.hidden=false;status.style.color=ok?'#216148':'#a23216'

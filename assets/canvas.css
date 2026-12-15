@@ -1,4 +1,18 @@
 .paint-panel{min-width:0}
+.axis-x,.axis-y{position:absolute;background:#0ff;pointer-events:none;z-index:3;box-shadow:0 0 2px #004a64}
+.axis-x{width:1px;top:0;bottom:0}.axis-y{height:1px;left:0;right:0}
+#showProof{margin:10px 0}
+#sizeProof{width:max-content;max-width:95vw;max-height:92vh;color:#18272e;background:#f6f7f8;border:0;border-radius:16px;padding:20px;overflow:auto}
+#sizeProof::backdrop{background:#07141ed4}
+#sizeProof p{max-width:610px;line-height:1.45}
+#proofHead{display:flex;flex-direction:row-reverse;align-items:center;justify-content:space-between;gap:12px}
+#proofBar{width:50mm;text-align:center;border:solid #21333e;border-width:0 1px 2px;margin:12px 0}
+#proofLength{width:110px;margin-left:10px}
+#proofPages{display:flex;flex-wrap:wrap;gap:18px;margin:12px 0}
+#proofPages figure{flex:none;margin:0}#proofPages figcaption{font-size:14px;font-weight:bold;margin:8px 0}
+#proofPages img{display:block;max-width:none;box-shadow:0 2px 9px #0002;background:white}
+@media print{#sizeProof,#showProof{display:none!important}}
+#front-layout [hidden]{display:none!important}@media print{.axis-x,.axis-y{display:none!important}}
 #paint-panel{position:sticky;top:10px;max-height:calc(100vh - 24px);overflow:auto;padding:6px}
 #back-editor #backPreview,#front-paint.editing #card-preview{width:100%;margin:0;max-width:none;padding:0;position:relative;display:block;aspect-ratio:856/539.8;border-radius:0;background:transparent}
 #backPreview>svg{border-radius:0}

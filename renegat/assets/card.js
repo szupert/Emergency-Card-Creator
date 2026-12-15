@@ -20,8 +20,8 @@ const localeNames=[
 const start=ECC_ZONES.length,group=ECCGallery.topics.length
 const word=(s,k)=>s.split('|')[k]||s.split('|')[0]
 const pad=n=>String(n+1).padStart(2,'0')
-const label=i=>localeNames[Math.max(0,i-9)]
-const entry=(i,k)=>word(label(i),k)+(i<10?' · '+pad(i):'')+(k===0?' · '+(scenes[i].name.split(' · ').slice(i<10?0:1).join(' · ')):'')
+const label=i=>localeNames[scenes[i].factionIndex??Math.max(0,i-9)]
+const entry=(i,k)=>word(label(i),k)+(scenes[i].place?" · "+word(scenes[i].place,k):"")+(i<10?' · '+pad(i):'')+(k===0?' · '+(scenes[i].name.split(' · ').slice(i<10?0:1).join(' · ')):'')
 ECCGallery.addGroup(['Frakciók','Factions','#ffc374'],scenes.map((s,i)=>['fac-'+pad(i),...[0,1,2,3].map(k=>entry(i,k)),s.x,s.y,s.d,s.ink,s.a]))
 const topic=W.topic,scene=W.scene
 W.topic=(i,k)=>i===group?'S.T.A.L.K.E.R. · '+(k===undefined?W(title):word(title,k)):topic(i,k)

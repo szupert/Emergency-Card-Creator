@@ -38,7 +38,7 @@ for(const shape of ['0','1','2','3']){
 }
 return [n,errs]})
 console.log('scenes, issues',JSON.stringify(results))
-assert.equal(results[0],26)
+assert.equal(results[0],29)
 await p.selectOption('#style','zone-fac-11')
 await p.selectOption('#code-kind','square')
 await p.selectOption('#code-dot','stripe')

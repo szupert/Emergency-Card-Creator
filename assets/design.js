@@ -18,17 +18,79 @@ button(panel,'useStar','Minta alkalmazása|Apply style|Stil anwenden|应用样�
 
 let templates=[]
 const designs=el(panel,'select','savedLooks')
-function listTemplates(){designs.replaceChildren(...templates.map((t,i)=>new Option((i+1)+' · '+Array.from($('style').options).find(o=>o.value===t.style)?.textContent,i)))}
+function listTemplates(){designs.replaceChildren(...templates.map((t,i)=>new Option((i+1)+' · '+styleName(t.style),i)))}
 button(panel,'saveLook','Előlapi elrendezés mentése a projektbe|Keep front layout in project|Layout im Projekt merken|保存正面布局|Сохранить макет в проект|Зберегти макет у проєкті',()=>{
- if(templates.length>=20||$('format').value!=='card')return
- templates.push({style:$('style').value,enabled:$('frontCanvas').checked,poses:ECCFront.snapshot(),ink:structuredClone(styles[1])});listTemplates();designs.selectedIndex=templates.length-1
+ if(templates.length>=20||$('format').value!=='card'){feedback.textContent='⚠ '+templates.length+'/20 · '+W('Előlap|Front|Vorderseite|正面|Лицевая сторона|Лицьовий бік');return}
+ templates.push({qr:qrLook(),style:$('style').value,enabled:$('frontCanvas').checked,poses:ECCFront.snapshot(),ink:structuredClone(styles[1])});listTemplates();designs.selectedIndex=templates.length-1
 })
 button(panel,'useLook','Elrendezés betöltése|Load layout|Layout laden|载入布局|Загрузить макет|Завантажити макет',()=>{
  const t=templates[designs.selectedIndex];if(!t||$('format').value!=='card'||!ECC_APP.isStyleAllowed('card',t.style))return
  $('style').value=t.style;$('style').dispatchEvent(new Event('change'))
- $('frontCanvas').checked=t.enabled;ECCFront.resetAll(structuredClone(t.poses));styles[1]=structuredClone(t.ink);ECC_APP.render()
+ if(t.qr)applyQr(t.qr);$('frontCanvas').checked=t.enabled;ECCFront.resetAll(structuredClone(t.poses));styles[1]=structuredClone(t.ink);ECC_APP.render()
 })
 button(panel,'deleteLook','Elrendezés eltávolítása|Remove layout|Layout entfernen|移除布局|Удалить макет|Вилучити макет',()=>{if(designs.selectedIndex>=0){templates.splice(designs.selectedIndex,1);listTemplates()}})
+// Portable designs include only built-in IDs, geometry, paint and QR controls.
+const qrFields=['frontQrInk','frontPaper','frontGuard','frontTransparency','frontQr','frontQX','frontQY','code-kind','code-dot']
+const qrLook=()=>Object.fromEntries(qrFields.map(k=>[k,$(k).value]))
+function cleanQr(q){
+ const out={}
+ for(const k of qrFields){
+  const v=q?.[k],node=$(k).cloneNode(true)
+  if(typeof v!=='string'||v.length>20)continue
+  node.value=v
+  if(v&&node.value===v&&node.checkValidity())out[k]=v
+ }
+ return out
+}
+function applyQr(q){for(const [k,v] of Object.entries(cleanQr(q)))$(k).value=v;ECCLayout.sync()}
+function cleanLook(t){
+ if(typeof t?.style!=='string'||!ECC_APP.isStyleAllowed('card',t.style)||typeof t.enabled!=='boolean'||!t.poses)throw Error()
+ ECCFront.check(t.poses)
+ const poses={},ink={}
+ for(const [k,p] of Object.entries(t.poses)){
+  if(!/^(text\d{1,3}|photo2?|qr0|copy\d{1,3})$/.test(k))continue
+  const {x,y,s,r,z,copy}=p
+  poses[k]={x,y,s,r,z,copy}
+ }
+ for(const [k,v] of Object.entries(t.ink||{})){
+  if(!/^(text\d{1,3}|photo2?|qr0|copy\d{1,3})$/.test(k)||!v)continue
+  ink[k]={lock:!!v.lock,outline:!!v.outline,shadow:!!v.shadow}
+  if(typeof v.color==='string'&&/^#[a-f0-9]{6}$/i.test(v.color))ink[k].color=v.color
+  if(Number.isFinite(v.alpha)&&v.alpha>=.15&&v.alpha<=1)ink[k].alpha=v.alpha
+ }
+ return {style:t.style,enabled:t.enabled,poses,ink,qr:cleanQr(t.qr)}
+}
+function validStyle(v){return typeof v==='string'&&(ECC_APP.isStyleAllowed('card',v)||ECC_APP.isStyleAllowed('sticker',v))}
+const removeStar=button(panel,'removeStar','★ Eltávolítás|★ Remove|★ Entfernen|★ 移除|★ Удалить|★ Видалити',()=>{if(favorites.selectedIndex>=0)favorites.remove(favorites.selectedIndex)})
+$('useStar').after(removeStar)
+const hint=el(panel,'small','','A mintatár a kedvenceket és legfeljebb 20 mentett elrendezést tartalmaz. Saját képet és személyes mezőket nem tartalmaz.|The library holds favourites and up to 20 saved layouts. It excludes custom images and personal fields.|Favoriten und bis zu 20 Layouts, ohne eigene Bilder und persönliche Felder.|收藏与最多20个布局，不含自定义图片和个人资料。|Избранное и до 20 макетов без своих фото и личных полей.|Обране й до 20 макетів без власних фото й особистих полів.')
+const feedback=status(panel)
+button(panel,'exportLooks','Mintatár mentése|Save library|Bibliothek speichern|保存模板库|Сохранить библиотеку|Зберегти бібліотеку',()=>{
+ try{
+ const lib={schema:'ecc-looks/1',favs:data().favs.filter(validStyle),templates:templates.map(cleanLook)}
+ save('ECC-mintatar.json',new Blob([JSON.stringify(lib)],{type:'application/json'}))
+ feedback.textContent='✓ '+lib.favs.length+' ★ · '+lib.templates.length+'/20'
+ }catch{feedback.textContent='⚠ JSON'}
+})
+const readLooks=input(panel,'importLooks','file','Mintatár hozzáadása|Merge library|Bibliothek ergänzen|合并模板库|Добавить библиотеку|Додати бібліотеку')
+readLooks.accept='.json'
+readLooks.onchange=async()=>{
+ try{
+ const f=readLooks.files[0];if(!f)return
+ if(f.size>1000000)throw Error()
+ const lib=JSON.parse(await f.text())
+ if(lib?.schema!=='ecc-looks/1'||!Array.isArray(lib.favs)||lib.favs.length>2000||!Array.isArray(lib.templates)||lib.templates.length>20||!lib.favs.every(validStyle))throw Error()
+ const known=new Set(templates.map(t=>JSON.stringify(cleanLook(t))))
+ const add=lib.templates.map(cleanLook).filter(t=>{const key=JSON.stringify(t);if(known.has(key))return false;known.add(key);return true})
+ if(templates.length+add.length>20){feedback.textContent='⚠ '+(templates.length+add.length)+'/20';return}
+ templates.push(...add);listTemplates()
+ const ids=new Set(data().favs)
+ for(const id of lib.favs)if(!ids.has(id)){ids.add(id);favorites.add(new Option(styleName(id),id))}
+ feedback.textContent='✓ '+ids.size+' ★ · '+templates.length+'/20'
+ }catch{feedback.textContent='⚠ JSON'}finally{readLooks.value=''}
+}
+function styleName(id){return Array.from($('style').options).find(o=>o.value===id)?.textContent||id}
+window.addEventListener('ecc:languagechange',()=>{listTemplates();for(const o of favorites.options)o.textContent=styleName(o.value)})
 const logoList=el(panel,'select','logoList')
 button(panel,'keepLogo','QR-logó megjegyzése|Keep QR logo|QR-Logo merken|保留标志|Сохранить логотип|Зберегти логотип',()=>{const v=Production.data().logo;if(v&&logoList.length<12)logoList.add(new Option('★ '+(logoList.length+1),v))})
 button(panel,'applyLogo','QR-logó alkalmazása|Use QR logo|QR-Logo anwenden|应用标志|Применить логотип|Застосувати логотип',()=>{if(logoList.value)Production.setLogo(logoList.value)})
@@ -53,7 +115,8 @@ const locked=(k,f)=>!!styles[+f][k]?.lock
 function group(a,b,f){const s=selected[+f];return s.has(a)&&s.has(b)&&!locked(b,f)}
 function snap(a,p,items){
  if(!snapOn.checked||p.x===undefined)return p
- function align(axis,dim){const v=p[axis],w=a[dim]*a.pos.s
+ function align(axis,dim){const v=p[axis],w=a[dim]*(p.s??a.pos.s)
+ const mid=((axis==="x"?856:539.8)-w)/2;if(Math.abs(v-mid)<=6)return mid
  let best=Math.round(v/10)*10
  for(const x of items){if(x===a)continue;const start=x.pos[axis],end=start+x[dim]*x.pos.s;for(const m of [start,end-w,(start+end-w)/2])if(Math.abs(m-v)<Math.abs(best-v))best=m}
  return best}
@@ -72,7 +135,7 @@ function view(){
  document.body.classList.toggle('strongUI',high.checked)
  for(const c of [ECCFront,ECCCanvas]){
  c.host.classList.toggle('ruled',grid.checked);c.stage.classList.toggle('roundedPreview',round.checked)
- c.stage.style.width=real.checked&&ruler.checkValidity()&&ruler.value?'min(100%, '+(85.6*50/ruler.value)+'mm)':''
+ c.stage.style.width=real.checked&&ruler.checkValidity()&&ruler.value?'min(100%, '+(85.6*50/ruler.value)+'mm)':'';c.update()
  }}
 for(const x of [grid,round,high,ruler,real])x.oninput=view
 for(const [i,c] of [ECCCanvas,ECCFront].entries()){
@@ -119,10 +182,50 @@ function data(){return {templates,styles,favs:Array.from(favorites.options,o=>o.
 function restore(d){
  templates=[];if(Array.isArray(d?.templates))for(const t of d.templates.slice(0,20)){if(!t||typeof t.style!=='string'||typeof t.enabled!=='boolean'||!t.poses||!t.ink||typeof t.ink!=='object')continue;try{ECCFront.check(t.poses);templates.push(t)}catch{}}listTemplates();styles=[{},{}];selected=[new Set(),new Set()];clip=null;favorites.replaceChildren();logoList.replaceChildren()
  for(const i of [0,1])for(const [k,v] of Object.entries(d?.styles?.[i]||{}))if(/^(text\d+|photo2?|title|warning|info|extra|third|qr[012]|copy\d+)$/.test(k)&&v&&typeof v==='object')styles[i][k]=v
- if(Array.isArray(d?.favs))for(const o of $('style').options)if(d.favs.includes(o.value))favorites.add(new Option(o.textContent,o.value))
+ if(Array.isArray(d?.favs))for(const id of new Set(d.favs.slice(0,2000)))if(validStyle(id))favorites.add(new Option(styleName(id),id))
  if(Array.isArray(d?.logos))for(const v of d.logos.slice(0,12))if(typeof v==='string'&&v.length<180000&&/^data:image\/png;base64,[\w+/=]+$/.test(v))logoList.add(new Option('★ '+(logoList.length+1),v))
 }
 for(const id of ['clearBtn','demoBtn'])$(id).addEventListener('click',()=>{restore();ECC_APP.render();ECCBack()})
+// Use a separate, scrollable proof so a narrow display never shrinks the artwork.
+const proof=el(document.body,'dialog','sizeProof')
+const proofHead=el(proof,'div','proofHead')
+const closeProof=button(proofHead,'closeProof','Bezárás|Close|Schließen|关闭|Закрыть|Закрити',()=>proof.close())
+const caption=el(proofHead,'strong','proofCaption','Nyomtatási előnézet|Print preview|Druckvorschau|打印预览|Предпросмотр печати|Перегляд друку')
+proof.setAttribute('aria-labelledby',caption.id)
+el(proof,'p','','Mérd le a vonalat, és írd be a mért hosszt. A nyomtatásnál válassz 100%-os méretet.|Measure the line and enter its length. Print at 100%.|Linie messen und Länge eintragen. Mit 100 % drucken.|测量线段并输入长度。按 100% 打印。|Измерьте линию и укажите длину. Печать 100 %.|Виміряйте лінію та введіть довжину. Друк 100 %.')
+const ref=el(proof,'div','proofBar');ref.textContent='50 mm'
+const measured=input(proof,'proofLength','number','Mért hossz (mm)|Measured length (mm)|Gemessen (mm)|实测长度 (mm)|Длина (мм)|Довжина (мм)')
+measured.min=10;measured.max=200;measured.step=ruler.step='0.1'
+const proofPages=el(proof,'div','proofPages')
+function calibrate(){
+ if(!measured.value||!measured.checkValidity())return
+ ruler.value=measured.value
+ for(const img of proofPages.querySelectorAll('img')){
+  img.style.width=img.dataset.w*50/ruler.value+'mm'
+  img.style.height=img.dataset.h*50/ruler.value+'mm'
+ }
+}
+measured.oninput=calibrate
+function proofSide(svg,w,h,title){
+ const frame=el(proofPages,'figure'),label=el(frame,'figcaption')
+ label.textContent=title+' · '+w+' × '+h+' mm'
+ if(!svg){label.textContent='⚠ '+title;return}
+ const img=el(frame,'img');img.alt=title;img.dataset.w=w;img.dataset.h=h
+ img.src=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml;charset=utf-8'}))
+}
+proof.onclose=()=>{
+ for(const img of proofPages.querySelectorAll('img'))URL.revokeObjectURL(img.src)
+ proofPages.replaceChildren();view()
+}
+const show=button(panel,'showProof','Nyomtatási előnézet · 1:1|Print preview · 1:1|Druckvorschau · 1:1|打印预览 · 1:1|Предпросмотр · 1:1|Перегляд друку · 1:1',()=>{
+ if(!ECC_APP.render())return
+ const {svg,mmw,mmh}=ECC_APP.current(),card=$('format').value==='card'
+ measured.value=ruler.value&&ruler.checkValidity()?ruler.value:50
+ proofSide(svg,mmw,mmh,card?W('Előlap|Front|Vorderseite|正面|Лицевая сторона|Лицьовий бік'):W('Matrica|Sticker|Aufkleber|贴纸|Наклейка|Наліпка'))
+ if(card)proofSide(ECCBack(),85.6,53.98,W('Hátlap|Back|Rückseite|背面|Оборот|Зворот'))
+ calibrate();proof.showModal()
+})
+ECCFront.panel.after(show)
 Studio.local()
 return {snap,locked,group,paint,data,restore}
 })();

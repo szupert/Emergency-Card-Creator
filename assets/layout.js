@@ -73,6 +73,10 @@ const count=control(settingsGrid,'backCount','Gyorslinkek száma|Quick links|Sch
 control(settingsGrid,'backBase','Vászon|Canvas|Leinwand|画布|Холст|Полотно',['Grafit|Graphite|Graphit|石墨|Графит|Графіт','Átlátszó · PNG / SVG|Transparent · PNG / SVG|Transparent · PNG / SVG|透明 · PNG / SVG|Прозрачный · PNG / SVG|Прозоре · PNG / SVG'],0);
 control(settingsGrid,'backFinish','Keret és árnyalás|Border and shading|Rahmen und Schattierung|边框和阴影|Рамка и тени|Рамка й тіні',['Automatikus|Automatic|Automatisch|自动|Автоматически|Автоматично','Keret nélkül|No frame or shading|Ohne Rahmen|无边框和阴影|Без рамки|Без рамки'],0);
 function paperControls(grid,side){
+ const ink=control(grid,side+'QrInk','QR-kód színe|QR foreground|QR-Farbe|二维码前景色|Цвет кода QR|Колір QR-коду','color','#000000')
+ ink.style.cssText='padding:3px;min-height:40px;width:100%;cursor:pointer'
+ const guard=control(grid,side+'Guard','QR-kontraszt|QR contrast|QR-Kontrast|二维码对比度|Контраст QR|Контраст QR',['Kézi|Manual|Manuell|手动|Вручную|Вручну','Automatikus javítás|Auto correction|Automatisch korrigieren|自动校正|Автокоррекция|Автокорекція'],1)
+ const note=add(guard.parentNode,'small');note.id=side+'InkNote';note.setAttribute('role','status')
  const picker=control(grid,side+'Paper','QR háttérszíne|QR background colour|QR-Hintergrundfarbe|二维码背景色|Цвет фона QR|Колір тла QR','color','#ffffff')
  picker.style.cssText='padding:3px;min-height:40px;width:100%;cursor:pointer'
  control(grid,side+'Transparency','QR-háttér átlátszósága|QR background transparency|QR-Transparenz|二维码背景透明度|Прозрачность фона QR|Прозорість тла QR',{min:0,max:100},0)
@@ -99,18 +103,22 @@ function syncCanvas(){
  Array.from(linksBox.children).forEach((row,i)=>row.hidden=amount>=0&&i>=amount);
  linksBox.hidden=amount===0;
  warning.hidden=(!num('backTransparency')&&v('backPaper')==='#ffffff')||amount===0;
- for(const id of ['backOrder','backQrAlign','backQrSize','backPaper','backTransparency','backKind','backPattern'])$(id).closest('label').hidden=amount===0;
+ for(const id of ['backOrder','backQrAlign','backQrSize','backQrInk','backGuard','backPaper','backTransparency','backKind','backPattern'])$(id).closest('label').hidden=amount===0;
  for(const id of ['backFit','backFocus'])$(id).closest('label').hidden=num('backScene')===0;
 }
 
 const info=add(rear,'p','A plusz szöveg csak a hátlapon jelenik meg. A gyorslinkekhez tölts ki 1–3 HTTPS-címet, vagy hagyd üresen mindet.|Extra text is printed only. Use zero to three HTTPS links.|Zusatztext nur im Druck. Bis zu drei HTTPS-Adressen.|补充文字仅显示在背面。可填写最多三个 HTTPS 链接。|Текст печатается только на обороте. Введите до трёх HTTPS-адресов или оставьте все пустыми.|Текст друкується лише на звороті. Введіть до трьох HTTPS-адрес або залиште всі порожніми.');info.className='extension-hint';
 function sync(){
  syncCanvas();
+ for(const side of ['front','back'])ECC_CODES.tone(side);
  titlePanel.hidden=num('backTitle')!==1;
  Array.from(list.children).forEach((btn,i)=>btn.setAttribute('aria-pressed',String(i+1===num('titleDesign'))));
  for(const [e,a] of labels)e.textContent=t(a);
  for(const o of document.querySelectorAll('.edit-grid output'))o.textContent=o.dataset.unit.includes('mm')?(num(o.htmlFor)/10).toFixed(1)+' mm':v(o.htmlFor)+o.dataset.unit;
- discard.disabled=!photo;front.hidden=v('format')!=='card';
+ discard.disabled=!photo;const sticker=v('format')==='sticker';
+ for(const id of ['frontFont','frontSize','frontX','frontY','frontQr','frontQX','frontQY'])$(id).closest('label').hidden=sticker;
+ front.querySelector('p').hidden=sticker;
+ if(sticker)front.querySelector('summary').textContent=W('Matrica · QR-színek|Sticker · QR colours|Aufkleber · QR-Farben|贴纸 · 二维码颜色|Наклейка · Цвета QR|Наліпка · Кольори QR');
 }
 function reset(side){
  Object.keys(defaults).filter(k=>k.startsWith(side)).forEach(k=>$(k).value=defaults[k]);
@@ -149,7 +157,8 @@ async function check(d){
  ECCCanvas.check(d.backPieces);ECCFront.check(d.frontPieces);
  if(d.frontEnabled!==undefined&&typeof d.frontEnabled!=='boolean')throw Error();
  if(!Object.hasOwn(d.values,'backTransparency'))d.values.backTransparency=d.values.backCodePaper==='1'?'100':'0';
- for(const k of ['frontTransparency','frontPaper','backPaper','backKind','backPattern','backCount','backBase','backFinish','backLabel0','backLabel1','backLabel2','backExtra','backThird','backInk'])if(!Object.hasOwn(d.values,k))d.values[k]=defaults[k];
+ for(const k of ['frontGuard','backGuard'])if(!Object.hasOwn(d.values,k))d.values[k]='0';
+ for(const k of ['frontQrInk','backQrInk','frontTransparency','frontPaper','backPaper','backKind','backPattern','backCount','backBase','backFinish','backLabel0','backLabel1','backLabel2','backExtra','backThird','backInk'])if(!Object.hasOwn(d.values,k))d.values[k]=defaults[k];
  if(!Object.hasOwn(d.values,'titleDesign'))d.values.titleDesign='0';
  for(const k of Object.keys(defaults)){
  const e=$(k),s=d.values[k];
