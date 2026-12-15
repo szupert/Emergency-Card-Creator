@@ -117,5 +117,9 @@ window.ECCGallery = (() => {
   return '<g stroke="'+color+'" stroke-width="2" fill="none" stroke-opacity=".92">'+lines[style]+'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" stroke-width="3"/></g>';
 }
 
-  return {range,frame,start,topics,install,load,group,mount};
+  function addGroup(topic,entries){
+    offsets.push(rows.length);counts.push(entries.length);topics.push(topic);
+    for(const entry of entries)rows.push(entry)
+  }
+  return {range,frame,start,topics,install,load,group,mount,addGroup};
 })();

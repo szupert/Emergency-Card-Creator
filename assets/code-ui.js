@@ -7,7 +7,7 @@ function language(){
  type.value=old||'square';
  const labels=({ru:['Форма кода','Узор','Квадраты','Скруглённые','Точки'],uk:['Форма коду','Візерунок','Квадрати','Заокруглені','Крапки'],hu:['Kód formája','Mintázat','Négyzetes','Lekerekített','Pontok'],en:['Code shape','Modules','Square','Rounded','Dots'],de:['Codeform','Muster','Quadrat','Abgerundet','Punkte'],'zh-CN':['码形','样式','方形','圆角','圆点']})[l];
  $('code-caption').textContent=labels[0];$('dot-caption').textContent=labels[1];
- Array.from(dot.options).forEach((o,i)=>o.textContent=labels[i+2]);hint()
+ Array.from(dot.options).forEach((o,i)=>o.textContent=labels[i+2]||W('Csíkok|Stripes|Streifen|条纹|Полосы|Смуги'));hint()
 }
 function hint(){
  const t=type.value,hu=window.ECC_I18N?.language==='hu'||!window.ECC_I18N;

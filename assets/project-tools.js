@@ -35,9 +35,9 @@ function msg(id,key,good=false){$(id).dataset.message=key;$(id).textContent=tr(k
 function refresh(){window.ECC_APP.render();drawBack();}
 function getState(){const values={};for(const id of ids){const el=$(id);values[id]=el.type==='checkbox'?el.checked:el.value;}return {schema:'ecc-project/v1',values,pro:Pro.data(),design:Design.data(),family:Studio.data(),production:Production.data(),layout:ECCLayout.data(),press:ECCPress.data(),artwork:E.getArtwork()||''};}
 function download(name,data,type){const url=URL.createObjectURL(data instanceof Blob?data:new Blob([data],{type})),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);}
-function imageBlob(data){if(data==='')return null;if(typeof data!=='string'||data.length>4_000_000||!/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(data))throw Error('artwork');const raw=atob(data.split(',')[1]);const bytes=Uint8Array.from(raw,c=>c.charCodeAt(0));if(bytes[0]!==255||bytes[1]!==216)throw Error('jpeg');return new Blob([bytes],{type:'image/jpeg'});}
+function imageBlob(data){if(data==='')return null;if(typeof data!=='string'||data.length>8_000_000||!/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(data))throw Error('artwork');const raw=atob(data.split(',')[1]);const bytes=Uint8Array.from(raw,c=>c.charCodeAt(0));if(bytes[0]!==255||bytes[1]!==216)throw Error('jpeg');return new Blob([bytes],{type:'image/jpeg'});}
 function validateProject(p){if(p?.schema==='ecc-project/v1'&&p.values&&typeof p.values==='object'&&!Object.hasOwn(p.values,'code-kind')&&!Object.hasOwn(p.values,'code-dot')){p.values['code-kind']='square';p.values['code-dot']='block';}if(p&&p.schema==='ecc-project/v1'&&p.values&&typeof p.values==='object'&&!Array.isArray(p.values)&&!Object.hasOwn(p.values,'nfc-size')&&Object.keys(p.values).length===ids.length-1)p.values['nfc-size']='';if(!p||p.schema!=='ecc-project/v1'||!p.values||typeof p.values!=='object'||Array.isArray(p.values)||Object.keys(p.values).length!==ids.length)throw Error('schema');for(const id of ids){const el=$(id),v=p.values[id];if(!Object.hasOwn(p.values,id))throw Error('field');if(el.type==='checkbox'){if(typeof v!=='boolean')throw Error('boolean');continue;}if(typeof v!=='string'||v.length>1000||/[\x00-\x1f\x7f]/.test(v))throw Error('value');if(id==='style'){if(!window.ECC_APP.isStyleAllowed(p.values.format,v))throw Error('style');}else if(el.tagName==='SELECT'&&!Array.from(el.options).some(o=>o.value===v))throw Error('select');if(el.maxLength>0&&v.length>el.maxLength)throw Error('length');if(el.type==='range'||el.type==='number'){if(!/^\d+$/.test(v)||Number(v)<Number(el.min)||Number(v)>Number(el.max))throw Error('range');}if(el.type==='date'&&v){const date=new Date(v+'T00:00:00Z');if(!/^\d{4}-\d{2}-\d{2}$/.test(v)||!Number.isFinite(date.getTime())||date.toISOString().slice(0,10)!==v)throw Error('date');}}return imageBlob(p.artwork);}
-async function verifyImage(blob){if(!blob)return;const u=URL.createObjectURL(blob);try{const im=new Image();await new Promise((ok,fail)=>{im.onload=ok;im.onerror=fail;im.src=u;});if(!im.naturalWidth||!im.naturalHeight||im.naturalWidth>1600||im.naturalHeight>1600)throw Error('size');}finally{URL.revokeObjectURL(u);}}
+async function verifyImage(blob){if(!blob)return;const u=URL.createObjectURL(blob);try{const im=new Image();await new Promise((ok,fail)=>{im.onload=ok;im.onerror=fail;im.src=u;});if(!im.naturalWidth||!im.naturalHeight||im.naturalWidth>3200||im.naturalHeight>3200)throw Error('size');}finally{URL.revokeObjectURL(u);}}
 let loadTicket=0;
 async function restore(p,ticket){Studio.validate(p.family);Production.validate(p.production);const blob=validateProject(p);await verifyImage(blob);await ECCLayout.check(p.layout);if(ticket!==loadTicket)return false;
  E.clearArtwork();Pro.restore(p.pro);Design.restore(p.design);Production.restore(p.production);ECCLayout.restore(p.layout);ECCPress.restore(p.press);$('locale').value=p.values.locale;$('locale').dispatchEvent(new Event('change',{bubbles:true}));$('format').value=p.values.format;window.ECC_APP.refreshStyles(true);for(const id of ids){const el=$(id);if(el.type==='checkbox')el.checked=p.values[id];else el.value=p.values[id];}ECCLayout.sync();Studio.restore(p.family);refresh();if(blob){const ok=await E.restoreArtwork(blob);if(!ok)throw Error('artwork');}if(ticket!==loadTicket)return false;refresh();return true;}
@@ -56,7 +56,18 @@ async function initDecoder(){decoder={detect:ECCOffline.decode};$('scanFile').di
 $('scanFile').addEventListener('change',async()=>{ECCOffline.cancel();$('scanText').value='';const f=$('scanFile').files[0],ticket=++scanTicket;if(!decoder||!f)return;let u;try{if(f.size>15*1024*1024||!['image/jpeg','image/png','image/webp'].includes(f.type))throw Error('file');u=URL.createObjectURL(f);const im=new Image();await new Promise((ok,fail)=>{im.onload=ok;im.onerror=fail;im.src=u;});if(im.naturalWidth*im.naturalHeight>40_000_000)throw Error('size');const r=await decoder.detect(im);if(r.length!==1||!r[0].rawValue||r[0].rawValue.length>12000)throw Error('scan');if(ticket===scanTicket){ECCOffline.cancel();$('scanText').value=r[0].rawValue;msg('scanStatus','ok',true);}}catch(e){if(ticket===scanTicket)msg('scanStatus','scanFail');}finally{if(u)URL.revokeObjectURL(u);if(ticket===scanTicket)$('scanFile').value='';}});
 // Back-side print template. Never insert links as HTML. QR is a standard black/white matrix with four-module quiet zone.
 const NS='http://www.w3.org/2000/svg',ctx=document.createElement('canvas').getContext('2d');
-function qrMarkup(value,x,y,size){const q=new QRCode(document.createElement('div'),{text:value,width:240,height:240,correctLevel:QRCode.CorrectLevel.M})._oQRCode,n=q.getModuleCount(),side=n+8;if(size/10/side<.4)throw Error('dense');let path='';for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))path+=`M${c+4} ${r+4}h1v1h-1z`;return `<svg x="${x}" y="${y}" width="${size}" height="${size}" viewBox="0 0 ${side} ${side}" shape-rendering="crispEdges"><rect width="${side}" height="${side}" fill="white"/><path fill="black" d="${path}"/></svg>`;}
+function qrMarkup(value,x,y,size){
+ const raw=new QRCode(document.createElement('div'),{text:value,width:240,height:240,correctLevel:QRCode.CorrectLevel.M})._oQRCode
+ const n=raw.getModuleCount(),type=['square','bullseye','rim','round'][+$('backKind').value],dot=['block','soft','dot','stripe'][+$('backPattern').value]
+ const q={n,type,dot,paper:$('backPaper').value,transparency:$('backTransparency').value,isDark:(r,c)=>raw.isDark(r,c)}
+ const pitch=type==='bullseye'||type==='rim'?Math.ceil(Math.SQRT2*n)+5.2:(n+8)*100/ECC_CODES.shape(type)[0]
+ const minimum=4*pitch/size
+ if(minimum>1)throw Error('dense')
+ let code=ECC_CODES.svg(q,x,y,size)
+
+ return {code,minimum}
+}
+
 function line(s,x,y,size,color='#fff',anchor='middle'){return `<text x="${x}" y="${y}" font-size="${size}" font-weight="700" text-anchor="${anchor}" fill="${color}">${xml(s)}</text>`;}
 function fitText(s,max,initial,min){for(let z=initial;z>=min;z--){ctx.font=`700 ${z}px Arial, sans-serif`;if(ctx.measureText(s).width<=max)return z;}throw Error('text');}
 function warningRows(s){let rows=[],row='';ctx.font='700 25px Arial, sans-serif';for(const char of Array.from(s)){if(ctx.measureText(row+char).width>766){rows.push(row.trim());row='';}row+=char;}if(row.trim())rows.push(row.trim());if(rows.length>3)throw Error('warning');return rows;}
@@ -134,9 +145,7 @@ function buildBack(){
   const x=origin+i*(size+gap);
   let code,minimum=.5;
   if(url){
-   code=qrMarkup(url,x,y,size);
-   minimum=4*Number(code.match(/viewBox="0 0 (\d+)/)[1])/size;
-   if(n('backCodePaper'))code=code.replace('fill="white"','fill="none"');
+   ({code,minimum}=qrMarkup(url,x,y,size));
   }else{
    incomplete=true;
    code='<rect x="'+x+'" y="'+y+'" width="'+size+'" height="'+size+'" rx="9" stroke="#edba48" stroke-dasharray="6 4" stroke-width="3" fill="#141b24"/>'+line('HTTPS · '+(i+1),x+size/2,y+size/2+6,21);

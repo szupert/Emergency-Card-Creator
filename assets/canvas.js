@@ -4,7 +4,7 @@ let toggle;
 const $=id=>document.getElementById(id),stage=$(front?'card-preview':'backPreview'),panel=document.createElement('div');
 panel.id=front?'front-paint':'paint-panel';panel.className='paint-panel';stage.before(panel);
 const tr=(s)=>s.split('|')[['hu','en','de','zh-CN','ru','uk'].indexOf(ECC_I18N.language)]||s.split('|')[0];
-const names={photo2:'Kép 2|Image 2|Bild 2|图片 2|Фото 2|Фото 2',photo:'Kép|Image|Bild|图片|Фото|Фото',title:'Felirat|Title|Titel|标题|Заголовок|Заголовок',warning:'Figyelmeztetés|Warning|Hinweis|警告|Предупреждение|Попередження',info:'Szöveg 1|Text 1|Text 1|文字 1|Текст 1|Текст 1',extra:'Szöveg 2|Text 2|Text 2|文字 2|Текст 2|Текст 2',third:'Szöveg 3|Text 3|Text 3|文字 3|Текст 3|Текст 3',qr0:'QR 1',qr1:'QR 2',qr2:'QR 3'};
+const names={photo2:'Saját kép|Custom image|Eigenes Bild|自定义图片|Своё фото|Власне фото',photo:'Kép|Image|Bild|图片|Фото|Фото',title:'Felirat|Title|Titel|标题|Заголовок|Заголовок',warning:'Figyelmeztetés|Warning|Hinweis|警告|Предупреждение|Попередження',info:'Szöveg 1|Text 1|Text 1|文字 1|Текст 1|Текст 1',extra:'Szöveg 2|Text 2|Text 2|文字 2|Текст 2|Текст 2',third:'Szöveg 3|Text 3|Text 3|文字 3|Текст 3|Текст 3',qr0:'QR 1',qr1:'QR 2',qr2:'QR 3'};
 function el(parent,tag,id){const e=document.createElement(tag);e.id=front?'front-'+id:id;e.className=id;if(tag==='button')e.type='button';parent.append(e);return e}
 const hint=el(panel,'p','paint-hint'),tools=el(panel,'div','paint-tools'),choose=el(tools,'select','paint-layer'),zoom=el(tools,'input','paint-zoom'),out=el(tools,'output','paint-scale'),reset=el(tools,'button','paint-reset');
 zoom.type='range';zoom.step='.01';
@@ -41,7 +41,7 @@ function warn(){
  note.textContent=overlap?tr('Egy QR-kód másik elemet takarhat. Húzd távolabb, és próbáld beolvasni.|Possible QR overlap. Move it and test scanning.|QR-Überlappung prüfen.|检查二维码重叠。|QR может перекрывать другой элемент. Переместите и проверьте сканирование.|QR може перекривати інший елемент. Перемістіть і перевірте сканування.'):'';
 }
 function measure(){if(!front)return;const q=items.find(a=>a.key==='qr0'),hint=document.querySelector('.preview-panel .hint');if(q&&hint)hint.textContent=hint.textContent.replace(/· [0-9.]+ mm$/,'· '+Number((q.w*q.pos.s/10).toFixed(1))+' mm')}
-function update(){measure();syncActions();
+function update(){window.eccDensity?.(front);window.eccProof?.(front);measure();syncActions();
  const a=current();reset.title=a?.pos.copy?tr('Másolat törlése|Remove copy|Kopie löschen|删除副本|Удалить копию|Видалити копію'):'';if(a?.pos.copy)reset.textContent=reset.title;else reset.textContent=tr('Alaphelyzet|Reset|Zurücksetzen|重置|Сброс|Скинути');box.hidden=!a;reset.disabled=zoom.disabled=!a;choose.value=active;warn();
  if(!a){out.textContent='';return}
  const {x,y,s}=a.pos,w=a.w*s,h=a.h*s;
@@ -56,16 +56,17 @@ function prepFront(){
  panel.classList.toggle('editing',on);
  if(!on)return;
  const main=stage.querySelector(':scope > svg > g');if(!main||main.querySelector('[data-piece]'))return;
- let ti=0,pi=0;
+ let ti=0;
  const kind=$('style').value.startsWith('zone-');
- for(const e of [...main.children]){
+ for(let e of [...main.children]){
+  if(e.matches('g[clip-path]')&&e.querySelector('image'))e=e.querySelector('image');
   if(e.hasAttribute('data-brand'))continue;
   let id;
   if(e.localName==='text'){
    id='text'+ti++;
    names[id]=(e.textContent||'').slice(0,32).replaceAll('|','·')
   }else if(e.localName==='image'){
-   id=pi++?'photo2':'photo';
+   id=e.getAttribute('href')===window.ECC_EXT?.getArtwork()?'photo2':'photo';
   }else if(e.localName==='svg')id='qr0';
   else if(kind&&['g','rect','path'].includes(e.localName)){
    if(e.getAttribute('fill')==='url(#shade)')e.setAttribute('pointer-events','none');
@@ -74,7 +75,7 @@ function prepFront(){
   }else continue;
   const g=document.createElementNS('http://www.w3.org/2000/svg','g');
   g.setAttribute('data-piece',id);
-  if(id==='qr0')g.setAttribute('data-min',Math.min(1,160/Number(e.getAttribute('width'))));
+  if(id==='qr0')g.setAttribute('data-min',Math.min(1,125/Number(e.getAttribute('width'))));
   e.before(g);g.append(e)
  }
 }
@@ -188,6 +189,8 @@ function check(data){
 }
 function resetAll(saved={}){check(saved);redoStack=[];poses=saved;active='';undoStack=[]}
 function forget(id){
+ if(front&&['frontQX','frontQY','frontQr'].includes(id))delete poses.qr0;
+ if(id==='bg-file')delete poses.photo2;
  if(['backFit','backFocus','backScene','backFile'].includes(id))delete poses.photo;
  if(['backOrder','backQrAlign','backCount'].includes(id))for(let i=0;i<3;i++)delete poses['qr'+i];
  if(['backAlign','backOffset'].includes(id))for(const k of ['info','title','extra','third','warning'])delete poses[k];
@@ -196,3 +199,98 @@ return {measure,mount,snapshot,resetAll,check,forget,current,redraw,stage,host,p
 }
 window.ECCCanvas=createCardCanvas(false);window.ECCFront=createCardCanvas(true);
 
+
+// Effective print density of the placed image, after fitting and canvas zoom.
+function resolutionMeter(inputId,front){
+ const input=document.getElementById(inputId)
+ const hint=document.createElement('p'),live=document.createElement('small')
+ hint.className='extension-hint';hint.style.gridColumn='1/-1'
+ input.closest('label').after(hint)
+ live.setAttribute('role','status');live.style.cssText='display:block;margin:4px 0 10px;font-weight:600;line-height:1.4'
+ document.getElementById(front?'front-paint':'paint-panel').before(live)
+ let source='',image
+ function update(){
+ const card=!front||document.getElementById('format').value==='card'
+ hint.hidden=!card
+ const label=W('Teljes kártya · ajánlott minimum|Full card · recommended minimum|Volle Karte · empfohlene Mindestgröße|整张卡片 · 建议最小尺寸|На всю карту · рекомендуемый минимум|На всю картку · рекомендований мінімум')
+ const guide=label+' (300 ppi) 1011 × 638 px · 600 ppi 2022 × 1275 px'
+ const data=card?(front?window.ECC_EXT?.getArtwork():document.getElementById('backScene').value==='2'?window.ECCLayout?.background():''):''
+ if(source!==data){
+ source=data;image=null
+ if(data){image=new Image();image.onload=update;image.src=data}
+ }
+ if(!image?.naturalWidth){hint.textContent=guide;live.textContent='';return}
+ const canvas=front?window.ECCFront:window.ECCCanvas
+ const placed=canvas?.items().find(a=>a.node.querySelector('image')?.getAttribute('href')===source)
+ const zoom=placed?.pos.s||1,w=placed?.w||856,h=placed?.h||539.8
+ const contain=front?document.getElementById('bg-fit').value==='contain':document.getElementById('backFit').value==='1'
+ const factor=(contain?Math.max:Math.min)(image.naturalWidth/w,image.naturalHeight/h)/zoom
+ const ppi=Math.round(254*factor)
+ const low=ppi<300
+ const info=(low?'⚠ ':'')+W('Saját kép|Custom image|Eigenes Bild|自定义图片|Своё фото|Власне фото')+' · '+image.naturalWidth+' × '+image.naturalHeight+' px · '+ppi+' ppi'+(low?' · '+W('Nyomtatásban életlen lehet. Kicsinyítsd vagy válassz nagyobb képet.|May print blurry. Scale down or use a larger image.|Druck evtl. unscharf. Verkleinern oder größeres Bild wählen.|打印可能模糊。请缩小或换用更大图片。|Печать может быть нечёткой. Уменьшите масштаб или выберите другое фото.|Друк може бути нечітким. Зменште масштаб або виберіть більше фото.'):'')
+ live.textContent=info;live.style.color=low?'#a23216':'#27634b'
+ hint.textContent=guide+' · '+info
+ }
+ return update
+}
+window.addEventListener('DOMContentLoaded',()=>{
+ const front=resolutionMeter('bg-file',true),back=resolutionMeter('backFile',false)
+ window.eccDensity=isFront=>isFront?front():back()
+ window.addEventListener('ecc:languagechange',()=>{front();back()})
+ front();back()
+})
+
+// Decode the composite, including any artwork visible through a translucent QR.
+function liveProof(front){
+ const $=id=>document.getElementById(id)
+ const status=document.createElement('p'),side=front?'front':'back'
+ status.setAttribute('role','status');status.hidden=true
+ $(front?'front-paint':'paint-panel').after(status)
+ let revision=0,timer
+ return function schedule(){
+  clearTimeout(timer);const ticket=++revision
+  status.hidden=true
+  const root=$(front?'card-preview':'backPreview').querySelector(':scope > svg')
+  if(!root||$('format').value!=='card'&&front)return
+  const custom=$(side+'Paper').value!=='#ffffff'||+$(side+'Transparency').value>0
+  if(!custom&&front&&!$('style').value.startsWith('zone-fac-')&&$('code-dot').value!=='stripe')return
+  const codes=front?[root.querySelector('[data-piece="qr0"] svg')||root.querySelector(':scope > g > svg')]:Array.from(root.querySelectorAll('[data-piece^="qr"] svg'))
+  if(!codes.length||!codes[0])return
+  timer=setTimeout(async()=>{
+   if(ticket!==revision||!root.isConnected)return
+   const frame=root.getBoundingClientRect()
+   if(!frame.width||!frame.height)return
+   const width=2022,height=1275
+   function report(ok){
+    if(revision!==ticket)return
+    status.hidden=false;status.style.color=ok?'#216148':'#a23216'
+    status.textContent=ok?'✓ '+W('QR visszaolvasva a képről. A nyomatot is teszteld.|QR read from preview. Test the print too.|QR im Bild lesbar. Druck prüfen.|图片扫码成功，请测试打印件。|QR считан с изображения. Проверьте печать.|QR зчитано із зображення. Перевірте друк.'):
+     '⚠ '+W('Nem sikerült beolvasni. Használj világosabb, kevésbé átlátszó hátteret vagy nagyobb QR-kódot.|Scan failed. Try a lighter, more opaque background or larger QR.|QR nicht lesbar. Hintergrund heller und deckender machen oder QR vergrößern.|无法扫描，请调亮背景、降低透明度或放大二维码。|QR не считывается. Уменьшите прозрачность, осветлите фон или увеличьте код.|QR не зчитується. Зменште прозорість, освітліть тло або збільште код.')
+   }
+   let bitmap
+   try{
+    const expected=front?[ECC_APP.current()?.text]:codes.map(node=>{
+     const idx=+node.closest('[data-piece]').dataset.piece.slice(2)
+     return new URL($('back'+['Facebook','YouTube','Instagram'][idx]).value.trim()).href
+    })
+    const blob=await ECC_APP.pngFromSVG(root.outerHTML,width,height)
+    if(ticket!==revision)return
+    bitmap=await createImageBitmap(blob)
+    if(ticket!==revision)return
+    const c=document.createElement('canvas');c.width=width;c.height=height
+    const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(bitmap,0,0)
+    report(codes.every((node,i)=>{
+     const r=node.getBoundingClientRect(),x=Math.max(0,Math.floor((r.x-frame.x)*width/frame.width)-15),y=Math.max(0,Math.floor((r.y-frame.y)*height/frame.height)-15)
+     const w=Math.min(width-x,Math.ceil(r.width*width/frame.width)+30),h=Math.min(height-y,Math.ceil(r.height*height/frame.height)+30)
+     const code=jsQR(g.getImageData(x,y,w,h).data,w,h)
+     return !!code&&code.data===expected[i]
+    }))
+   }catch{report(false)}finally{bitmap?.close()}
+  },420)
+ }
+}
+window.addEventListener('DOMContentLoaded',()=>{
+ const frontProof=liveProof(true),backProof=liveProof(false)
+ window.eccProof=front=>front?frontProof():backProof()
+ frontProof();backProof()
+})

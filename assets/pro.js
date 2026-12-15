@@ -138,7 +138,7 @@ async function check(s,ask=false){
  }catch{result.textContent=W(fail);return false}
 }
 button(proof,'testQR','Előlap vizsgálata|Test front|Vorderseite prüfen|检查正面|Проверить лицевую сторону|Перевірити лицьовий бік',()=>{if(ECC_APP.render())check(ECC_APP.current())})
-button(proof,'safeQR','Normál QR visszaállítása|Reset to standard QR|Standard-QR|恢复标准码|Обычный QR|Звичайний QR',()=>{$('code-kind').value='square';$('code-dot').value='block';$('logoClear').click();ECC_APP.render()})
+button(proof,'safeQR','Normál QR visszaállítása|Reset to standard QR|Standard-QR|恢复标准码|Обычный QR|Звичайний QR',()=>{$('code-kind').value='square';$('code-dot').value='block';$('frontPaper').value='#ffffff';$('frontTransparency').value='0';ECCLayout.sync();$('logoClear').click();ECC_APP.render()})
 el(proof,'small','','A digitális próba normál QR-hoz készült. Nyomtass próbát is.|Digital test for standard QR. Test the print too.|Digitaltest für Standard-QR. Auch Ausdruck testen.|仅测试标准二维码。请另测打印件。|Цифровой тест обычного QR. Проверьте печать.|Цифровий тест звичайного QR. Перевірте друк.')
 const tools=section('portable',$('family'),'Emlékeztető és telefon|Reminder and phone|Erinnerung und Telefon|提醒与手机|Напоминание и телефон|Нагадування й телефон')
 const months=pick(tools,'reviewMonths','Felülvizsgálat (hó)|Review (months)|Prüfung (Monate)|复查（月）|Проверка (мес.)|Перевірка (міс.)',['6','12'])

@@ -1,61 +1,31 @@
 'use strict';
-const el=id=>document.getElementById(id),pick=el('pick'),lab=['Név','Születés','Allergia','Ország'],sample=['Minta Elek Péter','1990-01-01','Nem ismert','HU']
-let serial=0,front=null,raw='',sideB=null
-const escapeXML=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
-const meas=document.createElement('canvas').getContext('2d')
-const fit=v=>{for(let n=29;n>=16;n--){meas.font='bold '+n+'px Arial';if(meas.measureText(v).width<292)return n}throw Error('Rövidítsd a túl hosszú sort.')}
-function render(kind='bullseye'){
- const i=+pick.value,{x,y,d,ink,a,b}=scenes[i],vals=lab.map((_,j)=>el('f'+j).value.trim())
- raw=['VÉSZKÁRTYA',...lab.flatMap((l,j)=>vals[j]?[l+': '+vals[j]]:[])].join('\n')
- if(!vals.some(Boolean))throw Error('Adj meg legalább egy adatot.')
- el('q').replaceChildren()
- const code=new QRCode(el('q'),{text:raw,width:120,height:120,correctLevel:QRCode.CorrectLevel.M})._oQRCode
- const n=code.getModuleCount(),size=n>49?d+14:d,q={n,type:kind,isDark:(r,c)=>code.isDark(r,c)}
- const head='<svg xmlns="http://www.w3.org/2000/svg" width="2022" height="1275" viewBox="0 0 856 539.8" font-family="Arial,sans-serif">'
- const pic=img=>'<image href="'+img+'" width="856" height="539.8" preserveAspectRatio="xMidYMid slice"/>'
-
- const txt=(str,u,v,pt,col,sp=0,f='Arial')=>'<text x="'+u+'" y="'+v+'" fill="'+col+'" font-family="'+f+'" font-weight="700" font-size="'+pt+'" letter-spacing="'+sp+'">'+escapeXML(str)+'</text>'
- let line='<path d="M512 139h292M512 440h292" stroke="'+ink+'" stroke-width="1.4" opacity=".8"/>'
- let rows=lab.map((l,j)=>txt(l.toUpperCase(),513,176+70*j,16,ink,2)+txt(vals[j]||'—',512,207+70*j,fit(vals[j]),'#fff')).join('')
- let svg=head+pic(a)+'<defs><linearGradient id="t"><stop offset=".44" stop-color="#05080a" stop-opacity="0"/><stop offset=".61" stop-color="#05080a" stop-opacity=".64"/><stop offset="1" stop-color="#080c0e" stop-opacity=".37"/></linearGradient><radialGradient id="g"><stop offset=".57" stop-color="'+ink+'" stop-opacity=".9"/><stop offset="1" stop-color="'+ink+'" stop-opacity="0"/></radialGradient></defs><path d="M0 0H856V540H0Z" fill="url(#t)"/>'
- svg+='<g paint-order="stroke" stroke="#010507" stroke-opacity=".6" stroke-width="2.2" stroke-linejoin="round">'+txt('S.T.A.L.K.E.R.',512,59,18,ink,3,'Consolas,monospace')+txt((scenes[i].title||'Renegát').toUpperCase(),510,112,Math.min(49,365/(scenes[i].title||'Renegát').length),'#fff',3,'Impact,Arial Black,Arial')+line+rows+txt('ICE   /   VÉSZKÁRTYA',512,481,15,ink,1.3)+'</g>'+ECCCardMark(819,497,62)
- svg+='<circle cx="'+x+'" cy="'+y+'" r="'+(size*.76)+'" fill="url(#g)"/><circle cx="'+x+'" cy="'+y+'" r="'+(size/2+4)+'" fill="#171c1b" stroke="'+ink+'" stroke-width="2.5"/>'+ECC_CODES.svg(q,x-size/2,y-size/2,size)+'</svg>'
- return svg
-}
-async function raster(svg) {
- const im=new Image();im.src=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml;charset=utf-8'}))
- try{await im.decode();const c=document.createElement('canvas');c.width=2022;c.height=1275;c.getContext('2d').drawImage(im,0,0,c.width,c.height);return c}finally{URL.revokeObjectURL(im.src)}
-}
-async function refresh(){
- const ticket=++serial
- el('save').disabled=true;front=null;el('view').replaceChildren();el('status').textContent='QR-kód ellenőrzése…'
-
- try{
- for(const kind of ['bullseye','rim','square']){
- const svg=render(kind),expected=raw,c=await raster(svg)
- if(ticket!==serial)return
- const v=jsQR(c.getContext('2d').getImageData(0,0,c.width,c.height).data,c.width,c.height,{inversionAttempts:'dontInvert'})
- if(v?.data!==expected)continue
- el('view').innerHTML=svg;front=c;el('save').disabled=false
- el('status').textContent='A kód visszaolvasva. '+(kind==='square'?'Ehhez a tartalomhoz négyzetes kód készült.':'Kör alakú QR-kód.')+'  •  2022 × 1275 px'
- return kind
- }
- throw Error('A kód nem olvasható. Rövidítsd az adatokat.')
- }catch(e){if(ticket===serial)el('status').textContent=e.message||'Ellenőrizd az adatokat.'}
-}
-const setVals=demo=>{lab.forEach((v,j)=>el('f'+j).value=demo?sample[j]:'');return refresh()}
-function loadCard(){pending=refresh()}
-function saveCanvas(c,side){const a=document.createElement('a');a.href=c.toDataURL('image/png');a.download='Zona-'+String(+pick.value+1).padStart(2,'0')+'-'+side+'.png';a.click()}
-scenes.forEach((s,i)=>pick.add(new Option((s.title?'':'Renegát · ')+s.name,i)))
-lab.forEach((l,j)=>{let item=document.createElement('label'),f=document.createElement('input');f.autocomplete='off';f.maxLength=29;f.spellcheck=false;f.id='f'+j;f.oninput=loadCard;item.append(l,f);el('fields').append(item)})
-el('save').onclick=()=>front&&saveCanvas(front,'A')
-el('flip').onclick=()=>saveCanvas(sideB,'B-'+String(+backs.value+1).padStart(2,'0'))
-el('empty').onclick=()=>setVals(false)
-el('demo').onclick=()=>setVals(true)
-pick.onchange=()=>{loadCard();updateBack()}
-let pending=setVals(true)
-
-
+window.ECCFactions=(()=>{
+const $=id=>document.getElementById(id)
+const title='Frakciók|Factions|Fraktionen|派系|Группировки|Угруповання'
+const localeNames=[
+'Renegát|Renegades|Renegaten|叛徒|Ренегаты|Ренегати',
+'Magányosok|Loners|Einzelgänger|独行者|Одиночки|Одинаки',
+'Tiszta Égbolt|Clear Sky|Klarer Himmel|晴空|Чистое небо|Чисте небо',
+'Szolgálat|Duty|Wächter|责任|Долг|Обов’язок',
+'Szabadság|Freedom|Freiheit|自由|Свобода|Воля',
+'Banditák|Bandits|Banditen|强盗|Бандиты|Бандити',
+'Zsoldosok|Mercenaries|Söldner|雇佣兵|Наёмники|Найманці',
+'Katonaság|Military|Militär|军方|Военные|Військові',
+'Ökológusok|Ecologists|Ökologen|生态学家|Экологи|Екологи',
+'Monolit|Monolith|Monolith|巨石|Монолит|Моноліт',
+'Hadtest|Corps|Korps|军团|Корпус|Корпус','IPSF',
+'Délidő|Noontide|Mittag|正午|Полдень|Полудень',
+'Szikra|Spark|Funke|火花|Искра|Іскра',
+'Őrség|Ward|Wacht|卫队|Варта|Варта','ISG','Bűn|Sin|Sünde|罪恶|Грех|Гріх']
+const start=ECC_ZONES.length,group=ECCGallery.topics.length
+const word=(s,k)=>s.split('|')[k]||s.split('|')[0]
+const pad=n=>String(n+1).padStart(2,'0')
+const label=i=>localeNames[Math.max(0,i-9)]
+const entry=(i,k)=>word(label(i),k)+(i<10?' · '+pad(i):'')+(k===0?' · '+(scenes[i].name.split(' · ').slice(i<10?0:1).join(' · ')):'')
+ECCGallery.addGroup(['Frakciók','Factions','#ffc374'],scenes.map((s,i)=>['fac-'+pad(i),...[0,1,2,3].map(k=>entry(i,k)),s.x,s.y,s.d,s.ink,s.a]))
+const topic=W.topic,scene=W.scene
+W.topic=(i,k)=>i===group?'S.T.A.L.K.E.R. · '+(k===undefined?W(title):word(title,k)):topic(i,k)
+W.scene=(row,k)=>row[0].startsWith('fac-')?entry(+row[0].slice(4)-1,k??['hu','en','de','zh-CN','ru','uk'].indexOf(document.documentElement.lang)):scene(row,k)
 const atlas=new Image()
 atlas.src=atlasSrc
 const boxes=[[5,23,421,433],[436,33,853,442],[872,10,1274,451],[1290,29,1722,437],[1729,6,2134,441],[2177,0,2527,447],[2585,45,2998,445],[39,839,398,1277],[453,844,835,1279],[864,860,1278,1278],[1280,843,1718,1278],[1757,836,2105,1277],[2151,858,2577,1277],[2627,840,2973,1278],[10,1670,420,2117],[427,1677,862,2114],[877,1670,1249,2115],[1300,1670,1694,2115],[1761,1682,2106,2109],[2136,1675,2577,2114],[2583,1694,2997,2111]]
@@ -71,23 +41,22 @@ const patterns=[
 ['Határvidék',[2,6,5,9,13,17],[10,4,11,0,1,8,7],[15,16,12,14,18,3]],
 ['Kitörés',[3,20,19,18,0,1,12],[5,11,4,8,14],[7,6,2,9,13,17,10]]
 ]
-async function renderBack(n) {
+function renderBack(n,main) {
  const cv=document.createElement('canvas'),ctx=cv.getContext('2d')
  cv.width=2022;cv.height=1275
  ctx.fillRect(0,0,2022,1275)
  ctx.imageSmoothingQuality='high'
  if(n>=10&&n<20){
- const img=new Image();img.src=scenes[n-10].b;await img.decode()
- ctx.drawImage(img,0,0,2022,1275)
+ return scenes[n-10].b
  }else{
- await atlas.decode()
- const main=scenes[+pick.value].patch??11;const stamp=(k,x,y,size,angle=0)=>{
+ if(!atlas.complete||!atlas.naturalWidth)throw Error('photo')
+ const stamp=(k,x,y,size,angle=0)=>{
  if(k===11)k=main;else if(k===main)k=11
  const [sx,sy,r,b]=boxes[k],w=r-sx,h=b-sy,f=size/Math.max(w,h)
  ctx.save();ctx.translate(x,y);ctx.rotate(angle*Math.PI/180)
  ctx.drawImage(atlas,sx,sy,w,h,-w*f/2,-h*f/2,w*f,h*f);ctx.restore()
  }
- if(n===20){stamp(11,1011,638,965);return cv}
+ if(n===20){stamp(11,1011,638,965);return cv.toDataURL()}
  const rows=patterns[n].slice(1)
  if(n===2||n===5){
  const count=rows[0].length/2, step=count===2?313:232
@@ -103,24 +72,54 @@ async function renderBack(n) {
  }))
  }
  }
- return cv
+ return cv.toDataURL()
 }
-const backs=el('backs');backs.add(new Option('A frakció saját jelvénye',20))
-for(const [prefix,list] of [['Matricák',patterns.map(v=>v[0])],['Skorpió',scenes.slice(0,10).map(s=>s.name)]]){
- const group=document.createElement('optgroup');group.label=prefix
- list.forEach((name,i)=>group.append(new Option(prefix+' · '+name,i+(prefix==='Skorpió'?10:0))))
- backs.append(group)
+
+const options=['Saját frakciójelvény|Faction insignia|Fraktionsabzeichen|派系徽章|Эмблема группировки|Емблема угруповання']
+for(const type of ['Frakciómatricák|Faction patches|Fraktionsaufnäher|派系贴章|Нашивки|Нашивки','Skorpió|Scorpion|Skorpion|蝎子|Скорпион|Скорпіон']){
+ for(let i=0;i<10;i++)options.push(type.split('|').map(v=>v+' · '+pad(i)).join('|'))
 }
-let backSerial=0
-async function updateBack(){
- const ticket=++backSerial
- el('flip').disabled=true;el('back').removeAttribute('src')
- try{
- const c=await renderBack(+backs.value)
- if(ticket!==backSerial)return
- sideB=c;el('back').src=c.toDataURL();el('back').alt=backs.selectedOptions[0].text;el('flip').disabled=false
- }catch(e){if(ticket===backSerial)el('back').alt='A hátlapot nem sikerült betölteni.'}
+const current=()=>scenes[Number($('style').value.replace(/^zone-fac-/,''))-1]
+let cache
+function back(index){
+ const patch=current()?.patch??11
+ if(cache?.patch!==patch||cache.index!==index)cache={index,patch,url:renderBack(index===0?20:index-1,patch)}
+ return cache.url
 }
-backs.value='2';backs.onchange=updateBack
-updateBack()
+function change(){
+ if(current()&&$('format').value==='card'){
+ $('frontCanvas').checked=true
+ if($('backScene').value==='0'){
+ $('backScene').value='12'
+ $('backFinish').value='1'
+ ECCLayout.sync()
+ }
+ }
+ window.ECCBack?.()
+}
+function open(){
+ if(document.body.dataset.level==='basic')document.querySelector('[data-mode=plus]').click()
+ if($('format').value!=='card'){$('format').value='card';$('format').dispatchEvent(new Event('change',{bubbles:true}));ECC_APP.refreshStyles(true)}
+ if(!current()){
+ $('style').value='zone-fac-01';$('code-kind').value='bullseye'
+ $('style').dispatchEvent(new Event('change',{bubbles:true}))
+ }
+ $('frontCanvas').checked=true
+ ECC_APP.render()
+ $('photo-gallery').open=true
+ $('style').scrollIntoView({block:'center'})
+}
+window.addEventListener('DOMContentLoaded',()=>{
+ const link=$('faction-link')
+ const localize=()=>link.textContent=W.topic(group)+' →'
+ localize();window.addEventListener('ecc:languagechange',localize)
+ link.onclick=e=>{e.preventDefault();open()}
+ $('style').addEventListener('change',change)
+ $('demoBtn').addEventListener('click',()=>{if(current()){change();ECC_APP.render()}})
+ $('backScene').addEventListener('input',()=>{if(+$('backScene').value>=9){$('backFinish').value='1';ECCLayout.sync();ECCBack()}})
+ if(!atlas.complete)atlas.addEventListener('load',()=>{if(+$('backScene').value>=9)ECCBack()},{once:true})
+ if(location.hash==='#factions')open()
+})
+return {back,options,title:index=>index>=start?W(label(index-start)):''}
+})()
 

@@ -35,7 +35,7 @@ control(f,'frontQr','QR mérete|QR size|QR-Größe|二维码尺寸|Размер 
 for(const axis of ['X','Y'])control(f,'frontQ'+axis,'QR '+(axis==='X'?'↔':'↕'),{min:-400,max:400,unit:' mm × 0,1'},0);
 add(front,'p','A csúszkák a kártya szélén megállítják az elemeket. Ellenőrizd, hogy a kód ne takarjon szöveget.|Elements stay inside the card. Check that the code does not cover text.|Auf überdeckten Text achten.|请检查二维码是否遮挡文字。|Ползунки удерживают элементы в пределах карты. Проверьте, не перекрывает ли QR текст.|Повзунки утримують елементи в межах картки. Перевірте, чи QR не закриває текст.').className='extension-hint';
 const g=grid(rear);
-control(g,'backScene','Háttér|Background|Hintergrund|背景|Фон|Тло',['Kép nélkül|No image|Ohne Bild|无图片|Без фото|Без фото','Beépített · Pripjaty · Alkonyat|Prypiat · Dusk|Prypjat · Abend|普里皮亚季 · 黄昏|Встроенное · Припять · Сумерки|Вбудоване · Прип’ять · Сутінки','Saját kép|Custom image|Eigenes Bild|自定义图片|Своё фото|Власне фото',...window.ECC_ZONES.slice(0,6).map(r=>'Beépített · '+r[1]+'|Built-in · '+r[2]+'|Integriert · '+r[3]+'|内置 · '+r[4]+'|Встроенное · '+W.scene(r,4)+'|Вбудоване · '+W.scene(r,5))],0);
+control(g,'backScene','Háttér|Background|Hintergrund|背景|Фон|Тло',['Kép nélkül|No image|Ohne Bild|无图片|Без фото|Без фото','Beépített · Pripjaty · Alkonyat|Prypiat · Dusk|Prypjat · Abend|普里皮亚季 · 黄昏|Встроенное · Припять · Сумерки|Вбудоване · Прип’ять · Сутінки','Saját kép|Custom image|Eigenes Bild|自定义图片|Своё фото|Власне фото',...window.ECC_ZONES.slice(0,6).map(r=>'Beépített · '+r[1]+'|Built-in · '+r[2]+'|Integriert · '+r[3]+'|内置 · '+r[4]+'|Встроенное · '+W.scene(r,4)+'|Вбудоване · '+W.scene(r,5)),...ECCFactions.options],0);
 control(g,'backTitle','Felirat|Heading|Überschrift|标题|Заголовок|Заголовок',['Automatikus|Automatic|Automatisch|自动|Автоматически|Автоматично','S.T.A.L.K.E.R. 2','Felirat nélkül|No heading|Ohne Titel|无标题|Без заголовка|Без заголовка'],0);
 
 const titlePanel=add(rear,'div');titlePanel.id='title-panel';
@@ -65,11 +65,21 @@ control(b,'backOrder','QR-sor helye|QR row|QR-Reihe|二维码行|Ряд QR|Ря�
 control(b,'backQrAlign','QR igazítása|QR alignment|QR-Ausrichtung|二维码对齐|Выравнивание QR|Вирівнювання QR',align,1);
 control(b,'backQrSize','QR mérete|QR size|QR-Größe|二维码尺寸|Размер QR|Розмір QR',{min:160,max:240,step:5,unit:' mm × 0,1'},200);
 control(b,'backOffset','Szöveg ↕|Text ↕|Text ↕|文字 ↕|Текст ↕|Текст ↕',{min:0,max:100},0);
+control(b,'backKind','QR formája|QR shape|QR-Form|二维码形状|Форма QR|Форма QR',[0,13,12,1].map(i=>['hu','en','de','zh-CN','ru','uk'].map(k=>ECC_CODES.labels[k].split('|')[i]).join('|')),0)
+control(b,'backPattern','QR mintázata|QR pattern|QR-Muster|二维码样式|Узор QR|Візерунок QR',['Négyzetes|Square|Quadrat|方形|Квадраты|Квадрати','Lekerekített|Rounded|Gerundet|圆角|Скруглённые|Заокруглені','Pontok|Dots|Punkte|圆点|Точки|Крапки','Csíkok|Stripes|Streifen|条纹|Полосы|Смуги'],0)
+
 const settingsGrid=grid(rear);rear.insertBefore(settingsGrid,g);
 const count=control(settingsGrid,'backCount','Gyorslinkek száma|Quick links|Schnelllinks|快捷链接|Число ссылок|Кількість посилань',['Automatikus|Automatic|Automatisch|自动|Автоматически|Автоматично','0 · QR nélkül|0 · No QR|0 · Ohne QR|0 · 无二维码|0 · Без QR|0 · Без QR','1 QR','2 QR','3 QR'],0);
 control(settingsGrid,'backBase','Vászon|Canvas|Leinwand|画布|Холст|Полотно',['Grafit|Graphite|Graphit|石墨|Графит|Графіт','Átlátszó · PNG / SVG|Transparent · PNG / SVG|Transparent · PNG / SVG|透明 · PNG / SVG|Прозрачный · PNG / SVG|Прозоре · PNG / SVG'],0);
 control(settingsGrid,'backFinish','Keret és árnyalás|Border and shading|Rahmen und Schattierung|边框和阴影|Рамка и тени|Рамка й тіні',['Automatikus|Automatic|Automatisch|自动|Автоматически|Автоматично','Keret nélkül|No frame or shading|Ohne Rahmen|无边框和阴影|Без рамки|Без рамки'],0);
-control(settingsGrid,'backCodePaper','QR háttere|QR background|QR-Hintergrund|二维码背景|Фон QR|Тло QR',['Fehér|White|Weiß|白色|Белый|Біле','Átlátszó|Transparent|Transparent|透明|Прозрачный|Прозоре'],0);
+function paperControls(grid,side){
+ const picker=control(grid,side+'Paper','QR háttérszíne|QR background colour|QR-Hintergrundfarbe|二维码背景色|Цвет фона QR|Колір тла QR','color','#ffffff')
+ picker.style.cssText='padding:3px;min-height:40px;width:100%;cursor:pointer'
+ control(grid,side+'Transparency','QR-háttér átlátszósága|QR background transparency|QR-Transparenz|二维码背景透明度|Прозрачность фона QR|Прозорість тла QR',{min:0,max:100},0)
+}
+paperControls(f,'front')
+paperControls(b,'back')
+
 const warning=add(rear,'p','Átlátszó QR-t csak világos, egyszínű felületen használj. Nyomtatás előtt próbáld ki a beolvasást.|Use transparent QR codes only on a solid light surface. Test scanning before printing.|Transparente QR-Codes nur auf hellem, einfarbigem Grund verwenden. Vor dem Druck testen.|透明二维码仅适用于浅色纯色背景。打印前请试扫。|Прозрачный QR подходит только для однотонного светлого фона. Проверьте сканирование до печати.|Прозорий QR підходить лише для однотонного світлого тла. Перевірте сканування до друку.');warning.className='notice';
 const slotNames=['Facebook','YouTube','Instagram'];
 const linksBox=document.querySelector('.back-links');
@@ -88,8 +98,8 @@ function syncCanvas(){
  const amount=num('backCount')-1;
  Array.from(linksBox.children).forEach((row,i)=>row.hidden=amount>=0&&i>=amount);
  linksBox.hidden=amount===0;
- warning.hidden=!num('backCodePaper')||amount===0;
- for(const id of ['backOrder','backQrAlign','backQrSize','backCodePaper'])$(id).closest('label').hidden=amount===0;
+ warning.hidden=(!num('backTransparency')&&v('backPaper')==='#ffffff')||amount===0;
+ for(const id of ['backOrder','backQrAlign','backQrSize','backPaper','backTransparency','backKind','backPattern'])$(id).closest('label').hidden=amount===0;
  for(const id of ['backFit','backFocus'])$(id).closest('label').hidden=num('backScene')===0;
 }
 
@@ -111,7 +121,7 @@ function reset(side){
 for(const [panel,side] of [[front,'front'],[rear,'back']]){
  const button=add(panel,'button','Alaphelyzet|Reset|Zurücksetzen|重置|По умолчанию|Типово');button.type='button';button.className='outline';
  button.onclick=()=>{const detail=v('backDetail'),saved=photo;reset(side);photo=saved;sync();$('backDetail').value=detail;side==='front'?ECC_APP.render():refresh()};
- panel.addEventListener('input',e=>{if(e.target===file)return;ECCCanvas.forget(e.target.id);sync();side==='front'?ECC_APP.render():refresh()});
+ panel.addEventListener('input',e=>{if(e.target===file)return;(side==='front'?ECCFront:ECCCanvas).forget(e.target.id);sync();side==='front'?ECC_APP.render():refresh()});
 }
 function clearPhoto(){ticket++;file.value='';photo='';status.textContent='';if(v('backScene')==='2')$('backScene').value='0';sync();refresh()}
 discard.onclick=clearPhoto;
@@ -138,7 +148,8 @@ async function check(d){
  if(!d||!d.values||typeof d.photo!=='string')throw Error();
  ECCCanvas.check(d.backPieces);ECCFront.check(d.frontPieces);
  if(d.frontEnabled!==undefined&&typeof d.frontEnabled!=='boolean')throw Error();
- for(const k of ['backCount','backBase','backFinish','backCodePaper','backLabel0','backLabel1','backLabel2','backExtra','backThird','backInk'])if(!Object.hasOwn(d.values,k))d.values[k]=defaults[k];
+ if(!Object.hasOwn(d.values,'backTransparency'))d.values.backTransparency=d.values.backCodePaper==='1'?'100':'0';
+ for(const k of ['frontTransparency','frontPaper','backPaper','backKind','backPattern','backCount','backBase','backFinish','backLabel0','backLabel1','backLabel2','backExtra','backThird','backInk'])if(!Object.hasOwn(d.values,k))d.values[k]=defaults[k];
  if(!Object.hasOwn(d.values,'titleDesign'))d.values.titleDesign='0';
  for(const k of Object.keys(defaults)){
  const e=$(k),s=d.values[k];
@@ -166,6 +177,6 @@ function text(x,y,max,size,anchor){
  return [clamp(x+num('frontX'),16+half,840-max+half),clamp(y+num('frontY')*(num('frontY')>0?(520-y)/470:(y-40)/470),scaled+8,519),scaled];
 }
 return {sync,data,check,restore,qr,text,font:side=>fonts[num(side+'Font')],init:fn=>refresh=fn,
- ratio:()=>ratio,background:()=>[null,window.ECC_LANDSCAPE,photo,...window.ECC_ZONES.slice(0,6).map(r=>r[9])][num('backScene')],adjusted:()=>['frontQr','frontQX','frontQY','frontX','frontY'].some(k=>v(k)!==defaults[k]),hasContent:()=>!!photo||!!v('backDetail')||!!v('backExtra')||!!v('backThird')};
+ ratio:()=>ratio,background:()=>num("backScene")>=9?ECCFactions.back(num("backScene")-9):[null,window.ECC_LANDSCAPE,photo,...window.ECC_ZONES.slice(0,6).map(r=>r[9])][num('backScene')],adjusted:()=>['frontQr','frontQX','frontQY','frontX','frontY'].some(k=>v(k)!==defaults[k]),hasContent:()=>!!photo||!!v('backDetail')||!!v('backExtra')||!!v('backThird')};
 })();
 
