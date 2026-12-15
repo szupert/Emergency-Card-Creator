@@ -18,7 +18,7 @@ function render(kind='bullseye'){
  let line='<path d="M512 139h292M512 440h292" stroke="'+ink+'" stroke-width="1.4" opacity=".8"/>'
  let rows=lab.map((l,j)=>txt(l.toUpperCase(),513,176+70*j,16,ink,2)+txt(vals[j]||'—',512,207+70*j,fit(vals[j]),'#fff')).join('')
  let svg=head+pic(a)+'<defs><linearGradient id="t"><stop offset=".44" stop-color="#05080a" stop-opacity="0"/><stop offset=".61" stop-color="#05080a" stop-opacity=".64"/><stop offset="1" stop-color="#080c0e" stop-opacity=".37"/></linearGradient><radialGradient id="g"><stop offset=".57" stop-color="'+ink+'" stop-opacity=".9"/><stop offset="1" stop-color="'+ink+'" stop-opacity="0"/></radialGradient></defs><path d="M0 0H856V540H0Z" fill="url(#t)"/>'
- svg+='<g paint-order="stroke" stroke="#010507" stroke-opacity=".6" stroke-width="2.2" stroke-linejoin="round">'+txt('S.T.A.L.K.E.R.',512,59,18,ink,3,'Consolas,monospace')+txt('RENEGÁT',510,112,49,'#fff',3,'Impact,Arial Black,Arial')+line+rows+txt('ICE   /   VÉSZKÁRTYA',512,481,15,ink,1.3)+'</g>'+ECCCardMark(819,497,62)
+ svg+='<g paint-order="stroke" stroke="#010507" stroke-opacity=".6" stroke-width="2.2" stroke-linejoin="round">'+txt('S.T.A.L.K.E.R.',512,59,18,ink,3,'Consolas,monospace')+txt((scenes[i].title||'Renegát').toUpperCase(),510,112,Math.min(49,365/(scenes[i].title||'Renegát').length),'#fff',3,'Impact,Arial Black,Arial')+line+rows+txt('ICE   /   VÉSZKÁRTYA',512,481,15,ink,1.3)+'</g>'+ECCCardMark(819,497,62)
  svg+='<circle cx="'+x+'" cy="'+y+'" r="'+(size*.76)+'" fill="url(#g)"/><circle cx="'+x+'" cy="'+y+'" r="'+(size/2+4)+'" fill="#171c1b" stroke="'+ink+'" stroke-width="2.5"/>'+ECC_CODES.svg(q,x-size/2,y-size/2,size)+'</svg>'
  return svg
 }
@@ -45,14 +45,14 @@ async function refresh(){
 }
 const setVals=demo=>{lab.forEach((v,j)=>el('f'+j).value=demo?sample[j]:'');return refresh()}
 function loadCard(){pending=refresh()}
-function saveCanvas(c,side){const a=document.createElement('a');a.href=c.toDataURL('image/png');a.download='Renegat-'+String(+pick.value+1).padStart(2,'0')+'-'+side+'.png';a.click()}
-scenes.forEach((s,i)=>pick.add(new Option(String(i+1).padStart(2,'0')+'   /   '+s.name,i)))
+function saveCanvas(c,side){const a=document.createElement('a');a.href=c.toDataURL('image/png');a.download='Zona-'+String(+pick.value+1).padStart(2,'0')+'-'+side+'.png';a.click()}
+scenes.forEach((s,i)=>pick.add(new Option((s.title?'':'Renegát · ')+s.name,i)))
 lab.forEach((l,j)=>{let item=document.createElement('label'),f=document.createElement('input');f.autocomplete='off';f.maxLength=29;f.spellcheck=false;f.id='f'+j;f.oninput=loadCard;item.append(l,f);el('fields').append(item)})
 el('save').onclick=()=>front&&saveCanvas(front,'A')
 el('flip').onclick=()=>saveCanvas(sideB,'B-'+String(+backs.value+1).padStart(2,'0'))
 el('empty').onclick=()=>setVals(false)
 el('demo').onclick=()=>setVals(true)
-pick.onchange=loadCard
+pick.onchange=()=>{loadCard();updateBack()}
 let pending=setVals(true)
 
 
@@ -62,7 +62,7 @@ const boxes=[[5,23,421,433],[436,33,853,442],[872,10,1274,451],[1290,29,1722,437
 const patterns=[
 ['Teljes gyűjtemény',[0,1,2,3,4,5,6],[7,8,9,11,10,12,13],[14,15,16,17,18,19,20]],
 ['Éjszakai őrség',[6,5,7,8,9,2],[13,17,11,4,10,15],[3,12,14,16,19,20]],
-['Renegátok',[0,3,4,5],[2,6,12,13]],
+['Kiemelt jelvény',[0,3,4,5],[2,6,12,13]],
 ['Vörös zóna',[20,18,0,1,12],[3,19,11,4,5],[8,14,16,15,7]],
 ['Kutatóállomás',[6,2,13,9,10,17],[7,8,15,11,14],[19,12,4,16,5,3]],
 ['Kordon',[0,1,18,3,19,20],[6,2,9,10,15,13]],
@@ -76,20 +76,22 @@ async function renderBack(n) {
  cv.width=2022;cv.height=1275
  ctx.fillRect(0,0,2022,1275)
  ctx.imageSmoothingQuality='high'
- if(n>=10){
+ if(n>=10&&n<20){
  const img=new Image();img.src=scenes[n-10].b;await img.decode()
  ctx.drawImage(img,0,0,2022,1275)
  }else{
  await atlas.decode()
- const stamp=(k,x,y,size,angle=0)=>{
+ const main=scenes[+pick.value].patch??11;const stamp=(k,x,y,size,angle=0)=>{
+ if(k===11)k=main;else if(k===main)k=11
  const [sx,sy,r,b]=boxes[k],w=r-sx,h=b-sy,f=size/Math.max(w,h)
  ctx.save();ctx.translate(x,y);ctx.rotate(angle*Math.PI/180)
  ctx.drawImage(atlas,sx,sy,w,h,-w*f/2,-h*f/2,w*f,h*f);ctx.restore()
  }
+ if(n===20){stamp(11,1011,638,965);return cv}
  const rows=patterns[n].slice(1)
  if(n===2||n===5){
  const count=rows[0].length/2, step=count===2?313:232
- stamp(11,1011,638,count===2?692:667)
+ stamp(11,1011,638,Math.min(count===2?692:667,(count===2?604:487)*(boxes[main][3]-boxes[main][1])/(boxes[main][2]-boxes[main][0])))
  rows.forEach((row,j)=>row.forEach((k,i)=>stamp(k, i<count?58+step*(i+.5):1964-step*(row.length-i-.5),638+(j-.5)*step*1.25,step*.94,(i%2?1:-1)*4)))
  const extra=n===2?[1,8,17,20,7,9,10,15,16,19]:[14,7,8,17,16,12,5,4]
  extra.forEach((k,i)=>stamp(k,1011+((i%(extra.length/2))-(extra.length/2-1)/2)*302,i<extra.length/2?162:1113,218))
@@ -103,8 +105,8 @@ async function renderBack(n) {
  }
  return cv
 }
-const backs=el('backs')
-for(const [prefix,list] of [['Matricák',patterns.map(v=>v[0])],['Skorpió',scenes.map(s=>s.name)]]){
+const backs=el('backs');backs.add(new Option('A frakció saját jelvénye',20))
+for(const [prefix,list] of [['Matricák',patterns.map(v=>v[0])],['Skorpió',scenes.slice(0,10).map(s=>s.name)]]){
  const group=document.createElement('optgroup');group.label=prefix
  list.forEach((name,i)=>group.append(new Option(prefix+' · '+name,i+(prefix==='Skorpió'?10:0))))
  backs.append(group)
@@ -119,6 +121,6 @@ async function updateBack(){
  sideB=c;el('back').src=c.toDataURL();el('back').alt=backs.selectedOptions[0].text;el('flip').disabled=false
  }catch(e){if(ticket===backSerial)el('back').alt='A hátlapot nem sikerült betölteni.'}
 }
-backs.onchange=updateBack
+backs.value='2';backs.onchange=updateBack
 updateBack()
 
