@@ -2,7 +2,7 @@
 
 Készíts vészkártyát a pénztárcádba vagy QR-matricát a felszerelésedre. Az előlapi QR-kód magát a kiválasztott szöveget tartalmazza. A beolvasásához internetkapcsolat nélkül is használható QR-olvasó elegendő.
 
-**[A teljes program letöltése ZIP-ben](https://github.com/szupert/Emergency-Card-Creator/archive/refs/heads/main.zip)** · [Teljes képernyőkép](docs/v29-web.jpg) · [Képes útmutató](docs/Frakciok.md) · [Ellenőrzések](docs/TEST_RESULTS_V2.9.md)
+**[A teljes program letöltése ZIP-ben](https://github.com/szupert/Emergency-Card-Creator/archive/refs/heads/main.zip)** · [Teljes képernyőkép](docs/v29-web.jpg) · [Képes útmutató](docs/Frakciok.md) · [Ellenőrzések](docs/TEST_RESULTS_V2.9.md) · [Ütemterv](docs/ROADMAP.md)
 
 Magyar · [English](https://github.com/szupert/Emergency-Card-Creator/blob/main/docs/README.en.md) · [Deutsch](https://github.com/szupert/Emergency-Card-Creator/blob/main/docs/README.de.md) · [简体中文](https://github.com/szupert/Emergency-Card-Creator/blob/main/docs/README.zh-CN.md)
 
@@ -13,7 +13,7 @@ Magyar · [English](https://github.com/szupert/Emergency-Card-Creator/blob/main/
 1. Csomagold ki a teljes mappát, majd nyisd meg az `index.html` fájlt a böngésződben. Hagyd az alkönyvtárakat a helyükön. Így a program és a képek helyben elérhetők. A webes változat képeket tölthet le.
 2. Válassz nyelvet és szerkesztési módot. Az **Alap** végigvezet a kitöltésen. A **Haladó** módban elérhető a vászon, az **Advanced** módban az NFC-eszközök is. A felület magyarul, angolul, németül, egyszerűsített kínaiul, oroszul és ukránul használható.
 3. Próbáld ki a mintaadatokat. Saját kártyán csak olyan adatokat jelölj be, amelyeket a kártya megtalálójával is megosztanál. **A QR-kódot bárki elolvashatja, aki látja.** Nézd meg a kódolt szöveget is, mert eltérhet a kártyára írt soroktól.
-4. Válassz kártyát vagy matricát, majd képet. A hátlapra saját fotót, feliratot vagy legfeljebb három HTTPS-gyorslinket tehetsz. A belinkelt oldalak megnyitásához internet kellhet.
+4. Válassz kártyát vagy matricát, majd képet. A kártyagaléria 28 témában 560 hátteret kínál. A frakciókártyákat a **S.T.A.L.K.E.R. · Frakciók** gombbal éred el. A hátlapra saját fotót, feliratot vagy legfeljebb három HTTPS-gyorslinket tehetsz. A belinkelt oldalak megnyitásához internet kellhet.
 5. Ellenőrizd a nyomtatási előnézetet és a QR-kód tartalmát. Exportálj PNG-t vagy PDF-et. Nyomtass 100%-os méretben, az oldalhoz igazítást kapcsold ki. Próbáld ki a kész nyomatot telefonnal is.
 
 ## Mi változott a v2.9-ben?

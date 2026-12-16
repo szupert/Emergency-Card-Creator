@@ -1,28 +1,45 @@
-# Roadmap · v2.0
+# Emergency Card Creator · Ütemterv
 
-## Elkészült és szoftveresen ellenőrzött
+**v2.9 · 2026. december 16.** · [Használati útmutató](../README.md) · [Képes bemutató](Frakciok.md) · [Tesztjegyzőkönyv](TEST_RESULTS_V2.9.md)
 
-- [x] Hat nyelv, 20 × 20 tematikus jelenet, 6 kiemelt jelenet és 38 figurás minta.
+## A v2.9-ben elkészült
+
+- [x] Az elő- és hátlapi vásznon görgővel és két ujjal is méretezhetők az elemek. A mágneses igazítást középvonalak segítik.
+- [x] Külön választható QR-szín, háttér és átlátszóság mindkét oldalon. Az automatikus kontrasztjavítás kikapcsolható. A színválasztó a matricákhoz is elérhető.
+- [x] A kedvencek és legfeljebb 20 előlapi elrendezés külön mintatárba menthető. A JSON-fájlba nem kerülnek személyes adatmezők, saját képek vagy logók.
+- [x] Kalibrálható nyomtatási előnézet a kétoldalas kártyához és a matricákhoz. A saját képek felbontásjelzése követi a nagyítást.
+- [x] 17 frakcióhoz 29 előlap. A három új jelenet az Őszi Kordon, a Hajnali köd és a Jantar labor.
+- [x] Az adatok frissítéséhez letölthető naptáremlékeztető (`.ics`).
+
+## Képgaléria
+
+- [x] A korábbi 400 hátteres feladat elkészült. A galéria 28 témájában témánként 20, összesen 560 különböző képfájl található. Mindegyik legalább 1558 képpont széles és 994 képpont magas. A 2022 × 1275 képpontos PNG az export mérete.
+
+## Digitális próbák
+
+| Ellenőrzés | Eredmény |
+|---|---|
+| Teljes frakciókártyák QR-tartalma | 29/29 egyezés |
+| Hatnyelvű mintaszövegek | 84/84 egyezés |
+| Független visszaolvasás ZXing-C++ használatával | A fenti próbákból kiválasztott 24/24 PNG egyezett |
+| Szerkesztés és mentés | Egy v2.8-as projekt betöltése, v2.9-es mentés és visszatöltés, mintatárimport és szimulált kétujjas nagyítás sikerült |
+
+## Következő ellenőrzések
+
+- [ ] Kétoldalas nyomtatás 100%-os méretben, az oldalak illesztése, kínai betűk, ívelt matricák, telefonos beolvasás gyenge fényben.
+- [ ] Android és iPhone érintőképernyős próba, Safari és Firefox ellenőrzése.
+- [ ] Fizikai NFC-címke írása és visszaolvasása.
+- [ ] Micro QR és rMQR olvasókompatibilitása, további kép-, méret- és átlátszóság-kombinációk.
+
+## Korábban elkészült funkciók
+
+- [x] Hat nyelv, 28 × 20 tematikus jelenet, 6 kiemelt jelenet és 38 figurás minta.
 - [x] Elő- és hátlapi vászon, átlátszó hátlap, 0–3 gyorslink. QR-méret frissítése és hosszú adat jelzése.
 - [x] Offline QR-képbeolvasás a csomagolt jsQR-rel, NDEF szövegfájl, választható mezőimport a meglévő elrendezés megtartásával.
 - [x] Opcionális jelszavas .ecc projekt, külön ellenőrzött téves jelszóval.
 - [x] Közvetlen PDF-export képalapú A4 oldalakkal, hosszú vagy rövid él szerinti fordítás és kétirányú eltolás.
 - [x] 48 NFC-profil és NDEF szoftverteszt.
-
 - [x] Állítható papírméret és térköz, rétegműveletek, vágókontúr és NFC-szöveg ellenőrzése.
-
-## Ellenőrizendő
-
-- [ ] A 400 háttér nagy felbontású cseréje külön kiadásban.
-
-- [ ] Fizikai nyomat, kétoldalas illesztés, kínai betűk, telefonos beolvasás.
-- [ ] Valódi NFC-írás és visszaolvasás. Web NFC hiányában az NDEF fájl használható.
-- [ ] Valódi Android és iOS, Safari, Firefox, érintéses vászon.
-
-## További ötletek
-
-- [x] Több családtag egy projektben, vCard import/export és telepíthető webalkalmazás.
-- [ ] Opcionális frissítési emlékeztető.
 - [x] Külön nyomtatási mezőválasztás, saját logó, szabad matricaméret és Code 128 méretvizsgálat.
 
 ## NFC kisüzem
