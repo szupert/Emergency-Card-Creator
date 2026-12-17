@@ -1,4 +1,4 @@
-# Emergency Card Creator · v2.9.4
+# Emergency Card Creator · v2.9.5
 
 Készíts vészkártyát a pénztárcádba vagy QR-matricát a felszerelésedre. Az előlapi QR-kód magát a kiválasztott szöveget tartalmazza. A beolvasásához internetkapcsolat nélkül is használható QR-olvasó elegendő.
 
@@ -22,8 +22,10 @@ A matrica- és kártyaválasztó külön témakörök szerint csoportosítja a 4
 
 1. Válaszd a **Matrica** formátumot, majd keress egy figurát. Próbáld ki például a sarki expedíció iránytűjét, a motor fényszóróját vagy a mentőkutya táskáját.
 2. A **Matrica és QR-kód** mezőben a **Képbe illesztett QR** automatikusan a tárgyhoz igazítja a kód helyét, méretét, színét és alakját. A program az általad kiválasztott adatokat kódolja. Az alábbi bemutatóképeken a GitHub-oldal címe szerepel.
-3. Az **Új kép · saját QR-stílus** módban te állíthatod a kód megjelenését. A **Korábbi változat** visszahozza a régi grafikát. A korábbi projektfájlok megnyitásakor az eredeti elrendezés marad meg.
-4. Állítsd be a nyomtatási méretet, exportálj, majd olvasd be a kódot a kész nyomatról is. Sűrű kódhoz válassz nagyobb matricát. Vágás előtt ellenőrizd a körvonalat.
+3. A **QR mérete, helye és színei** az Előlap/Matricához tartozó beállítások között módosíthatók. A QR méretét a kiinduló minta 40–220%-ára állíthatod, vízszintesen és függőlegesen is eltolhatod. A fényképes kör alakú motívumok automatikus módja a rendelkezésre álló felületet nagyobb mértékben tölti ki.
+
+4. Az **Új kép · saját QR-stílus** módban te állíthatod a kód megjelenését. A **Korábbi változat** visszahozza a régi grafikát. A korábbi projektfájlok megnyitásakor az eredeti elrendezés marad meg.
+5. Állítsd be a nyomtatási méretet, exportálj, majd olvasd be a kódot a kész nyomatról is. Sűrű kódhoz válassz nagyobb matricát. Vágás előtt ellenőrizd a körvonalat.
 
 [![Kalandok és fantasztikus lények, 1–18. matrica](docs/v293-stickers-1.jpg)](docs/v293-stickers-1.jpg)
 

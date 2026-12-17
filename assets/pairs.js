@@ -3,11 +3,11 @@ window.ECCPairs=(()=>{
  const title='Képpárok|Matching pairs|Bildpaare|配套卡面|Парные дизайны|Парні дизайни'
  const names=['Zónaőr|Zone guard|Zonenwächter|区域守卫|Страж Зоны|Вартовий Зони','Moto KLND','Hegyi túra|Mountain trek|Bergtour|登山|Поход в горы|Гірський похід','TRON','Star Wars']
  const look=[
-  [298,364,174,'#91fbff','bullseye','#06181e','#a6faff',32],
-  [226,344,174,'#bedfff','round','#071221','#dee9f3',62],
-  [258,352,201,'#ffe091','square','#2a1105','#ffdda3',78],
-  [234,235,208,'#89fbff','bullseye','#001823','#94f6ff',30],
-  [206,330,218,'#ffdb93','disk','#351705','#ffe3ad',82]
+  [298,364,180,'#91fbff','bullseye','#06181e','#a6faff',32],
+  [226,344,188,'#bedfff','square','#071221','#dee9f3',62],
+  [258,352,228,'#ffe091','square','#2a1105','#ffdda3',78],
+  [234,235,224,'#89fbff','bullseye','#001823','#94f6ff',30],
+  [206,330,226,'#ffdb93','bullseye','#351705','#ffe3ad',82]
  ]
  const group=ECCGallery.topics.length,backStart=9+ECCFactions.options.length
  const word=(s,k)=>s.includes('|')?(k===undefined?W(s):s.split('|')[k]||W(s)):s

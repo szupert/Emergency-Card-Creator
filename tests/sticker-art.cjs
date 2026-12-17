@@ -13,7 +13,7 @@ const folder=process.argv[2]
   await p.click('#demoBtn')
   await p.selectOption('#format','sticker')
   await p.waitForSelector('#stickerSurface')
-  const ids=process.argv[3]?process.argv[3].split(',').map(Number):Array.from({length:38},(_,k)=>k+1)
+  const ids=process.argv[3]?process.argv[3].split(',').map(Number):Array.from({length:48},(_,k)=>k+1)
   if(folder)fs.mkdirSync(folder,{recursive:true})
   const choose=async i=>{
    await p.selectOption('#style','photo-'+i)
@@ -61,7 +61,7 @@ const folder=process.argv[2]
   await p.selectOption('#stickerSurface','manual')
   assert(await p.evaluate(()=>!!ECC_APP.current().q.art))
   await p.selectOption('#stickerSurface','auto')
-  assert.equal(await p.evaluate(()=>ECC_APP.current().q.type),'rim')
+  assert.equal(await p.evaluate(()=>ECC_APP.current().q.type),'bullseye')
   await choose(2)
   const download=p.waitForEvent('download')
   await p.locator('#projectSave').evaluate(b=>b.click())
@@ -81,3 +81,4 @@ const folder=process.argv[2]
   console.log(ids.length,'designs OK, both payloads, 3 modes, save/load, 6 languages, cards OK')
  }finally{await b.close()}
 })()
+

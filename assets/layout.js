@@ -31,7 +31,7 @@ control(f,'frontFont',face,fontLabels,0);
 control(f,'frontSize',size,{min:75,max:125},100);
 control(f,'frontX','Szöveg ↔|Text ↔|Text ↔|文字 ↔|Текст ↔|Текст ↔',{min:-100,max:100,unit:' mm × 0,1'},0);
 control(f,'frontY','Szöveg ↕|Text ↕|Text ↕|文字 ↕|Текст ↕|Текст ↕',{min:-55,max:55,unit:' mm × 0,1'},0);
-control(f,'frontQr','QR mérete|QR size|QR-Größe|二维码尺寸|Размер QR|Розмір QR',{min:80,max:135},100);
+control(f,'frontQr','QR mérete|QR size|QR-Größe|二维码尺寸|Размер QR|Розмір QR',{min:40,max:220},100);
 for(const axis of ['X','Y'])control(f,'frontQ'+axis,'QR '+(axis==='X'?'↔':'↕'),{min:-400,max:400,unit:' mm × 0,1'},0);
 add(front,'p','A csúszkák a kártya szélén megállítják az elemeket. Ellenőrizd, hogy a kód ne takarjon szöveget.|Elements stay inside the card. Check that the code does not cover text.|Auf überdeckten Text achten.|请检查二维码是否遮挡文字。|Ползунки удерживают элементы в пределах карты. Проверьте, не перекрывает ли QR текст.|Повзунки утримують елементи в межах картки. Перевірте, чи QR не закриває текст.').className='extension-hint';
 const g=grid(rear);
@@ -116,9 +116,11 @@ function sync(){
  for(const [e,a] of labels)e.textContent=t(a);
  for(const o of document.querySelectorAll('.edit-grid output'))o.textContent=o.dataset.unit.includes('mm')?(num(o.htmlFor)/10).toFixed(1)+' mm':v(o.htmlFor)+o.dataset.unit;
  discard.disabled=!photo;const sticker=v('format')==='sticker';
- for(const id of ['frontFont','frontSize','frontX','frontY','frontQr','frontQX','frontQY'])$(id).closest('label').hidden=sticker;
+ for(const id of ['frontFont','frontSize','frontX','frontY'])$(id).closest('label').hidden=sticker;
+ const isPhotoStyle=v('style').startsWith('photo-');
+ for(const id of ['frontQr','frontQX','frontQY'])$(id).closest('label').hidden=sticker&&!isPhotoStyle;
  front.querySelector('p').hidden=sticker;
- if(sticker)front.querySelector('summary').textContent=W('Matrica · QR-színek|Sticker · QR colours|Aufkleber · QR-Farben|贴纸 · 二维码颜色|Наклейка · Цвета QR|Наліпка · Кольори QR');
+ if(sticker)front.querySelector('summary').textContent=W('Matrica · QR méret, hely és színek|Sticker · QR size, position and colours|Aufkleber · QR-Größe, Position und Farben|贴纸 · 二维码大小、位置与颜色|Наклейка · Размер, положение и цвет QR|Наліпка · Розмір, положення й колір QR');
 }
 function reset(side){
  Object.keys(defaults).filter(k=>k.startsWith(side)).forEach(k=>$(k).value=defaults[k]);
@@ -149,7 +151,7 @@ file.onchange=async()=>{
  }catch{if(key===ticket)status.textContent=t(['A kép hibás vagy túl nagy (max. 25 MB).','Invalid image or over 25 MB.','Ungültiges Bild oder über 25 MB.','图片无效或超过 25 MB。',"Ошибка фото или размер больше 25 МБ.","Помилка фото або розмір понад 25 МБ."])}
  finally{img?.close();if(key===ticket)file.value=''}
 };
-$('format').addEventListener('change',sync);window.addEventListener('ecc:languagechange',sync);sync();
+$('format').addEventListener('change',sync);$('style').addEventListener('change',sync);window.addEventListener('ecc:languagechange',sync);sync();
 function data(){return {photoData:$('photoData').checked,frontEnabled:$('frontCanvas').checked,backPieces:ECCCanvas.snapshot(),frontPieces:ECCFront.snapshot(),values:Object.fromEntries(Object.keys(defaults).map(k=>[k,v(k)])),photo}}
 async function check(d){
  if(d===undefined)return;
@@ -176,16 +178,22 @@ function restore(d){
  sync();
 }
 const clamp=(x,min,max)=>Math.max(min,Math.min(x,max));
+function qrBox(x,y,size,bounds){
+ const limits=bounds?{left:0,top:0,right:bounds.w,bottom:bounds.h}:{left:22,top:22,right:834,bottom:517};
+ const width=Math.min(bounds?Math.min(bounds.w,bounds.h):485,size*num('frontQr')/100);
+ return {x:clamp(x+(size-width)/2+num('frontQX'),limits.left,limits.right-width),
+  y:clamp(y+(size-width)/2+num('frontQY'),limits.top,limits.bottom-width),size:width};
+}
 function qr(q,x,y,size,render){
  if(v('format')!=='card')return render(q,x,y,size);
- const width=Math.min(485,size*num('frontQr')/100);
- return render(q,clamp(x+(size-width)/2+num('frontQX'),22,834-width),clamp(y+(size-width)/2+num('frontQY'),22,517-width),width);
+ const box=qrBox(x,y,size);
+ return render(q,box.x,box.y,box.size);
 }
 function text(x,y,max,size,anchor){
  const scaled=Math.round(size*num('frontSize')/100),half=anchor==='middle'?max/2:0;
  return [clamp(x+num('frontX'),16+half,840-max+half),clamp(y+num('frontY')*(num('frontY')>0?(520-y)/470:(y-40)/470),scaled+8,519),scaled];
 }
-return {sync,data,check,restore,qr,text,font:side=>fonts[num(side+'Font')],init:fn=>refresh=fn,
+return {sync,data,check,restore,qr,qrBox,text,font:side=>fonts[num(side+'Font')],init:fn=>refresh=fn,
  ratio:()=>ratio,background:()=>num("backScene")>=ECCPairs.backStart?ECCPairArt[num("backScene")-ECCPairs.backStart][1]:num("backScene")>=9?ECCFactions.back(num("backScene")-9):[null,window.ECC_LANDSCAPE,photo,...window.ECC_ZONES.slice(0,6).map(r=>r[9])][num('backScene')],adjusted:()=>['frontQr','frontQX','frontQY','frontX','frontY'].some(k=>v(k)!==defaults[k]),hasContent:()=>!!photo||!!v('backDetail')||!!v('backExtra')||!!v('backThird')};
 })();
 

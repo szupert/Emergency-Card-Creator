@@ -1,6 +1,12 @@
 # Emergency Card Creator · Ütemterv
 
-**v2.9.4 · 2026. december 17.** · [Használati útmutató](../README.md) · [Képes bemutató](Frakciok.md) · [Tesztjegyzőkönyv](TEST_RESULTS_V2.9.md)
+**v2.9.5 · 2026. december 17.** · [Használati útmutató](../README.md) · [Képes bemutató](Frakciok.md) · [Tesztjegyzőkönyv](TEST_RESULTS_V2.9.md)
+
+## A v2.9.5 újdonságai
+
+- [x] A fotómatricák QR-mérete és pozíciója állítható. A mérettartomány 40–220%, a projektfájl megőrzi a beállításokat.
+- [x] A kör alakú automatikus QR-motívumok teljesebb kitöltése, a tényleges adatmodulok levágása nélkül.
+- [x] A képpár- és bemutatóminták méretének finomhangolása, visszaolvasási tesztek.
 
 ## A v2.9.4 újdonságai
 

@@ -12,7 +12,40 @@ function paper(q){
  const opacity=1-Math.max(0,Math.min(100,Number(q.transparency)||0))/100
  return 'fill="'+color+'" fill-opacity="'+opacity+'"'
 }
+// Fit the real QR matrix as large as possible in the circular face.
+// Only the decorative outer cells are clipped. Finder and data modules are whole.
+function tightCircular(q){
+ const n=q.n,mid=n/2,positions=[[0,0],[n-7,0],[0,n-7]];
+ const finder=(x,y)=>(x<7&&y<7)||(x>=n-7&&y<7)||(x<7&&y>=n-7);
+ let extent=0,modules='',eyes='',decor='';
+ const distance=(x,y)=>Math.hypot(x-mid,y-mid);
+ const addExtent=(x,y)=>{extent=Math.max(extent,distance(x,y),distance(x+1,y),distance(x,y+1),distance(x+1,y+1))};
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+  if(!q.isDark(y,x)||finder(x,y))continue;
+  addExtent(x,y);
+  modules+='<path d="M'+x+' '+y+'h1v1h-1Z"/>';
+ }
+ for(const [x,y] of positions){
+  extent=Math.max(extent,distance(x+3.5,y+3.5)+3.5);
+  eyes+='<g transform="translate('+x+' '+y+')"><circle cx="3.5" cy="3.5" r="3" fill="none" stroke="black" stroke-width="1"/><circle cx="3.5" cy="3.5" r="1.5" fill="black"/></g>';
+ }
+ const scale=49.75/extent,radius=49.75/scale,edge=Math.ceil(radius-mid)+2;
+ const gap=n>37?2:1;
+ for(let y=-edge;y<n+edge;y++)for(let x=-edge;x<n+edge;x++){
+  if(x>=-gap&&x<n+gap&&y>=-gap&&y<n+gap)continue;
+  if((x<8&&y<8)||(x>=n-8&&y<8)||(x<8&&y>=n-8))continue;
+  if(distance(x+.5,y+.5)>radius+.6)continue;
+  if(!q.isDark((y+n)%n,(x+n)%n))continue;
+  decor+='<path d="M'+x+' '+y+'h1v1h-1Z"/>';
+ }
+ const transform='translate(50 50) scale('+scale+') translate('+(-mid)+' '+(-mid)+')';
+ return '<defs><clipPath id="ecc-tight-disc"><circle cx="50" cy="50" r="49.75"/></clipPath></defs>'+
+  '<circle cx="50" cy="50" r="50" '+paper(q)+'/>'+
+  '<g clip-path="url(#ecc-tight-disc)"><g transform="'+transform+'" fill="black">'+decor+'</g></g>'+
+  '<g transform="'+transform+'" fill="black">'+modules+eyes+'</g>';
+}
 function circular(q){
+ if(q.tight)return tightCircular(q);
  const n=q.n,mid=n/2,ring=q.type==='bullseye',R=Math.ceil(Math.SQRT1_2*n*2)/2,scale=50/(R+2.6);
  let modules='',eyes='';
  const finder=(x,y)=>(x<8&&y<8)||(x>=n-8&&y<8)||(x<8&&y>=n-8)

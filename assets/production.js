@@ -159,6 +159,68 @@ function loadSticker(id){
   if(!window.ECCStickerArt[id])throw Error('Missing sticker')
  })
 }
+const photoFits={
+ "1": [
+  617,
+  889,
+  478,
+  "bullseye"
+ ],
+ "2": [
+  624,
+  839,
+  444,
+  "bullseye"
+ ],
+ "3": [
+  626,
+  867,
+  421,
+  "bullseye"
+ ],
+ "5": [
+  622,
+  790,
+  438,
+  "square"
+ ],
+ "6": [
+  627,
+  792,
+  415,
+  "square"
+ ],
+ "7": [
+  626,
+  890,
+  421,
+  "bullseye"
+ ],
+ "9": [
+  628,
+  845,
+  554,
+  "bullseye"
+ ],
+ "10": [
+  637,
+  871,
+  478,
+  "bullseye"
+ ],
+ "11": [
+  622,
+  832,
+  536,
+  "bullseye"
+ ],
+ "17": [
+  610,
+  926,
+  426,
+  "square"
+ ]
+}
 function stickerLook(d){
  const i=Number(d.style.slice(6))
  const photo=d.style.startsWith('photo-')
@@ -170,11 +232,14 @@ function stickerLook(d){
  if(isSticker&&added&&surface.value==='classic')surface.value='auto'
  if(!isSticker&&!(d.format==='card'&&added))return
  if(isSticker&&surface.value==='classic')return
- const art=window.ECCStickerArt[i]
- if(!art)return {load:()=>loadSticker(i)}
+ const source=window.ECCStickerArt[i]
+ if(!source)return {load:()=>loadSticker(i)}
+ const fit=photoFits[i]
+ const art=fit?[[...source[0].slice(0,2),...fit.slice(0,3)],source[1],fit[3],source[3]]:source
  if(d.format==='card'&&!$('photoData').checked)return {art}
  if(isSticker&&surface.value==='manual')return {art}
- return {art,kind:art[2],dot:'block',tone:{ink:art[3],paper:'#ffffff',transparency:100}}
+ const kind=['rim','bullseye','disk'].includes(art[2])?'bullseye':art[2]
+ return {art,kind,dot:'block',tone:{ink:art[3],paper:'#ffffff',transparency:100,tight:kind==='bullseye'}}
 }
 // Editing the QR explicitly switches to the editable variant without changing the character.
 for(const id of ['code-kind','code-dot','frontQrInk','frontPaper','frontGuard','frontTransparency']){
