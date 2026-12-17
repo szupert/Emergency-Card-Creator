@@ -86,8 +86,88 @@ function renderBar(){code='';preview.replaceChildren();note.textContent=''
  }catch{note.textContent=fail()}}
 kind.onchange=value.oninput=renderBar
 button(bar,'barSave','SVG',()=>{if(code)save(kind.value+'.svg',new Blob([code],{type:'image/svg+xml'}));else note.textContent=fail()})
-function restore(d){reset();width.value=d?.width||'';logo=d?.logo||'';value.value='';renderBar()}
-function validate(d){if(d===undefined)return;if(!d||typeof d.width!=='string'||d.width!==''&&(!/^\d+(\.\d)?$/.test(d.width)||+d.width<25||+d.width>180)||typeof d.logo!=='string'||d.logo.length>180000||d.logo&&!/^data:image\/png;base64,[A-Za-z0-9+/]+=*$/.test(d.logo))throw Error('artwork')}
+const surfaceBox=el($('sticker-style-hint').parentNode,'label','stickerSurfaceBox')
+$('sticker-style-hint').after(surfaceBox)
+el(surfaceBox,'span','','Matrica és QR-kód|Sticker and QR|Aufkleber und QR|贴纸和二维码|Наклейка и QR|Наліпка та QR')
+const surface=el(surfaceBox,'select','stickerSurface')
+for(const [id,title] of [
+ ['auto','Képbe illesztett QR|Integrated QR|Integrierter QR-Code|融入画面的二维码|QR в рисунке|QR у зображенні'],
+ ['manual','Új kép · saját QR-stílus|New art · custom QR|Neues Motiv · eigener QR|新图 · 自定义二维码|Новый рисунок · свой QR|Новий малюнок · власний QR'],
+ ['classic','Korábbi változat|Previous version|Frühere Version|旧版本|Прежняя версия|Попередня версія']
+])el(surface,'option','',title).value=id
+surface.onchange=()=>ECC_APP.render()
+const stickerFiles={
+ "2": "assets/sticker-art/01.js",
+ "3": "assets/sticker-art/01.js",
+ "4": "assets/sticker-art/01.js",
+ "6": "assets/sticker-art/02.js",
+ "8": "assets/sticker-art/02.js",
+ "9": "assets/sticker-art/02.js",
+ "11": "assets/sticker-art/03.js",
+ "12": "assets/sticker-art/03.js",
+ "13": "assets/sticker-art/03.js",
+ "14": "assets/sticker-art/04.js",
+ "15": "assets/sticker-art/04.js",
+ "16": "assets/sticker-art/04.js",
+ "18": "assets/sticker-art/05.js",
+ "19": "assets/sticker-art/05.js",
+ "20": "assets/sticker-art/05.js",
+ "21": "assets/sticker-art/06.js",
+ "22": "assets/sticker-art/06.js",
+ "23": "assets/sticker-art/06.js",
+ "24": "assets/sticker-art/07.js",
+ "25": "assets/sticker-art/07.js",
+ "26": "assets/sticker-art/07.js",
+ "27": "assets/sticker-art/08.js",
+ "28": "assets/sticker-art/08.js",
+ "29": "assets/sticker-art/08.js",
+ "30": "assets/sticker-art/09.js",
+ "31": "assets/sticker-art/09.js",
+ "32": "assets/sticker-art/09.js",
+ "33": "assets/sticker-art/10.js",
+ "34": "assets/sticker-art/10.js",
+ "35": "assets/sticker-art/10.js",
+ "36": "assets/sticker-art/11.js",
+ "37": "assets/sticker-art/11.js",
+ "38": "assets/sticker-art/11.js"
+}
+const pendingStickers=new Map()
+function loadSticker(id){
+ const file=stickerFiles[id]
+ if(!file)return Promise.reject(Error('Unknown sticker'))
+ if(!pendingStickers.has(file)){
+  const request=new Promise((resolve,reject)=>{
+   const script=document.createElement('script')
+   script.onload=()=>{script.remove();resolve()}
+   script.onerror=()=>{script.remove();reject(Error('Sticker unavailable'))}
+   script.src=file
+   document.head.append(script)
+  })
+  pendingStickers.set(file,request.finally(()=>pendingStickers.delete(file)))
+ }
+ return pendingStickers.get(file).then(()=>{
+  if(!window.ECCStickerArt[id])throw Error('Missing sticker')
+ })
+}
+function stickerLook(d){
+ const i=Number(d.style.slice(6))
+ surfaceBox.hidden=d.format!=='sticker'||!d.style.startsWith('photo-')
+ surfaceBox.style.display=surfaceBox.hidden?'none':''
+ if(surfaceBox.hidden||surface.value==='classic')return
+ const art=window.ECCStickerArt[i]
+ if(!art)return {load:()=>loadSticker(i)}
+ if(surface.value==='manual')return {art}
+ return {art,kind:art[2],dot:'block',tone:{ink:art[3],paper:'#ffffff',transparency:100}}
+}
+// Editing the QR explicitly switches to the editable variant without changing the character.
+for(const id of ['code-kind','code-dot','frontQrInk','frontPaper','frontGuard','frontTransparency']){
+ $(id).addEventListener('input',()=>{
+  if(!surfaceBox.hidden&&surface.value==='auto')surface.value='manual'
+ })
+}
+stickerLook({format:$('format').value,style:$('style').value})
+function restore(d){surface.value=d?.surface??(d?"classic":"auto");reset();width.value=d?.width||'';logo=d?.logo||'';value.value='';renderBar()}
+function validate(d){if(d?.surface!==undefined&&!['classic','auto','manual'].includes(d.surface))throw Error('surface');if(d===undefined)return;if(!d||typeof d.width!=='string'||d.width!==''&&(!/^\d+(\.\d)?$/.test(d.width)||+d.width<25||+d.width>180)||typeof d.logo!=='string'||d.logo.length>180000||d.logo&&!/^data:image\/png;base64,[A-Za-z0-9+/]+=*$/.test(d.logo))throw Error('artwork')}
 for(const id of ['clearBtn','demoBtn'])$(id).addEventListener('click',()=>{restore();ECC_APP.render()})
-return {setLogo(v){reset();logo=v;ECC_APP.render()},resize,withLogo,validate,data:()=>({width:width.value,logo}),restore}
+return {setLogo(v){reset();logo=v;ECC_APP.render()},resize,withLogo,validate,stickerLook,data:()=>({width:width.value,logo,surface:surface.value}),restore}
 })();

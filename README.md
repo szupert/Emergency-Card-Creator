@@ -1,4 +1,4 @@
-# Emergency Card Creator · v2.9.1
+# Emergency Card Creator · v2.9.3
 
 Készíts vészkártyát a pénztárcádba vagy QR-matricát a felszerelésedre. Az előlapi QR-kód magát a kiválasztott szöveget tartalmazza. A beolvasásához internetkapcsolat nélkül is használható QR-olvasó elegendő.
 
@@ -15,6 +15,17 @@ Magyar · [English](https://github.com/szupert/Emergency-Card-Creator/blob/main/
 3. Próbáld ki a mintaadatokat. Saját kártyán csak olyan adatokat jelölj be, amelyeket a kártya megtalálójával is megosztanál. **A QR-kódot bárki elolvashatja, aki látja.** Nézd meg a kódolt szöveget is, mert eltérhet a kártyára írt soroktól.
 4. Válassz kártyát vagy matricát, majd képet. A kártyagaléria 28 témában 560 hátteret kínál. A frakciókártyákat a **S.T.A.L.K.E.R. · Frakciók** gombbal éred el. A hátlapra saját fotót, feliratot vagy legfeljebb három HTTPS-gyorslinket tehetsz. A belinkelt oldalak megnyitásához internet kellhet.
 5. Ellenőrizd a nyomtatási előnézetet és a QR-kód tartalmát. Exportálj PNG-t vagy PDF-et. Nyomtass 100%-os méretben, az oldalhoz igazítást kapcsold ki. Próbáld ki a kész nyomatot telefonnal is.
+
+## 38 képbe illesztett QR-matrica
+
+1. Válaszd a **Matrica** formátumot, majd keress egy figurát. Próbáld ki például a sarki expedíció iránytűjét, a motor fényszóróját vagy a mentőkutya táskáját.
+2. A **Matrica és QR-kód** mezőben a **Képbe illesztett QR** automatikusan a tárgyhoz igazítja a kód helyét, méretét, színét és alakját. A program az általad kiválasztott adatokat kódolja. Az alábbi bemutatóképeken a GitHub-oldal címe szerepel.
+3. Az **Új kép · saját QR-stílus** módban te állíthatod a kód megjelenését. A **Korábbi változat** visszahozza a régi grafikát. A korábbi projektfájlok megnyitásakor az eredeti elrendezés marad meg.
+4. Állítsd be a nyomtatási méretet, exportálj, majd olvasd be a kódot a kész nyomatról is. Sűrű kódhoz válassz nagyobb matricát. Vágás előtt ellenőrizd a körvonalat.
+
+[![Kalandok és fantasztikus lények, 1–18. matrica](docs/v293-stickers-1.jpg)](docs/v293-stickers-1.jpg)
+
+[![Úton, munka közben és otthon, 19–38. matrica](docs/v293-stickers-2.jpg)](docs/v293-stickers-2.jpg)
 
 ## Visszahajtható kártyák egyoldalas nyomtatóval
 

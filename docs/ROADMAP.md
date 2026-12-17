@@ -1,6 +1,13 @@
 # Emergency Card Creator · Ütemterv
 
-**v2.9.1 · 2026. december 17.** · [Használati útmutató](../README.md) · [Képes bemutató](Frakciok.md) · [Tesztjegyzőkönyv](TEST_RESULTS_V2.9.md)
+**v2.9.3 · 2026. december 17.** · [Használati útmutató](../README.md) · [Képes bemutató](Frakciok.md) · [Tesztjegyzőkönyv](TEST_RESULTS_V2.9.md)
+
+## A v2.9.2 és a v2.9.3 újdonságai
+
+- [x] Az első öt, majd a további 33 fotómatricán a kód a felszerelésbe vagy a figura által tartott tárgyba kerül.
+- [x] Automatikus és kézi megjelenés, valamint korábbi grafika a régi mentésekhez.
+- [x] Az új képek csoportonként töltődnek be. A teljes letöltött mappa internet nélkül is használható.
+- [ ] Nyomtatott matricák tesztelése több telefonnal és különböző felületű matricapapírokon.
 
 ## A v2.9.1-ben elkészült
 
