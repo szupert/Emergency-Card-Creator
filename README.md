@@ -1,4 +1,4 @@
-# Emergency Card Creator · v2.9
+# Emergency Card Creator · v2.9.1
 
 Készíts vészkártyát a pénztárcádba vagy QR-matricát a felszerelésedre. Az előlapi QR-kód magát a kiválasztott szöveget tartalmazza. A beolvasásához internetkapcsolat nélkül is használható QR-olvasó elegendő.
 
@@ -15,6 +15,18 @@ Magyar · [English](https://github.com/szupert/Emergency-Card-Creator/blob/main/
 3. Próbáld ki a mintaadatokat. Saját kártyán csak olyan adatokat jelölj be, amelyeket a kártya megtalálójával is megosztanál. **A QR-kódot bárki elolvashatja, aki látja.** Nézd meg a kódolt szöveget is, mert eltérhet a kártyára írt soroktól.
 4. Válassz kártyát vagy matricát, majd képet. A kártyagaléria 28 témában 560 hátteret kínál. A frakciókártyákat a **S.T.A.L.K.E.R. · Frakciók** gombbal éred el. A hátlapra saját fotót, feliratot vagy legfeljebb három HTTPS-gyorslinket tehetsz. A belinkelt oldalak megnyitásához internet kellhet.
 5. Ellenőrizd a nyomtatási előnézetet és a QR-kód tartalmát. Exportálj PNG-t vagy PDF-et. Nyomtass 100%-os méretben, az oldalhoz igazítást kapcsold ki. Próbáld ki a kész nyomatot telefonnal is.
+
+## Visszahajtható kártyák egyoldalas nyomtatóval
+
+1. Válaszd a **Bankkártya** formátumot. A nyomtatási előnézet alatt nyisd le a **Visszahajtható kártyák · A4** részt.
+2. Válassz képpárt, vagy állítsd össze a két oldalt a szerkesztőben. A Zónaőr, a Moto KLND, a Hegyi túra, a TRON és a Star Wars képpárhoz a program a képhez igazítja az előlapi QR helyét, méretét és színeit. A hátlapra kerülő saját szövegeket és linkeket külön ellenőrizd.
+3. Kattints az **Aktuális pár hozzáadása** gombra. A program az előlapi QR-kódot visszaolvassa és összehasonlítja a kódolt szöveggel. A listára a két oldal pillanatnyi képe kerül. Változtatás után a régi sort a × gombbal veheted ki. Legfeljebb öt pár fér egy lapra. Több azonos példányhoz add hozzá a párt többször.
+4. Válaszd az **Egyoldalas PDF letöltése** gombot. Nyomtass álló A4-es papírra, 100%-os méretben, oldalhoz igazítás nélkül. Az alsó ellenőrző vonal 50 mm hosszú.
+5. A két oldalt egyben vágd körbe, majd a középső jeleknél hajtsd a bal felét a jobb mögé. A kártya így **85,6 × 53,98 mm**. Próbáld ki a kész nyomatot a telefonoddal, a hátlapi linkeket is.
+
+Az ív csak a megnyitott lapon él. A projektfájl az aktuális kártyát menti. Új projekt betöltése, törlés vagy mintaadatok betöltése előtt töltsd le a kész PDF-et. A PDF olvasható személyes adatokat tartalmazhat.
+
+[![Öt visszahajtható kártya fiktív adatokkal, balra a hátlapokkal](docs/v291-fold.jpg)](docs/v291-fold.jpg)
 
 ## Mi változott a v2.9-ben?
 

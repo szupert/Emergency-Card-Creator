@@ -35,7 +35,7 @@ control(f,'frontQr','QR mérete|QR size|QR-Größe|二维码尺寸|Размер 
 for(const axis of ['X','Y'])control(f,'frontQ'+axis,'QR '+(axis==='X'?'↔':'↕'),{min:-400,max:400,unit:' mm × 0,1'},0);
 add(front,'p','A csúszkák a kártya szélén megállítják az elemeket. Ellenőrizd, hogy a kód ne takarjon szöveget.|Elements stay inside the card. Check that the code does not cover text.|Auf überdeckten Text achten.|请检查二维码是否遮挡文字。|Ползунки удерживают элементы в пределах карты. Проверьте, не перекрывает ли QR текст.|Повзунки утримують елементи в межах картки. Перевірте, чи QR не закриває текст.').className='extension-hint';
 const g=grid(rear);
-control(g,'backScene','Háttér|Background|Hintergrund|背景|Фон|Тло',['Kép nélkül|No image|Ohne Bild|无图片|Без фото|Без фото','Beépített · Pripjaty · Alkonyat|Prypiat · Dusk|Prypjat · Abend|普里皮亚季 · 黄昏|Встроенное · Припять · Сумерки|Вбудоване · Прип’ять · Сутінки','Saját kép|Custom image|Eigenes Bild|自定义图片|Своё фото|Власне фото',...window.ECC_ZONES.slice(0,6).map(r=>'Beépített · '+r[1]+'|Built-in · '+r[2]+'|Integriert · '+r[3]+'|内置 · '+r[4]+'|Встроенное · '+W.scene(r,4)+'|Вбудоване · '+W.scene(r,5)),...ECCFactions.options],0);
+control(g,'backScene','Háttér|Background|Hintergrund|背景|Фон|Тло',['Kép nélkül|No image|Ohne Bild|无图片|Без фото|Без фото','Beépített · Pripjaty · Alkonyat|Prypiat · Dusk|Prypjat · Abend|普里皮亚季 · 黄昏|Встроенное · Припять · Сумерки|Вбудоване · Прип’ять · Сутінки','Saját kép|Custom image|Eigenes Bild|自定义图片|Своё фото|Власне фото',...window.ECC_ZONES.slice(0,6).map(r=>'Beépített · '+r[1]+'|Built-in · '+r[2]+'|Integriert · '+r[3]+'|内置 · '+r[4]+'|Встроенное · '+W.scene(r,4)+'|Вбудоване · '+W.scene(r,5)),...ECCFactions.options,...ECCPairs.labels],0);
 control(g,'backTitle','Felirat|Heading|Überschrift|标题|Заголовок|Заголовок',['Automatikus|Automatic|Automatisch|自动|Автоматически|Автоматично','S.T.A.L.K.E.R. 2','Felirat nélkül|No heading|Ohne Titel|无标题|Без заголовка|Без заголовка'],0);
 
 const titlePanel=add(rear,'div');titlePanel.id='title-panel';
@@ -186,6 +186,6 @@ function text(x,y,max,size,anchor){
  return [clamp(x+num('frontX'),16+half,840-max+half),clamp(y+num('frontY')*(num('frontY')>0?(520-y)/470:(y-40)/470),scaled+8,519),scaled];
 }
 return {sync,data,check,restore,qr,text,font:side=>fonts[num(side+'Font')],init:fn=>refresh=fn,
- ratio:()=>ratio,background:()=>num("backScene")>=9?ECCFactions.back(num("backScene")-9):[null,window.ECC_LANDSCAPE,photo,...window.ECC_ZONES.slice(0,6).map(r=>r[9])][num('backScene')],adjusted:()=>['frontQr','frontQX','frontQY','frontX','frontY'].some(k=>v(k)!==defaults[k]),hasContent:()=>!!photo||!!v('backDetail')||!!v('backExtra')||!!v('backThird')};
+ ratio:()=>ratio,background:()=>num("backScene")>=ECCPairs.backStart?ECCPairArt[num("backScene")-ECCPairs.backStart][1]:num("backScene")>=9?ECCFactions.back(num("backScene")-9):[null,window.ECC_LANDSCAPE,photo,...window.ECC_ZONES.slice(0,6).map(r=>r[9])][num('backScene')],adjusted:()=>['frontQr','frontQX','frontQY','frontX','frontY'].some(k=>v(k)!==defaults[k]),hasContent:()=>!!photo||!!v('backDetail')||!!v('backExtra')||!!v('backThird')};
 })();
 

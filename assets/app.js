@@ -139,11 +139,12 @@ const w=856,h=539.8,k=Math.min(380/W,369/H),x=210-W*k/2,y=270-H*k/2;
 }
 function makeOrb(d,q,a){
  const [,,,,,cx,cy,diameter,accent,bg]=window.ECC_ZONES[a[9]];
- const size=diameter+(q.n>49?(a[9]===1?36:20):0), gold=accent;
+ const pair=window.ECC_ZONES[a[9]][0].startsWith('pair-');
+ const size=diameter+(!pair&&q.n>49?(a[9]===1?36:20):0), gold=accent;
  let s='<image width="856" height="539.8" preserveAspectRatio="xMidYMid slice" href="'+bg+'"/>';if(ext?.getArtwork())s+='<image width="856" height="539.8" preserveAspectRatio="xMidYMid '+(val('bg-fit')==='contain'?'meet':'slice')+'" opacity="'+Number(val('bg-opacity'))/100+'" href="'+ext.getArtwork()+'"/>';
  s+='<defs><linearGradient id="shade"><stop offset=".39" stop-color="#070605" stop-opacity="0"/><stop offset=".56" stop-color="#070605" stop-opacity=".42"/><stop offset="1" stop-color="#070605" stop-opacity=".26"/></linearGradient></defs><rect width="856" height="539.8" fill="url(#shade)"/>';
  const faction=ECCFactions.title(a[9]);
- if(faction||ECCLayout.adjusted())s+='';else if(a[9]>=ECCGallery.start)s+=ECCGallery.frame(a[9],size);else s+='<rect x="14" y="14" width="828" height="511.8" rx="23" stroke="'+gold+'" stroke-width="1.5" stroke-opacity=".78" fill="none"/><path d="M470 111H809M470 473H809" stroke="'+gold+'" stroke-width="2"/>';
+ if(pair||faction||ECCLayout.adjusted())s+='';else if(a[9]>=ECCGallery.start)s+=ECCGallery.frame(a[9],size);else s+='<rect x="14" y="14" width="828" height="511.8" rx="23" stroke="'+gold+'" stroke-width="1.5" stroke-opacity=".78" fill="none"/><path d="M470 111H809M470 473H809" stroke="'+gold+'" stroke-width="2"/>';
  const tx=faction?508:470,tw=faction?300:336;
  if(faction)s+=textLine('S.T.A.L.K.E.R.   /   ICE',508,54,300,19,gold,15)+textLine(faction.toUpperCase(),508,101,300,44,'#fff',17);
  else s+=textLine('ICE   /   '+window.W('OFFLINE|OFFLINE|OFFLINE|离线|ОФЛАЙН|ОФЛАЙН'),470,59,335,19,gold,16)+textLine(window.Pro?.header()??window.W.header(),469,96,335,32,'#fff',18);

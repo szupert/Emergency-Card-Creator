@@ -79,5 +79,5 @@ async function exportPDF(two){
  finally{for(const e of [X,Y,mode,go,both,...dims])e.disabled=false}
 }
 go.onclick=()=>exportPDF(false);both.onclick=()=>exportPDF(true)
-return {pdf,grid,position,data:()=>[mode.selectedIndex,Number(X.value),Number(Y.value),...dims.map(d=>+d.value)],restore(a){dims.forEach((d,i)=>{const v=a?.[3+i];d.value=Number.isFinite(v)&&v>=+d.min&&v<=+d.max?v:[210,297,4,10][i]});const [m,x,y]=Array.isArray(a)&&a.length>=3&&[0,1,2].includes(a[0])&&a.slice(1,3).every(v=>Number.isFinite(v)&&Math.abs(v)<=5)?a:[1,0,0];mode.selectedIndex=m;X.value=x;Y.value=y}}
+return {jpeg,pdf,grid,position,data:()=>[mode.selectedIndex,Number(X.value),Number(Y.value),...dims.map(d=>+d.value)],restore(a){dims.forEach((d,i)=>{const v=a?.[3+i];d.value=Number.isFinite(v)&&v>=+d.min&&v<=+d.max?v:[210,297,4,10][i]});const [m,x,y]=Array.isArray(a)&&a.length>=3&&[0,1,2].includes(a[0])&&a.slice(1,3).every(v=>Number.isFinite(v)&&Math.abs(v)<=5)?a:[1,0,0];mode.selectedIndex=m;X.value=x;Y.value=y}}
 })();

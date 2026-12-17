@@ -1,6 +1,13 @@
 # Emergency Card Creator · Ütemterv
 
-**v2.9 · 2026. december 16.** · [Használati útmutató](../README.md) · [Képes bemutató](Frakciok.md) · [Tesztjegyzőkönyv](TEST_RESULTS_V2.9.md)
+**v2.9.1 · 2026. december 17.** · [Használati útmutató](../README.md) · [Képes bemutató](Frakciok.md) · [Tesztjegyzőkönyv](TEST_RESULTS_V2.9.md)
+
+## A v2.9.1-ben elkészült
+
+- [x] Egyoldalas A4-es PDF 1–5 visszahajtható kártyával, vágójelekkel, hajtásjelöléssel és 50 mm-es ellenőrző vonallal.
+- [x] Öt összeillő elő- és hátlap, a jelenetbe illesztett QR-kóddal. [Bemutatóív fiktív adatokkal](v291-fold.jpg)
+- [x] Az előlapi QR helyi ellenőrzése hozzáadáskor. A bemutató PDF mind az öt kódjának szövege 200, 300 és 600 dpi-s digitális próbán egyezett.
+- [ ] Fizikai nyomtatási próba és a visszahajtott kártyák ellenőrzése több telefonnal.
 
 ## A v2.9-ben elkészült
 

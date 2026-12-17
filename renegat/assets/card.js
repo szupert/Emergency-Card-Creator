@@ -120,6 +120,6 @@ window.addEventListener('DOMContentLoaded',()=>{
  if(!atlas.complete)atlas.addEventListener('load',()=>{if(+$('backScene').value>=9)ECCBack()},{once:true})
  if(location.hash==='#factions')open()
 })
-return {back,options,title:index=>index>=start?W(label(index-start)):''}
+return {back,options,title:index=>index>=start&&index<start+scenes.length?W(label(index-start)):''}
 })()
 
