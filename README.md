@@ -1,4 +1,4 @@
-# Emergency Card Creator · v2.9.3
+# Emergency Card Creator · v2.9.4
 
 Készíts vészkártyát a pénztárcádba vagy QR-matricát a felszerelésedre. Az előlapi QR-kód magát a kiválasztott szöveget tartalmazza. A beolvasásához internetkapcsolat nélkül is használható QR-olvasó elegendő.
 
@@ -16,7 +16,9 @@ Magyar · [English](https://github.com/szupert/Emergency-Card-Creator/blob/main/
 4. Válassz kártyát vagy matricát, majd képet. A kártyagaléria 28 témában 560 hátteret kínál. A frakciókártyákat a **S.T.A.L.K.E.R. · Frakciók** gombbal éred el. A hátlapra saját fotót, feliratot vagy legfeljebb három HTTPS-gyorslinket tehetsz. A belinkelt oldalak megnyitásához internet kellhet.
 5. Ellenőrizd a nyomtatási előnézetet és a QR-kód tartalmát. Exportálj PNG-t vagy PDF-et. Nyomtass 100%-os méretben, az oldalhoz igazítást kapcsold ki. Próbáld ki a kész nyomatot telefonnal is.
 
-## 38 képbe illesztett QR-matrica
+## 48 képbe illesztett QR-matrica
+
+A matrica- és kártyaválasztó külön témakörök szerint csoportosítja a 48 fotófigurát. A Rick és Morty világából ihletet merítő multiverzum-motívumok önálló csoportot alkotnak, a motoros, játékos sci-fi, sport-, fantasy- és mentős motívumok mellett.
 
 1. Válaszd a **Matrica** formátumot, majd keress egy figurát. Próbáld ki például a sarki expedíció iránytűjét, a motor fényszóróját vagy a mentőkutya táskáját.
 2. A **Matrica és QR-kód** mezőben a **Képbe illesztett QR** automatikusan a tárgyhoz igazítja a kód helyét, méretét, színét és alakját. A program az általad kiválasztott adatokat kódolja. Az alábbi bemutatóképeken a GitHub-oldal címe szerepel.
@@ -26,6 +28,10 @@ Magyar · [English](https://github.com/szupert/Emergency-Card-Creator/blob/main/
 [![Kalandok és fantasztikus lények, 1–18. matrica](docs/v293-stickers-1.jpg)](docs/v293-stickers-1.jpg)
 
 [![Úton, munka közben és otthon, 19–38. matrica](docs/v293-stickers-2.jpg)](docs/v293-stickers-2.jpg)
+
+[![Multiverzum, 39–43. matrica](docs/v294-stickers-1.jpg)](docs/v294-stickers-1.jpg)
+
+[![További kalandok, 44–48. matrica](docs/v294-stickers-2.jpg)](docs/v294-stickers-2.jpg)
 
 ## Visszahajtható kártyák egyoldalas nyomtatóval
 

@@ -129,7 +129,17 @@ const stickerFiles={
  "35": "assets/sticker-art/10.js",
  "36": "assets/sticker-art/11.js",
  "37": "assets/sticker-art/11.js",
- "38": "assets/sticker-art/11.js"
+ "38": "assets/sticker-art/11.js",
+ "39": "assets/sticker-art/12.js",
+ "40": "assets/sticker-art/12.js",
+ "41": "assets/sticker-art/12.js",
+ "42": "assets/sticker-art/13.js",
+ "43": "assets/sticker-art/13.js",
+ "44": "assets/sticker-art/13.js",
+ "45": "assets/sticker-art/14.js",
+ "46": "assets/sticker-art/14.js",
+ "47": "assets/sticker-art/14.js",
+ "48": "assets/sticker-art/15.js"
 }
 const pendingStickers=new Map()
 function loadSticker(id){
@@ -151,12 +161,19 @@ function loadSticker(id){
 }
 function stickerLook(d){
  const i=Number(d.style.slice(6))
- surfaceBox.hidden=d.format!=='sticker'||!d.style.startsWith('photo-')
+ const photo=d.style.startsWith('photo-')
+ const added=photo&&i>ECC_PHOTOS.length
+ const isSticker=d.format==='sticker'&&photo
+ surfaceBox.hidden=!isSticker
  surfaceBox.style.display=surfaceBox.hidden?'none':''
- if(surfaceBox.hidden||surface.value==='classic')return
+ surface.querySelector('option[value="classic"]').disabled=added
+ if(isSticker&&added&&surface.value==='classic')surface.value='auto'
+ if(!isSticker&&!(d.format==='card'&&added))return
+ if(isSticker&&surface.value==='classic')return
  const art=window.ECCStickerArt[i]
  if(!art)return {load:()=>loadSticker(i)}
- if(surface.value==='manual')return {art}
+ if(d.format==='card'&&!$('photoData').checked)return {art}
+ if(isSticker&&surface.value==='manual')return {art}
  return {art,kind:art[2],dot:'block',tone:{ink:art[3],paper:'#ffffff',transparency:100}}
 }
 // Editing the QR explicitly switches to the editable variant without changing the character.

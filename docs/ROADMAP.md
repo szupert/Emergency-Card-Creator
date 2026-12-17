@@ -1,6 +1,12 @@
 # Emergency Card Creator · Ütemterv
 
-**v2.9.3 · 2026. december 17.** · [Használati útmutató](../README.md) · [Képes bemutató](Frakciok.md) · [Tesztjegyzőkönyv](TEST_RESULTS_V2.9.md)
+**v2.9.4 · 2026. december 17.** · [Használati útmutató](../README.md) · [Képes bemutató](Frakciok.md) · [Tesztjegyzőkönyv](TEST_RESULTS_V2.9.md)
+
+## A v2.9.4 újdonságai
+
+- [x] 10 további képbe illesztett QR-motívum, összesen 48 fotófigurával.
+- [x] Hat témakör a matrica- és kártyaválasztóban, külön Rick és Morty ihletésű csoporttal.
+- [x] Az új minták digitális QR-visszaolvasási próbája mindkét formátumban.
 
 ## A v2.9.2 és a v2.9.3 újdonságai
 

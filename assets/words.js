@@ -18,7 +18,7 @@ const photos=[
 const titlesHD=[["Futurama","Futurama","Futurama","飞出个未来","Футурама","Футурама"],["Amerikai fater","American Dad!","American Dad!","美国老爸","Американский папаша","Американський тато"],["South Park","South Park","South Park","南方公园","Южный Парк","Південний Парк"],["Rick és Morty","Rick and Morty","Rick and Morty","瑞克和莫蒂","Рик и Морти","Рік та Морті"],["Avatar","Avatar","Avatar","阿凡达","Аватар","Аватар"],["Jégvarázs","Frozen","Die Eiskönigin","冰雪奇缘","Холодное сердце","Крижане серце"],["TRON","TRON","TRON","创：战纪","ТРОН","ТРОН"],["Star Wars","Star Wars","Star Wars","星球大战","Звёздные войны","Зоряні війни"]];
 tr.topic=(i,k=index())=>i>=20?titlesHD[i-20][Math.max(0,k)]:k<2?ECCGallery.topics[i][k]:topics[k-2][i];
 tr.scene=(r,k=index())=>r[0].startsWith('art-')?tr.topic(+r[0].slice(4,6)-1,k)+' · '+r[0].slice(-2):k<4?r[k+1]:scenes[k-4][ECC_ZONES.indexOf(r)];
-tr.style=a=>a[8]==='orb'?tr.scene(ECC_ZONES[a[9]]):a[8]==='photo'&&index()?photos[index()-1][a[9]]:a[index()+1]&&index()<4?a[index()+1]:a[2];
+tr.style=a=>a[8]==='photo'&&a[10]?tr(a[10]):a[8]==='orb'?tr.scene(ECC_ZONES[a[9]]):a[8]==='photo'&&index()?photos[index()-1][a[9]]:a[index()+1]&&index()<4?a[index()+1]:a[2];
 function sync(){
 const $=q=>document.querySelector(q),sel=$('#locale,#tag-lang');if(!sel)return;
 document.documentElement.lang=sel.value;

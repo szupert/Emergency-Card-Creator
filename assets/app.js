@@ -44,7 +44,100 @@ const clean=s=>String(s).normalize('NFC').replace(/[\x00-\x1f\x7f-\x9f]/g,' ').r
 const val=id=>$(id).value.trim();
 let last=null;
 const allThemes=themes.concat(stickers?stickers.themes:[],collection?collection.themes:[],extreme?extreme.themes:[],diecut?diecut.themes:[]);
-const photos=window.ECC_PHOTOS.map(([name],i)=>['photo-'+(i+1),name,name,name,name,'#101d2c','#fff','#ffcf80','photo',i]);
+const newPhotoNames=[
+ "Dimenziókapu|Dimension portal|Dimensionsportal|维度传送门|Портал измерений|Портал вимірів",
+ "Idegen műszer|Alien scanner|Alien-Scanner|外星扫描仪|Сканер пришельцев|Сканер прибульців",
+ "Mutáns uborka|Mutant cucumber|Mutierte Gurke|变异黄瓜|Огурец-мутант|Огірок-мутант",
+ "Dimenziókocka|Dimension cube|Dimensionswürfel|维度立方体|Куб измерений|Куб вимірів",
+ "Multiverzum űrhajó|Multiverse spacecraft|Multiversum-Raumschiff|多元宇宙飞船|Корабль мультивселенной|Корабель мультивсесвіту",
+ "Űrvadász|Space hunter|Weltraumjäger|太空猎人|Космический охотник|Космічний мисливець",
+ "Űrrobot|Space robot|Weltraumroboter|太空机器人|Косморобот|Косморобот",
+ "Motoros · Naplemente|Biker · Sunset|Biker · Sonnenuntergang|骑手 · 日落|Байкер · Закат|Байкер · Захід сонця",
+ "Terepjáró · Iránytű|Off-road · Compass|Geländewagen · Kompass|越野车 · 指南针|Внедорожник · Компас|Позашляховик · Компас",
+ "Mosómedve · Kincsvadász|Raccoon · Treasure hunter|Waschbär · Schatzsucher|浣熊 · 寻宝者|Енот · Искатель сокровищ|Єнот · Шукач скарбів"
+];
+const newPhotos=newPhotoNames.map((name,i)=>['photo-'+(ECC_PHOTOS.length+i+1),name.split('|')[0],name.split('|')[1],name.split('|')[2],name.split('|')[3],'#101d2c','#fff','#ffcf80','photo',ECC_PHOTOS.length+i,name]);
+const photos=window.ECC_PHOTOS.map(([name],i)=>['photo-'+(i+1),name,name,name,name,'#101d2c','#fff','#ffcf80','photo',i]).concat(newPhotos);
+const photoCategories=[
+ [
+  "Zóna és sci-fi|Zone & sci-fi|Zone und Sci-Fi|禁区与科幻|Зона и фантастика|Зона і фантастика",
+  [
+   1,
+   2,
+   5,
+   6,
+   15,
+   44,
+   45
+  ]
+ ],
+ [
+  "Rick és Morty · ihletésű|Rick and Morty · inspired|Rick und Morty · inspiriert|瑞克和莫蒂 · 灵感设计|Рик и Морти · вдохновение|Рік і Морті · натхнення",
+  [
+   39,
+   40,
+   41,
+   42,
+   43
+  ]
+ ],
+ [
+  "Motorosok és járművek|Motorcycles & vehicles|Motorräder und Fahrzeuge|摩托车与车辆|Мотоциклы и транспорт|Мотоцикли й транспорт",
+  [
+   7,
+   19,
+   20,
+   22,
+   23,
+   24,
+   33,
+   46,
+   47
+  ]
+ ],
+ [
+  "Kaland és sport|Adventure & sports|Abenteuer und Sport|探险与运动|Приключения и спорт|Пригоди й спорт",
+  [
+   3,
+   25,
+   26,
+   27,
+   28,
+   29,
+   30,
+   31,
+   32,
+   35
+  ]
+ ],
+ [
+  "Fantasy és állatok|Fantasy & animals|Fantasy und Tiere|奇幻与动物|Фэнтези и животные|Фентезі й тварини",
+  [
+   4,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   18,
+   48
+  ]
+ ],
+ [
+  "Mentés, munka és otthon|Rescue, work & home|Rettung, Arbeit und Zuhause|救援、工作及家庭|Спасение, работа и дом|Порятунок, робота й дім",
+  [
+   16,
+   17,
+   21,
+   34,
+   36,
+   37,
+   38
+  ]
+ ]
+];
 const zones=window.ECC_ZONES.map(([id,hu,en,de,zh,x,y,size,c],i)=>['zone-'+id,i<6?'Zónaőr · '+hu:hu,i<6?'Zone · '+en:en,i<6?'Zone · '+de:de,i<6?'区域 · '+zh:zh,'#101010','#fff',c,'orb',i]);
 const styleChoices=format=>photos.concat(format==='card'?zones:[]).concat(format==='sticker'?allThemes:themes);
 function isStyleAllowed(format,value){return ['card','sticker'].includes(format)&&styleChoices(format).some(a=>a[0]===value);}
@@ -54,8 +147,10 @@ function refreshStyles(force=false){
  if(!force&&styleContext===key)return;styleContext=key;
  const list=$('style');
  function group(label,rows){const g=document.createElement('optgroup');g.label=label;for(const a of rows)g.append(new Option(W.style(a),a[0]));return g;}
- const label=['Fotóhatású figurák','Photo characters','Fotomotive','摄影风格',"Фотоперсонажи","Фотоперсонажі"][idx-1];
- const visible=format==='card'?[...zones,...photos]:photos;list.replaceChildren(group(label,format==='card'?[...zones.slice(0,6),...photos]:photos));
+ const visible=format==='card'?[...zones,...photos]:photos;
+ const groups=photoCategories.map(([label,ids])=>group(W(label),ids.map(id=>photos[id-1]).filter(Boolean)));
+ if(format==='card')groups.unshift(group(W('Zónaőr · eredeti|Zone guard · original|Zonenwächter · Original|禁区守卫 · 原版|Страж Зоны · оригинал|Вартовий Зони · оригінал'),zones.slice(0,6)));
+ list.replaceChildren(...groups);
  if(format==='card') ECCGallery.topics.forEach((topic,i)=>list.append(group(W.topic(i),zones.slice(...ECCGallery.range(i)))));
  // Hidden values allow older .ecc files to be restored.
  const legacy=group(W('Korábbi tervek|Legacy|Frühere Designs|旧设计|Ранние стили|Попередні стилі'),format==='sticker'?allThemes:themes);
@@ -63,7 +158,7 @@ function refreshStyles(force=false){
  for(const option of legacy.children)option.hidden=true;
  list.append(legacy);
  list.value=visible.some(a=>a[0]===selected)?selected:photos[0][0];
- const hint=$('sticker-style-hint');if(hint){hint.hidden=format!=='sticker';hint.textContent=photos.length+' '+['matricastílus, témakörök szerint csoportosítva. Minden QR 40 mm-es.','sticker designs grouped by theme. Every QR is 40 mm.','Aufkleberdesigns in Themengruppen. Jeder QR ist 40 mm groß.','种贴纸样式，按主题分类，二维码均为 40 毫米。',"стилей наклеек по темам. Все QR по 40 мм.","стилів наліпок за темами. Усі QR по 40 мм."][idx-1];}refreshStickerSearch();
+ const hint=$('sticker-style-hint');if(hint){hint.hidden=format!=='sticker';hint.textContent=photos.length+' '+W('matricastílus témakörönként|sticker designs by theme|Aufklebermotive nach Themen|种贴纸样式，按主题分类|стилей наклеек по темам|стилів наліпок за темами');}refreshStickerSearch();
 }
 
 // Search is a navigation aid only. The canonical selector always retains all
@@ -116,14 +211,14 @@ function makePhoto(d,q,a){
   return {w,h,mmw:+(w/10).toFixed(3),mmh:+(h/10).toFixed(3),s};
  }
  if($('photoData').checked){
- const k=Math.min(385/W,425/H),x=217-W*k/2,y=265-H*k/2;
+ const k=q.art?Math.min(418/W,440/H):Math.min(385/W,425/H),x=217-W*k/2,y=265-H*k/2;
  let s='<rect width="856" height="539.8" fill="#121b25"/>';
  if(ext)s+=ext.background(856,539.8,'card',a);
  s+=image(x,y,k)+'<rect x="440" y="0" width="416" height="540" fill="#101620" opacity=".62"/>';
  s+=textLine(window.Pro?.header()??window.W.header(),470,70,348,30,'#ffcf80',16);
  const rows=(window.Studio?.printed(d,payload(d))??payload(d)).split('\n').slice(1),height=375/Math.max(5,rows.length);
  rows.forEach((v,i)=>{const j=v.indexOf(':'),y=101+i*height;if(height>=48)s+=textLine(v.slice(0,j),470,y+16,340,17,'#ffcf80',13)+textLine(v.slice(j+1).trim(),470,y+height*.76,340,26,'white',13);else s+=textLine(v,470,y+height*.75,340,18,'white',12)});
- const size=Math.max(164,D*k);s+=qrSvg(q,x+X*k-size/2,y+Y*k-size/2,size)+ECCCardMark();
+ const size=q.art?D*k:Math.max(164,D*k);s+=qrSvg(q,x+X*k-size/2,y+Y*k-size/2,size)+ECCCardMark();
  return {w:856,h:539.8,mmw:85.6,mmh:53.98,s,codeMM:size/10}
 }
 const w=856,h=539.8,k=Math.min(380/W,369/H),x=210-W*k/2,y=270-H*k/2;
@@ -167,7 +262,7 @@ const syncGallery=ECCGallery.mount($('style'),false);
 function render(){window.Pro?.invalidate();$('photoData').parentNode.hidden=val('format')!=='card'||!val('style').startsWith('photo-');clipped=[];document.getElementById("text-overflow")?.remove();window.ECCCounts.refresh(lang());window.eccCodeHint();refreshStyles();last=null;enable(false);preview.replaceChildren();ECCFront.mount();payloadNode.textContent='';syncGallery();const d=getData(),look=window.Production?.stickerLook(d),error=validate(d);if(ext)ext.refresh(d,error);const isDiecut=d.format==='sticker'&&['diecut','photo'].includes(theme(d)[8]);if(isDiecut)$('sticker-shape').disabled=true;const dh=$('diecut-hint');if(dh){dh.hidden=!isDiecut;dh.textContent=({ru:'Контурная наклейка. QR 40 мм. Печать 100%.',uk:'Контурна наліпка. QR 40 мм. Друк 100%.',hu:'A formavágott minta saját körvonallal és mérettel rendelkezik. A QR 40 mm; nyomtatás 100%-on.',en:'Die-cut artwork has its own outline and dimensions. QR 40 mm; print at 100%.',de:'Konturaufkleber mit eigener Form und Größe. QR 40 mm; bei 100 % drucken.','zh-CN':'异形贴纸采用独立轮廓和尺寸。二维码为 40 毫米；按 100% 打印。'})[lang()];}if(error){status.textContent='⚠ '+error;status.style.color='#aa2929';return false;}if(window.Production){$('stickerTools').hidden=d.format!=='sticker';if(d.format==='sticker'&&$('stickerMM').value)dh.textContent=W('Egyedi méret · nyomtasd 100%-on|Custom size · print at 100%|Eigene Größe · 100 % drucken|自定义大小 · 按 100% 打印|Свой размер · печать 100%|Власний розмір · друк 100%')}const chosen=theme(d);
 if(look?.load){
  status.textContent=W('Matrica betöltése…|Loading sticker…|Aufkleber wird geladen…|正在加载贴纸…|Загрузка наклейки…|Завантаження наліпки…');
- const current=()=>val('format')===d.format&&val('style')===d.style&&val('stickerSurface')!=='classic';
+ const current=()=>val('format')===d.format&&val('style')===d.style&&(d.format==='card'||val('stickerSurface')!=='classic');
  look.load().then(()=>{if(current())render()}).catch(()=>{if(current())status.textContent=W('A kép nem érhető el. Próbáld újra vagy válaszd a korábbi változatot.|Image unavailable. Retry or select the previous version.|Bild fehlt. Erneut versuchen oder frühere Version wählen.|无法加载图片，请重试或选择旧版本。|Изображение недоступно. Повторите или выберите прежнюю версию.|Зображення недоступне. Повторіть або виберіть попередню версію.')});
  return false;
 }
